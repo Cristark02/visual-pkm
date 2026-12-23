@@ -19,3 +19,4 @@
    - 3d: nodos de `src/components/nodes/` y limpieza de `src/App.css`.
 4. Fase 2 pendiente (una subtarea cada vez): `ClusterNode` / `ImageAnnotationNode` con `useInteraction`, quitar `storeNodes.find` lineales en `GraphCanvas.tsx` y eliminar `@reactflow/node-resizer` sin uso.
 5. Fase 5.1 (solo al final): montar `<GoogleDriveModal />` en `src/App.tsx`.
+6. Fase 6: Modo Cronología (pendiente, sin implementar aún; no empezar hasta cerrar los bloques anteriores). Lectura obligatoria: `docs/IDEA_CRONOLOGIA.md`.
