@@ -24,7 +24,7 @@ const runModule = () => { reset(); applyTheme(readTheme()); return applied(); };
 
 describe('tema', () => {
   beforeEach(() => { localStorage.clear(); reset(); });
-  afterEach(() => { vi.restoreAllMocks(); });
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
   it('sin nada guardado, con valores desconocidos o no disponibles usa los de por defecto', () => {
     expect(readTheme()).toEqual(DEFAULT_THEME);
@@ -69,6 +69,15 @@ describe('tema', () => {
         expect(runInline(), `${style} / ${palette}`).toEqual(runModule());
       }
     }
+  });
+
+  it('sin paleta guardada sigue al sistema; después manda la elección', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    expect(readTheme()).toEqual({ ...DEFAULT_THEME, palette: 'dark' });
+    expect(runInline()).toEqual(runModule());
+    localStorage.setItem(PALETTE_KEY, 'light');
+    expect(readTheme().palette).toBe('light');
+    expect(runInline()).toEqual(runModule());
   });
 
   it('el script de index.html conoce los colores de cada paleta', () => {

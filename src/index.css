@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./theme/tokens.css";
 @import "./theme/styles/dorfic.css";
+@import "./theme/palettes.css";
+@import "./theme/styles/saas.css";
 
 html, body, #root {
   width: 100%;

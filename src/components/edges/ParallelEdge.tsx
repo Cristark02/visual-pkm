@@ -3,6 +3,7 @@ import { BaseEdge, EdgeLabelRenderer, useReactFlow, useStore as useRFStore } fro
 import type { EdgeProps } from 'reactflow';
 import { getTaxonomyRelation, getSmartLabel } from '../../config/taxonomy';
 import { useStore } from '../../store/useStore';
+import { colorTone } from '../../lib/contrast';
 
 const SPACING = 35;
 
@@ -157,6 +158,7 @@ const ParallelEdge = ({
     strokeWidth: taxRule.width + (isHighlight ? 1.5 : 0),
     strokeDasharray: taxRule.dashed || isExpired ? '6 6' : 'none',
   };
+  const tone = colorTone(taxRule.color);
   const groupOpacity = filterState === 'dim' ? 0.12 : isExpired && !isHighlight ? 0.55 : 1;
 
   // --- Arrastre transaccional de los manejadores de la curva (60fps locales, commit al soltar) ---
@@ -231,7 +233,13 @@ const ParallelEdge = ({
           strokeWidth={20}
           className="react-flow__edge-interaction"
         />
-        <path d={path} className="edge-casing" strokeWidth={edgeStyle.strokeWidth + 4} data-export-ignore="true" />
+        <path
+          d={path}
+          className={`edge-casing ${tone ? `is-${tone}` : ''}`}
+          strokeWidth={edgeStyle.strokeWidth + 4}
+          strokeDasharray={edgeStyle.strokeDasharray}
+          data-export-ignore="true"
+        />
         <BaseEdge 
           path={path} 
           markerStart={markerStart}

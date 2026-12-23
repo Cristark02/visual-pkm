@@ -72,6 +72,7 @@
   --modal-bg: var(--glass-solid);
   --modal-shadow: var(--surface-shadow);
   --header-bg: var(--gloss), var(--gel);
+  --header-ink: var(--on-accent);
   --header-shadow: 0 1px 0 rgba(232, 93, 4, 0.35);
   --header-hover: rgba(255, 255, 255, 0.25);
   --button-bg: linear-gradient(180deg, #ffffff 48%, #fff1dc);
@@ -117,6 +118,10 @@
 
   /* Uniones */
   --edge-casing: none;
+  /* Contorno en pantalla de uniones, textos sin fondo y flechas muy claros u oscuros: aquí no se usa */
+  --contour-pale: transparent;
+  --contour-deep: transparent;
+  --edge-label-fill: currentcolor;
   --edge-label-halo: 0 1px 3px #ffffff, 0 -1px 3px #ffffff, 1px 0 3px #ffffff, -1px 0 3px #ffffff;
   --edge-guide: #f97316;
 

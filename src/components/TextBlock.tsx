@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useRef } from 'react';
 import type { NodeData } from '../types/store';
 import { textFont, effectShadow } from '../lib/textFonts';
+import { colorTone } from '../lib/contrast';
 
 type SC = NonNullable<NodeData['styleConfig']>;
 
@@ -20,8 +21,14 @@ interface Props {
   fontPx: number;
   /** Si se pasa, el propio texto es editable. */
   edit?: TextEdit;
+  /** Contorno de pantalla si no hay fondo y el color casi no destaca sobre el lienzo. No cambia el dato. */
+  contour?: boolean;
   className?: string;
 }
+
+/** Contorno de 1px con el color que la paleta reserva para ese tono (theme/palettes.css). */
+const contourShadow = (tone: 'pale' | 'deep') =>
+  ['-1px -1px', '1px -1px', '-1px 1px', '1px 1px'].map(o => `${o} 0 var(--contour-${tone})`).join(', ');
 
 /** Enfoca un elemento editable dejando el cursor al final. */
 export function focusEnd(el: HTMLElement | null) {
@@ -42,12 +49,13 @@ export function focusEnd(el: HTMLElement | null) {
  * Lo usan el nodo del lienzo y el editor táctil, para que lo que ves sea lo que queda.
  * Al editar, el propio texto es el campo (contentEditable): cursor, selección y saltos de línea nativos.
  */
-const TextBlock = forwardRef<HTMLDivElement, Props>(({ text, sc, fontPx, edit, className = '' }, ref) => {
+const TextBlock = forwardRef<HTMLDivElement, Props>(({ text, sc, fontPx, edit, contour, className = '' }, ref) => {
   const font = textFont(sc.fontFamily);
   const showBg = sc.showBackground !== false && (sc.highlightStyle || 'pill') !== 'transparent';
   const round = (sc.highlightStyle || 'pill') !== 'solid';
   const color = sc.textColor || '#1e293b';
   const bg = sc.bgColor || '#ffffff';
+  const tone = contour && !showBg ? colorTone(color) : undefined;
   const align = sc.textAlign || 'center';
   const wrap = !!(sc.wrapEm && sc.wrapEm > 0);
   const editorRef = useRef<HTMLSpanElement | null>(null);
@@ -72,7 +80,7 @@ const TextBlock = forwardRef<HTMLDivElement, Props>(({ text, sc, fontPx, edit, c
       : { padding: '0.06em 0.3em' }),
     WebkitBoxDecorationBreak: 'clone',
     boxDecorationBreak: 'clone',
-    textShadow: effectShadow(sc.textEffect, showBg),
+    textShadow: [tone && contourShadow(tone), effectShadow(sc.textEffect, showBg)].filter(Boolean).join(', ') || undefined,
   };
 
   return (

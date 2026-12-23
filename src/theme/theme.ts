@@ -13,7 +13,7 @@ interface Look {
 
 // `available`: su anatomía ya está hecha y se puede elegir
 export const STYLES = [
-  { id: 'saas', name: 'SaaS', available: false, scheme: 'light', canvas: '#f8fafc' },
+  { id: 'saas', name: 'SaaS', available: true, scheme: 'light', canvas: '#f8fafc' },
   { id: 'dorfic', name: 'DORFIC', available: true, scheme: 'light', canvas: '#fff8ee' },
   { id: 'aero', name: 'Aero', available: false, scheme: 'light', canvas: '#e3f4fb' },
   { id: 'win95', name: 'Windows 95', available: false, scheme: 'light', canvas: '#008080' },
@@ -46,13 +46,17 @@ function read(key: string): string | null {
   }
 }
 
+// Sin paleta guardada se sigue al sistema; al elegir cualquier cosa en el selector queda fijada
+const systemPalette = (): PaletteId =>
+  window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : DEFAULT_THEME.palette;
+
 /** Elección guardada. Lo desconocido o aún no disponible cae al valor por defecto. */
 export function readTheme(): Theme {
   const style = read(STYLE_KEY);
   const palette = read(PALETTE_KEY);
   return {
     style: STYLES.find(s => s.id === style && s.available)?.id ?? DEFAULT_THEME.style,
-    palette: PALETTES.find(p => p.id === palette)?.id ?? DEFAULT_THEME.palette,
+    palette: PALETTES.find(p => p.id === palette)?.id ?? systemPalette(),
   };
 }
 

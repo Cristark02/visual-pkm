@@ -39,7 +39,7 @@
 
 .modal-header {
   background: var(--header-bg);
-  color: var(--on-accent);
+  color: var(--header-ink);
   text-shadow: var(--on-accent-shadow);
   border-bottom: var(--border-w) solid var(--frame);
   border-radius: var(--radius-header);
@@ -247,8 +247,22 @@
   pointer-events: none;
 }
 
-/* El color va en línea: es el de la relación y el PDF lo lee de ahí */
+/* Contorno solo de pantalla para colores muy claros u oscuros (colorTone, en lib/contrast.ts).
+   Cada paleta pinta el que hace falta sobre su lienzo y deja transparente el otro */
+.edge-casing.is-pale,
+.arrow-contour.is-pale {
+  stroke: var(--contour-pale);
+}
+
+.edge-casing.is-deep,
+.arrow-contour.is-deep {
+  stroke: var(--contour-deep);
+}
+
+/* El color va en línea: es el de la relación y el PDF lo lee de ahí. En pantalla, cada paleta
+   puede aclararlo u oscurecerlo con --edge-label-fill */
 .edge-label {
+  -webkit-text-fill-color: var(--edge-label-fill);
   text-shadow: var(--edge-label-halo);
 }
 

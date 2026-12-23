@@ -7,6 +7,7 @@ import { useStore } from '../../store/useStore';
 import { useInteraction } from '../../store/useInteraction';
 import { useUIMode } from '../../lib/useMedia';
 import { arrowLayers } from '../../lib/arrowGeometry';
+import { colorTone } from '../../lib/contrast';
 import { ARROW_DASHES, ARROW_HEAD_SHAPES } from '../editor/constants';
 import { NodeBar, BarButton, BarColor, BarGroup, BarRange } from './NodeBar';
 
@@ -37,6 +38,8 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
   const dash = st.dash || 'solid';
   const cy = ARROW_BOX_H / 2;
   const { geo, layers } = arrowLayers({ ...st, length, angle, thickness: t, headThickness: t1 }, cy);
+
+  const tone = colorTone(color);
 
   const touchUI = useUIMode() !== 'desktop';
   const patchStyle = (patch: Partial<ArrowStyle>, history = true) => {
@@ -194,6 +197,15 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
         <defs>
           <filter id={`ab-${id}`} x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
         </defs>
+        {/* Contorno de pantalla para colores que casi no destacan; el PDF no lee este dibujo. Las capas con blur son la sombra */}
+        {tone && layers.filter(l => !l.blur).map((l, i) => (
+          <path
+            key={`contour-${i}`} d={l.d} fill="none" className={`arrow-contour is-${tone}`} strokeWidth={l.sw + 3}
+            strokeLinecap={l.cap} strokeLinejoin="round"
+            transform={l.dx || l.dy ? `translate(${l.dx} ${l.dy})` : undefined}
+            style={{ pointerEvents: 'none' }}
+          />
+        ))}
         {layers.map((l, i) => (
           <path
             key={i} d={l.d} fill={l.fill} stroke={l.stroke} strokeWidth={l.sw}

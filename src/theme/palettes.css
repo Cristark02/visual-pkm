@@ -1,0 +1,102 @@
+/* Colores de las paletas de `saas`. Aquí solo van colores: formas, sombras y material están en styles/saas.css.
+   Una paleta nueva define todos los nombres de `light`; palettes.test.ts comprueba que estén y su contraste. */
+[data-style="saas"][data-palette="light"] {
+  --canvas: #f8fafc;
+  --panel: #ffffff;
+  --panel-raised: #ffffff;
+  --panel-tint: #eff6ff;
+  --panel-strong: #e9eef5;
+  --hover: #f1f5f9;
+  --hover-strong: #e2e8f0;
+  --selected: #dbeafe;
+  --scrim: rgba(15, 23, 42, 0.5);
+  --toast-bg: #1e293b;
+  --toast-accent: #93c5fd;
+  --scrollbar: #94a3b8;
+
+  --ink: #0f172a;
+  --muted-ink: #475569;
+  --accent-ink: #1d4ed8;
+  --danger-ink: #b91c1c;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --on-accent: #ffffff;
+
+  --line: #e2e8f0;
+  --field-line: #7c8ba1;
+  --frame: #d5dde8;
+  --ring-color: #2563eb;
+  --ring-line: #1e3a8a;
+
+  --shadow-color: rgba(15, 23, 42, 0.12);
+  --canvas-dot: #cbd5e1;
+  --selection-bg: rgba(37, 99, 235, 0.08);
+  --minimap-node: #64748b;
+  --minimap-group: rgba(100, 116, 139, 0.2);
+  --minimap-mask: rgba(15, 23, 42, 0.08);
+
+  --person-line: #94a3b8;
+  --group-fill: rgba(100, 116, 139, 0.06);
+  --group-fill-selected: rgba(37, 99, 235, 0.07);
+  --group-line: #94a3b8;
+
+  /* Contorno de lo que casi no destaca: aquí, los colores claros */
+  --contour-pale: #64748b;
+  --contour-deep: transparent;
+  --edge-label-fill: oklch(from currentcolor min(l, 0.5) c h);
+}
+
+[data-style="saas"][data-palette="dark"] {
+  --canvas: #0f172a;
+  --panel: #1e293b;
+  --panel-raised: #273549;
+  --panel-tint: #1e3350;
+  --panel-strong: #2b394e;
+  --hover: #2b394e;
+  --hover-strong: #334155;
+  --selected: #1e3a5f;
+  --scrim: rgba(2, 6, 23, 0.7);
+  --toast-bg: #334155;
+  --toast-accent: #93c5fd;
+  --scrollbar: #64748b;
+
+  --ink: #f1f5f9;
+  --muted-ink: #b6c2d2;
+  --accent-ink: #93c5fd;
+  --danger-ink: #fca5a5;
+
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --on-accent: #0f172a;
+
+  --line: #334155;
+  --field-line: #7c8ba1;
+  --frame: #3b4a60;
+  --ring-color: #60a5fa;
+  --ring-line: #dbeafe;
+
+  --shadow-color: rgba(0, 0, 0, 0.4);
+  --canvas-dot: #2a3850;
+  --selection-bg: rgba(96, 165, 250, 0.12);
+  --minimap-node: #94a3b8;
+  --minimap-group: rgba(148, 163, 184, 0.25);
+  --minimap-mask: rgba(2, 6, 23, 0.5);
+
+  --person-line: #64748b;
+  --group-fill: rgba(148, 163, 184, 0.07);
+  --group-fill-selected: rgba(96, 165, 250, 0.1);
+  --group-line: #64748b;
+
+  /* Aquí, los oscuros */
+  --contour-pale: transparent;
+  --contour-deep: #cbd5e1;
+  --edge-label-fill: oklch(from currentcolor max(l, 0.74) c h);
+}
+
+/* Navegadores sin colores relativos: todos los nombres de relación, en el color del texto */
+@supports not (color: oklch(from red l c h)) {
+  [data-style="saas"][data-palette] {
+    --edge-label-fill: var(--ink);
+  }
+}

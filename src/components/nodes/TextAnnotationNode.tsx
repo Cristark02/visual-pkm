@@ -175,6 +175,7 @@ const TextAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeDa
           text={text}
           sc={styleConfig}
           fontPx={fontSize}
+          contour
           edit={editing ? {
             editRef: textareaRef,
             onChange: v => updateNodeData(id, { description: v }),

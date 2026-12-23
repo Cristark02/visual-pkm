@@ -8,7 +8,7 @@
     <!-- Estética elegida, antes de pintar. Mismas listas que src/theme/theme.ts (lo comprueba theme.test.ts) -->
     <script>
       (function () {
-        var styles = { dorfic: ['light', '#fff8ee'] };
+        var styles = { saas: null, dorfic: ['light', '#fff8ee'] };
         var palettes = { light: ['light', '#f8fafc'], dark: ['dark', '#0f172a'] };
         function pick(key, options, fallback) {
           try {
@@ -19,7 +19,8 @@
           }
         }
         var style = pick('style', styles, 'dorfic');
-        var palette = pick('palette', palettes, 'light');
+        var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+        var palette = pick('palette', palettes, dark ? 'dark' : 'light');
         var look = style === 'saas' ? palettes[palette] : styles[style];
         var root = document.documentElement;
         root.setAttribute('data-style', style);

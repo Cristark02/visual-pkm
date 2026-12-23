@@ -8,7 +8,7 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 |---|---|---|---|
 | 1A | Motor `data-style` / `data-palette`, persistencia y selector | — | Hecho |
 | 1B | Tokens por función: quitar los colores y formas escritos a mano | 1A | Hecho (falta comparar en pantalla) |
-| 2A | Anatomía `saas` con `light` y `dark` | 1B | Pendiente |
+| 2A | Anatomía `saas` con `light` y `dark` | 1B | Hecho |
 | 2B | Las 8 paletas de IDE | 2A | Pendiente |
 | 3 | Anatomía `dorfic` | 1B | Pendiente |
 | 4 | Anatomía `aero` | 1B | Pendiente |
@@ -18,7 +18,7 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 
 Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
 
-**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 2A.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
+**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 2B.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
 
 ## Punto de partida
 
@@ -144,8 +144,7 @@ Otras:
 **Para los bloques siguientes**
 - Para que una estética se pueda elegir: `available: true` en `STYLES` (`theme.ts`) y su entrada en el script de `index.html`. Una paleta nueva también va en los dos sitios. `theme.test.ts` falla si no coinciden.
 - Las estéticas sin hacer salen en el selector desactivadas, con "Próximamente".
-- `PALETTES` solo tiene `light` y `dark`. Sus colores de lienzo y los de `saas`, `aero` y `win95` son provisionales: se fijan en el bloque de cada una.
-- Las paletas del selector solo están probadas con tests: no se ven en la app hasta que `saas` esté disponible (2A).
+- `PALETTES` solo tiene `light` y `dark`. Los colores de lienzo de `aero` y `win95` son provisionales: se fijan en el bloque de cada una.
 
 ## Bloque 1B: tokens por función
 
@@ -174,9 +173,9 @@ Otras:
 
 ## Bloque 2A: anatomía `saas` (`light` y `dark`)
 
-**Estado:** Pendiente
+**Estado:** Hecho (2026-12-24)
 **Objetivo:** un estilo plano, limpio y neutro, y la prueba de que el lienzo funciona en oscuro.
-**Archivos:** `styles/saas.css`, `palettes.css`, `theme.ts`; ajustes en `ParallelEdge.tsx`.
+**Archivos:** `styles/saas.css`, `palettes.css` y `palettes.test.ts` (nuevos), `theme.ts`, `index.html`, `tokens.css`, `styles/dorfic.css` (solo tokens nuevos), `contrast.ts`, `ParallelEdge.tsx`, `TextBlock.tsx`, `TextAnnotationNode.tsx` y `ArrowAnnotationNode.tsx`.
 
 | Pieza | Aspecto |
 |---|---|
@@ -188,13 +187,23 @@ Otras:
 | Modales y paneles | Fondo liso, título sin banda de color, una sombra suave |
 | Selección | Aro de 2px en color de acento, con separación |
 
-- [ ] Anatomía completa según la tabla.
-- [ ] Paletas `light` y `dark`.
-- [ ] Lienzo oscuro: trazo de contraste claro bajo las uniones. La taxonomía tiene tanto `#000000` como `#F5F5F5`, así que hace falta en claro y en oscuro, con distinto tono.
-- [ ] Textos sin fondo y flechas del usuario: su color guardado (por defecto `#1e293b` y `#475569`) casi desaparece en oscuro. Darles un contorno solo de pantalla, sin cambiar el dato.
-- [ ] Nombres de relación oscuros legibles en `dark`, sin tocar `style.color`.
+- [x] Anatomía completa según la tabla.
+- [x] Paletas `light` y `dark`.
+- [x] Lienzo oscuro: trazo de contraste claro bajo las uniones. La taxonomía tiene tanto `#000000` como `#F5F5F5`, así que hace falta en claro y en oscuro, con distinto tono.
+- [x] Textos sin fondo y flechas del usuario: su color guardado (por defecto `#1e293b` y `#475569`) casi desaparece en oscuro. Darles un contorno solo de pantalla, sin cambiar el dato.
+- [x] Nombres de relación oscuros legibles en `dark`, sin tocar `style.color`.
 
 **Terminado cuando:** un mapa con todos los tipos de relación se lee entero en `light` y en `dark`.
+
+**Comprobado** en Chrome sin ventana, con las 54 relaciones de la taxonomía: el nombre de relación con menos contraste da 5,19 en `light` y 5,99 en `dark`; el SVG del que sale el PDF es idéntico en `dorfic`, `light` y `dark`; quitar los contornos nuevos no cambia ningún píxel de `dorfic`. Sin probar: un móvil real y otros navegadores.
+
+**Para los bloques siguientes**
+- `colorTone` (`contrast.ts`) marca los colores muy claros (`is-pale`) u oscuros (`is-deep`). Cada estética decide su contorno con `--contour-pale` y `--contour-deep`: `transparent` si no hace falta, nunca `none` (se usan dentro de `text-shadow`). Los colores intermedios de las uniones usan `--edge-casing`.
+- `--edge-label-fill` cambia en pantalla el color del nombre de relación sin tocar `style.color`. En `saas` fija una luminosidad con `oklch(from currentcolor ...)`; sin esa función, el nombre sale en `--ink`.
+- `--header-ink` es nuevo: color del texto de `modal-header`.
+- Una paleta nueva se añade en `palettes.css`, `theme.ts` e `index.html`. `palettes.test.ts` ya recorre todas: tokens que faltan y contraste (adelanta el test de 2B).
+- Los umbrales de `colorTone` están pensados para un lienzo casi blanco o casi negro. En `catppuccin-latte` un gris justo en el límite se queda en 2,9.
+- El editor de texto táctil (`TextStudio`) no lleva contorno: con el color por defecto sobre su fondo oscuro el texto se lee mal, igual que antes de este bloque.
 
 ## Bloque 2B: paletas de IDE
 
@@ -353,8 +362,8 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 
 | Decisión | Bloque | Propuesta |
 |---|---|---|
-| Estética al abrir por primera vez | 2A | Seguir en `dorfic` para no cambiar la app a quien ya la usa. La alternativa es pasar a `saas` cuando esté lista |
-| ¿`light` o `dark` según el sistema? | 2A | Solo la primera vez que se usa `saas`; después manda la elección guardada |
+| Estética al abrir por primera vez | 2A | **Aplicada.** Seguir en `dorfic` para no cambiar la app a quien ya la usa. La alternativa es pasar a `saas` cuando esté lista |
+| ¿`light` o `dark` según el sistema? | 2A | **Aplicada.** Mientras no haya paleta guardada; al elegir algo en el selector queda fijada |
 | ¿El PDF imita la estética? | — | No: el PDF sigue siendo único y neutro |
 | ¿Paletas para `dorfic`, `aero` y `win95`? | 6 | No en este plan |
 
@@ -365,3 +374,4 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 | 2026-12-23 | — | Plan inicial | `383eabd` |
 | 2026-12-23 | 1A | Motor, persistencia en `localStorage`, script en `index.html` y selector con tres accesos. Sin cambios de aspecto, salvo los botones nuevos | el que añade esta línea |
 | 2026-12-24 | 1B | Contrato de tokens, valores en `styles/dorfic.css` y clases con nombre para nodos, uniones y barras. Sin comparación visual | el que añade esta línea |
+| 2026-12-24 | 2A | Estética `saas` con paletas clara y oscura, contornos solo de pantalla y test de paletas | el que añade esta línea |

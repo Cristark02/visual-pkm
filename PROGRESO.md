@@ -194,12 +194,13 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 ---
 
 ## Estéticas y paletas (fuera de la cola, plan en `TEMAS.md`)
-- **Estado:** Parcial (bloques 1A y 1B hechos; el siguiente es el 2A)
-- **Lo que ya está hecho:** atributos `data-style` / `data-palette` en `<html>`, elección guardada en `localStorage` y modal "Estética" desde la pantalla de inicio, la cabecera de escritorio y el menú móvil. De momento solo se puede elegir `dorfic`, que es el aspecto actual.
+- **Estado:** Parcial (bloques 1A, 1B y 2A hechos; el siguiente es el 2B)
+- **Lo que ya está hecho:** atributos `data-style` / `data-palette` en `<html>`, elección guardada en `localStorage` y modal "Estética" desde la pantalla de inicio, la cabecera de escritorio y el menú móvil. Se puede elegir `dorfic` (por defecto) y `saas`, con paleta clara u oscura.
 - **Archivos:** nuevos `src/theme/theme.ts`, `src/theme/useTheme.ts`, `src/components/AppearanceModal.tsx` y sus tests (`theme.test.ts`, `AppearanceModal.test.tsx`); modificados `index.html`, `src/main.tsx`, `src/App.tsx`, `src/store/useUI.ts`, `src/hooks/useKeyboardShortcuts.ts` y su test.
 - **Comprobado:** Chrome a 1280, 800 y 360px (este último, móvil emulado): la elección sobrevive a recargar, `Escape` cierra y devuelve el foco, y no marca el mapa como modificado.
 - **Bloque 1B (2026-12-24):** los componentes usan tokens por función y los valores están en `src/theme/styles/dorfic.css` (nuevo). Tocados: `tokens.css`, `index.css`, `classes.ts`, `App.tsx`, `GraphCanvas.tsx`, `ParallelEdge.tsx`, `Toolbar.tsx`, `SelectionToolbar.tsx`, `FilterPanel.tsx`, los tres modales, nodos, `sidebar/` y `touch/`. `tsc` y 91 tests en verde; falta comprobar en el navegador que el aspecto y el PDF no cambian.
-- **Pendiente:** bloques 2A a 6 de `TEMAS.md`.
+- **Bloque 2A (2026-12-24):** estética `saas` en `src/theme/styles/saas.css` y `src/theme/palettes.css` (nuevos, con `palettes.test.ts`). Contorno solo de pantalla para uniones, textos sin fondo y flechas que no destacan sobre el lienzo (`contrast.ts`, `ParallelEdge.tsx`, `TextBlock.tsx`, `TextAnnotationNode.tsx`, `ArrowAnnotationNode.tsx`). También `theme.ts`, `index.html`, `index.css`, `tokens.css` y `dorfic.css`. Comprobado en Chrome a 1280 y 360px; el PDF no cambia.
+- **Pendiente:** bloques 2B a 6 de `TEMAS.md`.
 
 ---
 

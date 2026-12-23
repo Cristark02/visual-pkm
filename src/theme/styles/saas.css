@@ -1,0 +1,190 @@
+/* Anatomía de `saas`: plana, neutra, con bordes de 1px. Los colores vienen de ../palettes.css */
+[data-style="saas"] {
+  /* Forma */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+  --radius-pill: 8px;
+  --radius-bar: 0px;
+  --radius-toolbar: 12px;
+  --radius-button: 8px;
+  --radius-controls: 8px;
+  --radius-header: 0px;
+  --border-w: 1px;
+
+  /* Material */
+  --on-accent-shadow: none;
+  --surface-bg: var(--panel);
+  --surface-blur: none;
+  --surface-shadow: 0 4px 12px var(--shadow-color);
+  --bar-bg: var(--panel);
+  --bar-shadow: none;
+  --modal-bg: var(--panel);
+  --modal-shadow: 0 8px 24px var(--shadow-color);
+  --header-bg: transparent;
+  --header-ink: var(--ink);
+  --header-shadow: none;
+  --header-hover: var(--hover-strong);
+  --button-bg: var(--panel);
+  --button-bg-hover: var(--hover-strong);
+  --button-shadow: none;
+  --button-shadow-pressed: none;
+  --accent-bg: var(--accent);
+  --accent-bg-hover: var(--accent-hover);
+  --accent-shadow: none;
+  --accent-shadow-pressed: none;
+  --controls-shadow: 0 2px 6px var(--shadow-color);
+
+  /* Lienzo */
+  --canvas-bg: var(--canvas);
+  --handle-bg: var(--panel);
+
+  /* Personas */
+  --person-line-selected: var(--accent);
+  --person-shadow: none;
+  --person-shadow-selected: none;
+  --person-relief: transparent;
+  --person-edge: transparent;
+  --label-bg: var(--canvas);
+  --label-shadow: none;
+
+  /* Grupos */
+  --group-line-selected: var(--accent);
+  --group-title-line: var(--frame);
+
+  /* Uniones */
+  --edge-casing: none;
+  --edge-label-halo: none;
+  --edge-guide: var(--accent);
+
+  --font-ui: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* Cabecera pegada arriba y a los lados. El !important gana al margen en línea de la versión táctil */
+[data-style="saas"] .app-header {
+  margin: 0 !important;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+[data-style="saas"].touch-ui .app-header {
+  padding-top: max(4px, env(safe-area-inset-top));
+}
+
+/* El acento liso no necesita marco */
+[data-style="saas"] :is(.bg-accent, .console-tile-accent) {
+  border-color: transparent;
+}
+
+[data-style="saas"] .app-toolbar {
+  padding: 5px;
+}
+
+/* Dentro de la barra, los botones solo muestran fondo al pasar por encima */
+[data-style="saas"] .app-toolbar .console-tile {
+  border-color: transparent;
+}
+
+[data-style="saas"] .modal-header input {
+  border: 1px solid var(--field-line);
+}
+
+/* Personas: borde de 2px y nombre sin caja; el color elegido por el usuario sí dibuja la suya */
+[data-style="saas"] .person-photo {
+  margin: 2px;
+}
+
+[data-style="saas"] .node-label {
+  border-color: transparent;
+}
+
+[data-style="saas"] :is(.silhouette-relief, .silhouette-edge, .silhouette-frame) {
+  display: none;
+}
+
+/* Selección: aro de 2px separado de la pieza */
+[data-style="saas"] .node-tile.is-selected {
+  outline-width: 2px;
+  outline-offset: 3px;
+}
+
+[data-style="saas"] .text-ring {
+  box-shadow: none;
+}
+
+[data-style="saas"] .silhouette-ring {
+  stroke-width: 10px;
+}
+
+[data-style="saas"] .silhouette-line {
+  fill: var(--canvas);
+  stroke: var(--canvas);
+  stroke-width: 6px;
+}
+
+/* Grupos. El trazo discontinuo se queda: indica que el arrastre en cadena está desactivado */
+[data-style="saas"] .cluster-relief {
+  stroke: none;
+}
+
+[data-style="saas"] .group-shape {
+  stroke-width: 1.5px;
+}
+
+[data-style="saas"] .group-shape.is-selected {
+  stroke-width: 2px;
+}
+
+/* El aro es la misma forma, 6px mayor por cada lado: así queda separado y solo por fuera */
+[data-style="saas"] .cluster-ring {
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+}
+
+[data-style="saas"] .cluster-ring > :first-child {
+  stroke: var(--ring-color);
+  stroke-width: 2px;
+}
+
+[data-style="saas"] .cluster-ring > :last-child {
+  stroke: none;
+}
+
+[data-style="saas"] .group-title {
+  padding: 2px 8px;
+  border-width: 1px;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Nombre de la relación, en una pastilla del color del lienzo */
+[data-style="saas"] .edge-label {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--canvas);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Foco: el mismo aro de 2px, con separación */
+[data-style="saas"] :focus-visible:not(.tb-edit) {
+  outline-width: 2px;
+  box-shadow: none;
+}
+
+[data-style="saas"] .focus-inset:focus-visible:not(.tb-edit) {
+  outline-offset: -3px;
+}
+
+[data-style="saas"] .react-flow .react-flow__node.selectable:focus-visible {
+  outline-width: calc(2px / var(--rf-zoom, 1));
+  outline-offset: calc(3px / var(--rf-zoom, 1));
+  box-shadow: none;
+}

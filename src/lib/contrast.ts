@@ -12,6 +12,15 @@ export const contrastRatio = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
+/**
+ * Colores que casi desaparecen sobre un lienzo claro (`pale`) o sobre uno oscuro (`deep`): no llegan a 3:1.
+ * Lo que no es #rrggbb queda sin clasificar.
+ */
+export const colorTone = (color: string): 'pale' | 'deep' | undefined => {
+  const ratio = contrastRatio(color, '#000000');
+  return ratio > 6 ? 'pale' : ratio < 5 ? 'deep' : undefined;
+};
+
 const LIGHT = '#ffffff';
 const DARK = '#1b2838'; // --swatch-ink
 
