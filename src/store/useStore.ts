@@ -6,6 +6,8 @@ import { clearMediaCache } from '../lib/mediaResolver';
 
 export interface UpdateOpts {
   history?: boolean;
+  /** false = ajuste automático (p. ej. medir un texto), no una edición del usuario. */
+  dirty?: boolean;
 }
 
 const MAX_HISTORY = 40;
@@ -399,7 +401,7 @@ export const useStore = create<PKMState>((set, get) => ({
     if (opts?.history !== false) get().pushSnapshot(`node:${id}`);
     set((state) => ({
       nodes: state.nodes.map(n => n.id === id ? { ...n, data: { ...n.data, ...data } } : n),
-      ...(opts?.history !== false ? { hasUnsavedChanges: true } : {}),
+      ...(opts?.dirty !== false ? { hasUnsavedChanges: true } : {}),
     }));
   },
 
@@ -421,7 +423,7 @@ export const useStore = create<PKMState>((set, get) => ({
     if (opts?.history !== false) get().pushSnapshot(`edge:${id}`);
     set((state) => ({
       edges: state.edges.map(e => e.id === id ? { ...e, ...data } : e),
-      ...(opts?.history !== false ? { hasUnsavedChanges: true } : {}),
+      hasUnsavedChanges: true,
     }));
   },
 

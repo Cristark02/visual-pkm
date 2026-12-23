@@ -21,13 +21,18 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 - **Lo que falta o quedó a medias:** En `src/App.tsx` (líneas 193-195), la carga de `.zip` sigue haciendo `JSON.parse(stateText)` y pasando el objeto a `loadDocument(stateData)` (que sí llama a `normalizeDocument`, aunque falta integrar el manejo de errores tipados de `src/lib/errors.ts` y tests de integración para importación de ZIP antiguos). Tampoco migra rutas locales de imágenes (`media/...`) cuando se abre un JSON sin carpeta workspace asociada.
 
 ### Fase 1.3 (Autoguardado): `currentFileHandle` y `hasUnsavedChanges` en `src/lib/fsManager.ts`, `src/store/useStore.ts` y `src/App.tsx`
-- **Estado:** Parcial
+- **Estado:** Hecho (bloque 1 de la cola, 2026-12-23)
 - **Lo que ya está hecho:**
   - En `src/lib/fsManager.ts`: asignados `currentFileHandle` y `currentDirHandle` al abrir JSON (`openDocument`) o carpeta (`openWorkspace`), añadida función `resetFileHandles()`, tipados `FileHandle` y `DirectoryHandle`, comprobación de permisos (`ensureWritePermission` con `queryPermission`/`requestPermission`), actualización automática de `metadata.lastModifiedTimestamp`, retorno tipado `SaveResult` (`{ ok, error, code }`) y marca temporal `lastSelfSaveAt`.
   - En `src/store/useStore.ts`: añadidos `hasUnsavedChanges` y `markSaved()`.
   - En `src/App.tsx`: `beforeunload` ahora comprueba `hasUnsavedChanges`, `handleCreateNew` y `forceClose` llaman a `resetFileHandles()`, `handleExportZIP` llama a `markSaved()`, y el hot reload usa `setTimeout` recursivo comprobando `hasUnsavedChanges` antes de recargar.
   - Creados `src/hooks/useAutosave.ts` (`useAutosaveDocument`) y `src/lib/recovery.ts` (`saveRecoverySnapshot`, `loadRecoverySnapshot`, `discardRecoverySnapshot`).
-- **Lo que falta o quedó a medias:** `src/App.tsx` aún no invoca `useAutosaveDocument()`, no muestra el estado de guardado (`useUI.saveStatus`) en la cabecera, no comprueba `lastSelfSaveAt` en el polling del hot reload ni muestra en la pantalla inicial la opción de restaurar desde `loadRecoverySnapshot()`. `Sidebar.tsx` tras modularizarse tampoco llama a `saveDocument` directamente, quedando a la espera de conectar `useAutosaveDocument()` en `App.tsx`.
+  - Conectado en `src/App.tsx`: `useAutosaveDocument()`, estado de guardado en ambas cabeceras (`src/components/SaveStatusBadge.tsx`, con reintento en caso de error), aviso para restaurar o descartar `loadRecoverySnapshot()` en la pantalla inicial y `lastSelfSaveAt` en el hot reload para no recargar por guardados propios.
+  - Corregido en `src/hooks/useAutosave.ts`: lo editado durante una escritura ya no se marca como guardado, y las escrituras van en cola.
+  - Corregido en `src/lib/fsManager.ts`: cada guardado fija su archivo de destino al empezar, y un archivo inválido ya no queda como destino.
+  - Corregido en `src/store/useStore.ts`: mover, redimensionar o rotar (`{ history: false }`) ahora marca el documento como modificado. Los ajustes automáticos usan `{ dirty: false }` (`TextAnnotationNode.tsx`).
+  - Tests en `src/hooks/useAutosave.test.ts`. Comprobado también en Chrome de escritorio: guardado al arrastrar, hot reload externo y recuperación.
+- **Lo que falta o quedó a medias:** Probar en móvil. Si el archivo cambia por fuera mientras hay cambios locales, se conserva la versión local y el autoguardado sobrescribe la externa, sin avisar. La copia de recuperación no se crea por encima de 3,5 millones de caracteres (la cabecera lo indica en el aviso de "Sin guardar").
 
 ### Fase 1.4 (Memoria Blobs): `clearMediaCache` / `URL.createObjectURL` en `src/lib/mediaResolver.ts` y `src/lib/useMedia.ts`
 - **Estado:** Hecho
@@ -69,6 +74,7 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 ### Fase 3.1 (Exportación PDF): `escapeXml`, bounding boxes rotados e imágenes locales a Base64 en `src/lib/pdfExporter.ts`
 - **Estado:** Hecho
 - **Lo que ya está hecho:** En `src/lib/pdfExporter.ts` se implementaron `escapeXml()` (aplicada a etiquetas, nombres, iniciales, grupos y textos), `computeRotatedBounds()` para nodos rotados, protección contra documentos vacíos (`Number.isFinite` evita `Infinity`/`NaN`), precarga paralela en caché `getCachedBase64()` resolviendo rutas locales con `resolveLocalMedia()`, renderizado de todas las formas de `IndividualNode`, soporte `onlySelected` y separación en `buildExportSvg()` + `renderSvgToPdf()`. Creados tests en `src/lib/pdfExporter.test.ts`.
+- **Tests (2026-12-23):** `pdfExporter.test.ts` no cargaba (`svg2pdf.js` no encontraba `jsPDF`); corregido en `vitest.config.ts`.
 - **Lo que falta o quedó a medias:** `buildExportSvg()` sigue extrayendo posiciones y cajas desde el DOM renderizado de React Flow (`.react-flow__node`, `.react-flow__edges`) en lugar de construir todo puramente desde el store sin depender del DOM.
 
 ### Fase 3.2 (UI y selección): limpieza de `useUI.selectedIds` en `src/store/useUI.ts` y dimensiones/rotación en `src/lib/placement.ts`

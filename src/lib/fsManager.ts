@@ -16,6 +16,7 @@ export type DirectoryHandle = FileSystemDirectoryHandle;
 
 export let currentFileHandle: FileHandle | null = null;
 export let currentDirHandle: DirectoryHandle | null = null;
+/** Fecha de modificación del archivo tras nuestra última escritura (para no tomarla por un cambio externo). */
 export let lastSelfSaveAt = 0;
 
 export function resetFileHandles(): void {
@@ -72,7 +73,9 @@ export async function saveDocument(doc: VisualPkmDocument): Promise<SaveResult> 
     },
   };
 
-  if (!currentFileHandle) {
+  // Se fija al empezar: si se abre otro archivo durante las esperas, no se escribe en el equivocado.
+  const handle = currentFileHandle;
+  if (!handle) {
     return {
       ok: false,
       code: 'SAVE_FAILED',
@@ -81,7 +84,7 @@ export async function saveDocument(doc: VisualPkmDocument): Promise<SaveResult> 
   }
 
   try {
-    const hasPerm = await ensureWritePermission(currentFileHandle);
+    const hasPerm = await ensureWritePermission(handle);
     if (!hasPerm) {
       return {
         ok: false,
@@ -90,10 +93,11 @@ export async function saveDocument(doc: VisualPkmDocument): Promise<SaveResult> 
       };
     }
 
-    const writable = await currentFileHandle.createWritable();
+    const writable = await handle.createWritable();
     await writable.write(JSON.stringify(docToSave, null, 2));
     await writable.close();
-    lastSelfSaveAt = Date.now();
+    const savedAt = await handle.getFile().then(f => f.lastModified, () => Date.now());
+    if (handle === currentFileHandle) lastSelfSaveAt = savedAt;
     return { ok: true };
   } catch (e: any) {
     console.error('Error durante el autoguardado:', e);
@@ -141,12 +145,14 @@ export async function openDocument(): Promise<{ doc: VisualPkmDocument; dirHandl
           },
         ],
       });
-      currentFileHandle = fileHandle as FileHandle;
-      currentDirHandle = null;
-
       const file = await fileHandle.getFile();
       const text = await file.text();
       const doc = parseDocument(text);
+
+      // Solo tras validar: con un archivo inválido el autoguardado no debe quedar apuntando a él.
+      currentFileHandle = fileHandle as FileHandle;
+      currentDirHandle = null;
+      lastSelfSaveAt = 0;
 
       return { doc };
     } catch (error: any) {

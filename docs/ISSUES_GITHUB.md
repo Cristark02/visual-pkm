@@ -70,8 +70,6 @@ Todos conservan la etiqueta `needs-testing`, también los cerrados.
 
 ## Avisos encontrados al revisar el código (2026-12-23)
 
-- **Tests:** `npx vitest run` falla. `src/lib/pdfExporter.test.ts` no llega a cargar (`svg2pdf.js` en UMD no encuentra `jsPDF`). Los otros 6 archivos pasan (30 tests). `npx tsc -b` pasa.
-- **Bloque 1:** en `useAutosave.ts`, `markSaved()` se ejecuta al acabar `saveDocument()` sin comprobar si hubo ediciones durante el guardado. Esas ediciones quedarían marcadas como guardadas sin estarlo. Corregir antes de conectar el hook.
-- **Bloque 1:** `saveRecoverySnapshot()` devuelve `false` sin avisar si el documento supera 3,5 millones de caracteres, algo posible con fotos en Base64.
+- **Resueltos en el bloque 1:** la suite `pdfExporter.test.ts` y la carrera de `useAutosave.ts`. Detalle en `PROGRESO.md` (Fase 1.3).
 - **Bloque 2:** `GraphCanvas.tsx` solo pasa `onSelectionChange` en táctil. En escritorio la selección del lienzo no llega a `useUI.selectedIds`, así que `<SelectionToolbar />` no aparecería aunque se monte.
 - **Scripts:** `estado.ps1` y `actualizar_estado.ps1` publican comentarios y cierran en GitHub todos los issues abiertos salvo los dos que se indiquen. No ejecutarlos en piloto automático.

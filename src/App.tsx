@@ -5,8 +5,10 @@ import Dock from './components/touch/Dock';
 import PropertiesSheet from './components/touch/PropertiesSheet';
 import Studio from './components/touch/Studio';
 import { useStore } from './store/useStore';
-import { openDocument, currentFileHandle, parseDocument, resetFileHandles } from './lib/fsManager';
-import { FileJson, AlertCircle, Download, Plus, Info, ExternalLink, UploadCloud, UserPlus, FolderPlus, Undo2, Redo2, MoreVertical, LogOut } from 'lucide-react';
+import { openDocument, currentFileHandle, lastSelfSaveAt, parseDocument, resetFileHandles } from './lib/fsManager';
+import { loadRecoverySnapshot, discardRecoverySnapshot } from './lib/recovery';
+import { useAutosaveDocument } from './hooks/useAutosave';
+import { FileJson, AlertCircle, Download, Plus, Info, ExternalLink, UploadCloud, UserPlus, FolderPlus, Undo2, Redo2, MoreVertical, LogOut, History } from 'lucide-react';
 import type { VisualPkmDocument } from './types/store';
 import { ReactFlowProvider } from 'reactflow';
 
@@ -14,6 +16,7 @@ import GraphCanvas from './components/GraphCanvas';
 import Sidebar from './components/Sidebar';
 import Toolbar from './components/Toolbar';
 import FilterPanel from './components/FilterPanel';
+import SaveStatusBadge from './components/SaveStatusBadge';
 import { exportToVectorPDF } from './lib/pdfExporter';
 import { placeNode } from './lib/placeNode';
 
@@ -21,6 +24,23 @@ function App() {
   const { metadata, nodes, loadDocument, clearDocument, selectedEntityId } = useStore();
   const [error, setError] = useState<string | null>(null);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
+  const [recovery, setRecovery] = useState(loadRecoverySnapshot);
+
+  useAutosaveDocument();
+
+  const handleRestoreRecovery = () => {
+    if (!recovery) return;
+    setError(null);
+    resetFileHandles();
+    loadDocument(recovery.doc);
+    // La copia no está en ningún archivo todavía: sigue pendiente de guardar
+    useStore.setState({ hasUnsavedChanges: true });
+  };
+
+  const handleDiscardRecovery = () => {
+    discardRecoverySnapshot();
+    setRecovery(null);
+  };
 
   const handleOpenFile = async () => {
     try {
@@ -114,6 +134,7 @@ function App() {
 
   const forceClose = () => {
     setShowCloseModal(false);
+    handleDiscardRecovery();
     clearDocument();
     resetFileHandles();
   };
@@ -131,13 +152,15 @@ function App() {
       if (disposed) return;
       try {
         const file = await fileHandle.getFile();
-        if (lastModified !== 0 && file.lastModified > lastModified) {
-          const unsaved = useStore.getState().hasUnsavedChanges;
-          if (unsaved) {
+        const isOwnSave = file.lastModified <= lastSelfSaveAt;
+        if (lastModified !== 0 && file.lastModified > lastModified && !isOwnSave) {
+          const text = await file.text();
+          if (disposed) return;
+          // Se comprueba después de leer: pudo haber ediciones durante la lectura
+          if (useStore.getState().hasUnsavedChanges) {
             console.warn('Detectado cambio externo en state.json pero hay cambios locales sin guardar. Conservando versión local.');
           } else {
             console.log('Detectado cambio externo, recargando en caliente...');
-            const text = await file.text();
             const doc = parseDocument(text);
             loadDocument(doc);
           }
@@ -168,6 +191,25 @@ function App() {
           <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight">Social-Link</h1>
           <p className="text-gray-500 mt-2 mb-8 text-sm">Cartografía Relacional & Gestión de Memoria (Offline PWA)</p>
           
+          {recovery && (
+            <div className="mb-4 bg-orange-50 border border-orange-200 rounded-lg p-4 text-left">
+              <p className="text-sm font-bold text-orange-900 flex items-center gap-2">
+                <History size={18} className="shrink-0" /> Hay cambios sin guardar de una sesión anterior
+              </p>
+              <p className="text-xs text-orange-800 mt-1">
+                {recovery.doc.nodes.length} nodos{Number.isNaN(Date.parse(recovery.savedAt)) ? '' : ` · ${new Date(recovery.savedAt).toLocaleString('es-ES')}`}
+              </p>
+              <div className="flex gap-2 mt-3">
+                <button type="button" onClick={handleRestoreRecovery} className="flex-1 min-h-11 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-semibold text-sm cursor-pointer">
+                  Restaurar
+                </button>
+                <button type="button" onClick={handleDiscardRecovery} className="min-h-11 px-4 bg-white hover:bg-orange-100 text-orange-900 border border-orange-200 rounded-lg font-semibold text-sm cursor-pointer">
+                  Descartar
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="space-y-4 text-left">
             
             {/* Opción 1: Subir ZIP */}
@@ -193,6 +235,7 @@ function App() {
                         if (stateFiles.length > 0) {
                           const stateText = await stateFiles[0].async('string');
                           const stateData = JSON.parse(stateText);
+                          resetFileHandles();
                           loadDocument(stateData);
                         } else {
                           setError("El archivo ZIP no contiene un Social-Link válido (falta state.json)");
@@ -306,7 +349,14 @@ function App() {
     const dateStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
     
     saveAs(content, `Social-Link de ${principalName} ${dateStr}.zip`);
-    useStore.getState().markSaved();
+    // Con un archivo abierto, de marcar como guardado se encarga el autoguardado.
+    // Sin él, el ZIP es el respaldo, salvo que se haya editado mientras se generaba.
+    const current = useStore.getState();
+    if (!currentFileHandle && current.nodes === state.nodes && current.edges === state.edges) {
+      current.markSaved();
+      useUI.getState().setSaveStatus('saved');
+      discardRecoverySnapshot();
+    }
   };
 
   return (
@@ -324,6 +374,7 @@ function App() {
               </div>
             </div>
             <div className="flex items-center gap-1">
+              <SaveStatusBadge compact />
               <button type="button" onClick={() => useStore.getState().undo()} disabled={past.length === 0} aria-label="Deshacer"
                 className={`w-11 h-11 rounded-xl flex items-center justify-center active:scale-90 transition-transform ${past.length ? 'text-gray-700' : 'text-gray-300'}`}>
                 <Undo2 size={22} />
@@ -368,6 +419,7 @@ function App() {
             </div>
 
             <div className="flex items-center gap-1 sm:gap-2">
+              <SaveStatusBadge />
               {/* Botones de acción rápida siempre accesibles en móvil */}
               <button 
                 type="button"
@@ -441,9 +493,11 @@ function App() {
       {showCloseModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/50 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full animate-in fade-in zoom-in-95 duration-200">
-            <h3 className="text-xl font-extrabold text-gray-900 mb-2">¿Cerrar sin guardar?</h3>
+            <h3 className="text-xl font-extrabold text-gray-900 mb-2">{hasUnsavedChanges ? '¿Cerrar sin guardar?' : '¿Cerrar el mapa?'}</h3>
             <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-              Si cierras el espacio de trabajo ahora, se perderán todos los cambios que hayas hecho desde el último respaldo. 
+              {hasUnsavedChanges
+                ? 'Si cierras el espacio de trabajo ahora, se perderán los cambios que aún no se han guardado.'
+                : 'No hay cambios pendientes de guardar.'}
               <br /><br />
               ¿Qué deseas hacer antes de salir?
             </p>
@@ -461,7 +515,7 @@ function App() {
                 onClick={forceClose} 
                 className="w-full py-3 bg-red-50 text-red-600 font-bold rounded-xl hover:bg-red-100 transition-colors"
               >
-                Cerrar y descartar cambios
+                {hasUnsavedChanges ? 'Cerrar y descartar cambios' : 'Cerrar'}
               </button>
               <button 
                 onClick={() => setShowCloseModal(false)} 

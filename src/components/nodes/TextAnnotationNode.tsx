@@ -61,7 +61,7 @@ const TextAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeDa
       const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
       const cur = useStore.getState().nodes.find(n => n.id === id)?.data.visualDimensions;
       if (w > 0 && h > 0 && (!cur || Math.abs(cur.width - w) > 1 || Math.abs(cur.height - h) > 1)) {
-        useStore.getState().updateNodeData(id, { visualDimensions: { width: w, height: h } }, { history: false });
+        useStore.getState().updateNodeData(id, { visualDimensions: { width: w, height: h } }, { history: false, dirty: false });
       }
     });
     ro.observe(el);
