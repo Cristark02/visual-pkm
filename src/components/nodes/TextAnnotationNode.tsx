@@ -9,7 +9,9 @@ import { useInteraction } from '../../store/useInteraction';
 import { useUIMode } from '../../lib/useMedia';
 import { TEXT_FONTS, TEXT_EFFECTS } from '../../lib/textFonts';
 import TextBlock, { focusEnd } from '../TextBlock';
-import { EDITOR_PALETTE } from '../editor/constants';
+import { EDITOR_PALETTE, colorName } from '../editor/constants';
+import ColorSwatch from '../ColorSwatch';
+import { NodeBar, BarButton, BarColor, BarGroup, BarRange } from './NodeBar';
 
 const ALIGNS = [
   { id: 'left', icon: AlignLeft, title: 'Alinear a la izquierda' },
@@ -23,7 +25,8 @@ const QUICK_COLORS = EDITOR_PALETTE.slice(0, 7);
 const HOVER_GRACE_MS = 450;
 
 const TextAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) => {
-  const { updateNodeData, removeNode } = useStore();
+  const updateNodeData = useStore(s => s.updateNodeData);
+  const removeNode = useStore(s => s.removeNode);
   const [isEditing, setIsEditing] = useState(false);
   const [hovered, setHovered] = useState(false);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -86,9 +89,6 @@ const TextAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeDa
   const isEmpty = text.trim() === '' && !editing;
   const rotation = preview?.rotation ?? data.rotation ?? 0;
 
-  const btn = (active: boolean) =>
-    `p-1 rounded-lg transition-colors ${active ? 'bg-white/25' : 'hover:bg-white/15'}`;
-
   return (
     <div 
       className="relative group select-none"
@@ -97,162 +97,103 @@ const TextAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeDa
       onMouseLeave={onLeave}
     >
 
-      {/* Barra de edición. Su contenedor (pb-3 transparente) hace de "puente de seguridad"
+      {/* Barra de edición. Su contenedor (relleno inferior transparente) hace de "puente de seguridad"
           entre el texto y los botones: moverse hacia ella nunca sale del hover. */}
       {showToolbar && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 pb-3 z-50 nodrag nopan">
-          <div className="bg-gray-900/90 backdrop-blur-md px-2 py-1.5 rounded-2xl shadow-xl flex flex-col items-center gap-1.5 text-white max-w-[460px] animate-in fade-in duration-150">
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 node-bar-bridge z-50 nodrag nopan">
+          <NodeBar label="Formato del texto" className="flex flex-col items-center gap-1 w-max">
             <div className="flex items-center gap-1.5">
-            {/* Tipografía */}
-            <div className="flex items-center gap-0.5">
-              {TEXT_FONTS.map(f => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); patch({ fontFamily: f.id }); }}
-                  className={`${btn(fontFamily === f.id)} text-xs font-bold px-1.5 ${f.className}`}
-                  style={{ ...f.style, textTransform: 'none', letterSpacing: 'normal' }}
-                  title={`Tipografía: ${f.name}`}
-                >
-                  Aa
-                </button>
-              ))}
-            </div>
-
-            {/* Alineación */}
-            <div className="flex items-center gap-0.5 border-l border-white/20 pl-1.5">
-              {ALIGNS.map(a => {
-                const Icon = a.icon;
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); patch({ textAlign: a.id }); }}
-                    className={btn(textAlign === a.id)}
-                    title={a.title}
+              <div className="flex items-center gap-0.5">
+                {TEXT_FONTS.map(f => (
+                  <BarButton
+                    key={f.id}
+                    label={`Tipografía: ${f.name}`}
+                    active={fontFamily === f.id}
+                    onClick={() => patch({ fontFamily: f.id })}
+                    className={f.className}
+                    style={{ ...f.style, textTransform: 'none', letterSpacing: 'normal' }}
                   >
-                    <Icon size={14} />
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Fondo opcional */}
-            <div className="flex items-center gap-0.5 border-l border-white/20 pl-1.5">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (showBackground) patch({ showBackground: false });
-                  else patch({ showBackground: true, highlightStyle: highlightStyle === 'transparent' ? 'pill' : highlightStyle });
-                }}
-                className={btn(showBackground)}
-                title={showBackground ? 'Quitar fondo' : 'Poner fondo'}
-              >
-                <PaintBucket size={14} />
-              </button>
-              {showBackground && (
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); patch({ highlightStyle: roundShape ? 'solid' : 'pill' }); }}
-                  className={btn(false)}
-                  title={roundShape ? 'Esquinas rectas' : 'Esquinas redondeadas'}
-                >
-                  {roundShape ? <RectangleHorizontal size={14} /> : <Square size={14} />}
-                </button>
-              )}
-            </div>
-
-            </div>
-            <div className="flex items-center gap-1.5">
-            {/* Colores libres */}
-            <div className="flex items-center gap-1">
-              <label className="flex items-center gap-1 text-[10px] font-bold text-gray-300" title="Color del texto">
-                A
-                <input
-                  type="color"
-                  value={textColor}
-                  onChange={(e) => patch({ textColor: e.target.value })}
-                  className="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0"
-                />
-              </label>
-              {showBackground && (
-                <label className="flex items-center gap-1 text-[10px] font-bold text-gray-300" title="Color de fondo">
-                  <PaintBucket size={11} />
-                  <input
-                    type="color"
-                    value={bgColor}
-                    onChange={(e) => patch({ bgColor: e.target.value })}
-                    className="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0"
-                  />
-                </label>
-              )}
-            </div>
-
-            {/* Atajos de color (fondo + texto contrastado) */}
-            <div className="flex items-center gap-1 border-l border-white/20 pl-1.5">
-              {QUICK_COLORS.map(col => (
-                <button
-                  key={col}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    patch({ bgColor: col, textColor: col === '#ffffff' ? '#000000' : '#ffffff', showBackground: true, highlightStyle: highlightStyle === 'transparent' ? 'pill' : highlightStyle });
+                    Aa
+                  </BarButton>
+                ))}
+              </div>
+              <BarGroup>
+                {ALIGNS.map(({ id: align, icon: Icon, title }) => (
+                  <BarButton key={align} label={title} active={textAlign === align} onClick={() => patch({ textAlign: align })}>
+                    <Icon size={16} aria-hidden />
+                  </BarButton>
+                ))}
+              </BarGroup>
+              <BarGroup>
+                <BarButton
+                  label="Fondo del texto"
+                  active={showBackground}
+                  onClick={() => {
+                    if (showBackground) patch({ showBackground: false });
+                    else patch({ showBackground: true, highlightStyle: highlightStyle === 'transparent' ? 'pill' : highlightStyle });
                   }}
-                  className="w-3.5 h-3.5 rounded-full border border-white/40 hover:scale-125 transition-transform"
-                  style={{ backgroundColor: col }}
-                  title="Aplicar color"
-                />
-              ))}
-            </div>
-
-            </div>
-            <div className="flex items-center gap-1.5">
-            {/* Efectos y tamaño (mismos que en el editor táctil) */}
-            <div className="flex items-center gap-0.5">
-              {TEXT_EFFECTS.map(ef => (
-                <button
-                  key={ef.id}
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); patch({ textEffect: ef.id }); }}
-                  className={`${btn((styleConfig.textEffect ?? (showBackground ? 'none' : 'shadow')) === ef.id)} text-[10px] font-bold px-1.5`}
-                  title={`Efecto: ${ef.label}`}
                 >
-                  {ef.label}
-                </button>
-              ))}
+                  <PaintBucket size={16} aria-hidden />
+                </BarButton>
+                {showBackground && (
+                  <BarButton
+                    label={roundShape ? 'Esquinas rectas' : 'Esquinas redondeadas'}
+                    onClick={() => patch({ highlightStyle: roundShape ? 'solid' : 'pill' })}
+                  >
+                    {roundShape ? <RectangleHorizontal size={16} aria-hidden /> : <Square size={16} aria-hidden />}
+                  </BarButton>
+                )}
+              </BarGroup>
             </div>
-            <label className="flex items-center gap-1 border-l border-white/20 pl-1.5 text-[10px] font-bold uppercase text-gray-300" title="Tamaño del texto">
-              Tamaño
-              <input
-                type="range" min={10} max={160} step={1} value={Math.round(fontSize)}
-                onChange={(e) => patch({ fontSize: parseInt(e.target.value) })}
-                className="w-20 accent-orange-400"
-              />
-            </label>
 
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); removeNode(id); }}
-              className="p-1 text-red-400 hover:text-red-300 hover:bg-white/10 rounded-lg transition-colors"
-              title="Eliminar texto"
-            >
-              <Trash2 size={13} />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <BarColor title="Color del texto" value={textColor} onChange={v => patch({ textColor: v })}>A</BarColor>
+              {showBackground && (
+                <BarColor title="Color de fondo" value={bgColor} onChange={v => patch({ bgColor: v })}>
+                  <PaintBucket size={14} aria-hidden />
+                </BarColor>
+              )}
+              {/* Atajos de color (fondo + texto contrastado) */}
+              <BarGroup>
+                {QUICK_COLORS.map(col => (
+                  <ColorSwatch
+                    key={col}
+                    color={col}
+                    title={`Aplicar fondo ${colorName(col)}`}
+                    onClick={() => patch({ bgColor: col, textColor: col === '#ffffff' ? '#000000' : '#ffffff', showBackground: true, highlightStyle: highlightStyle === 'transparent' ? 'pill' : highlightStyle })}
+                  />
+                ))}
+              </BarGroup>
             </div>
-          </div>
+
+            <div className="flex items-center gap-1.5">
+              {/* Efectos y tamaño (mismos que en el editor táctil) */}
+              <div className="flex items-center gap-0.5">
+                {TEXT_EFFECTS.map(ef => (
+                  <BarButton
+                    key={ef.id}
+                    label={`Efecto: ${ef.label}`}
+                    active={(styleConfig.textEffect ?? (showBackground ? 'none' : 'shadow')) === ef.id}
+                    onClick={() => patch({ textEffect: ef.id })}
+                  >
+                    {ef.label}
+                  </BarButton>
+                ))}
+              </div>
+              <BarGroup>
+                <BarRange label="Tamaño" title="Tamaño del texto" min={10} max={160} step={1} value={Math.round(fontSize)} onChange={v => patch({ fontSize: v })} />
+              </BarGroup>
+              <BarButton label="Eliminar texto" danger onClick={() => removeNode(id)}>
+                <Trash2 size={16} aria-hidden />
+              </BarButton>
+            </div>
+          </NodeBar>
         </div>
       )}
 
       <div className="relative" style={{ transform: rotation ? `rotate(${rotation}deg)` : undefined, transformOrigin: 'center' }}>
       <ResizeHandles id={id} xPos={xPos} yPos={yPos} mode="font" fontSize={fontSize} rotation={rotation} rotatable visible={selected && !studioOpen && !isEditing} />
-      <div
-        style={{
-          outline: selected && !studioOpen ? '1.5px solid rgba(249,115,22,0.85)' : (isEmpty && hovered ? '2px dashed rgba(249,115,22,0.55)' : undefined),
-          outlineOffset: 1,
-          borderRadius: 6,
-        }}
-      >
+      <div className={`rounded-md ${selected && !studioOpen ? 'text-ring' : isEmpty && hovered ? 'outline-2 outline-dashed outline-offset-1 outline-(--accent-ink)' : ''}`}>
         <TextBlock
           ref={boxRef}
           text={text}

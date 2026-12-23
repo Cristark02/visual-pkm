@@ -41,6 +41,7 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
   // Objeto estable: si cambia su identidad React reescribe el innerHTML en cada render, lo que
   // recrea la forma entre mousedown y mouseup y hace que el navegador pierda el evento `click`.
   const innerHtml = useMemo(() => ({ __html: svgInner }), [svgInner]);
+  const ringHtml = useMemo(() => ({ __html: svgInner + svgInner }), [svgInner]);
 
   return (
     <div 
@@ -49,16 +50,19 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
       onMouseLeave={handleMouseLeave}
     >
       {/* Botón de Enlace (Lock/Link) */}
-      <button 
+      <button
+        type="button"
+        aria-pressed={!!data.isChainLinked}
+        aria-label="Arrastre en cadena"
         onClick={(e) => { 
           e.stopPropagation(); 
           updateNodeData(id, { isChainLinked: !data.isChainLinked }); 
         }}
-        className={`absolute top-2 right-2 z-50 p-2.5 rounded-full transition-all nodrag nopan cursor-pointer backdrop-blur-sm border pointer-events-auto ${
-          data.isChainLinked 
-            ? 'bg-orange-100/95 text-orange-700 border-orange-300 shadow-md scale-105' 
-            : 'bg-white/75 text-[#8b6f5c] border-orange-200/80 hover:bg-white shadow-sm'
-        } ${selected || isHovered ? 'opacity-100' : 'opacity-35'}`}
+        className={`absolute top-2 right-2 z-50 p-2.5 rounded-full transition-opacity nodrag nopan cursor-pointer border pointer-events-auto active:translate-y-px ${
+          data.isChainLinked
+            ? 'bg-orange-100 text-accent-ink border-(--accent-ink)'
+            : 'bg-(--paper) text-muted border-(--field-line) hover:bg-orange-50'
+        } ${selected || isHovered ? 'opacity-100' : 'opacity-75'}`}
         title={data.isChainLinked ? "Arrastre en cadena ACTIVADO (solapamientos se mueven juntos)" : "Arrastre en cadena DESACTIVADO"}
       >
         {data.isChainLinked ? <Link2 size={24} /> : <Unlink size={24} />}
@@ -67,6 +71,15 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
       <ResizeHandles id={id} xPos={xPos} yPos={yPos} mode="free" visible={selected || isHovered} minW={150} minH={150} />
       
       <div className="w-full h-full relative z-0 pointer-events-none">
+        {/* Relieve del contorno o aro de selección. Va antes y sin <g>: el PDF lee el primer `svg g` del nodo */}
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          strokeDasharray={selected || data.isChainLinked ? undefined : '8 8'}
+          className={`absolute inset-0 w-full h-full overflow-visible ${selected ? 'cluster-ring' : 'cluster-relief translate-y-[2px]'}`}
+          dangerouslySetInnerHTML={selected ? ringHtml : innerHtml}
+        />
         <svg 
           viewBox="0 0 100 100" 
           preserveAspectRatio="none" 
@@ -78,24 +91,20 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
             stroke={data.color || (selected ? '#f97316' : '#fdba74')}
             strokeWidth={selected ? 4 : 2.5}
             strokeDasharray={data.isChainLinked ? "none" : "8 8"}
-            className="transition-all duration-300"
           />
         </svg>
 
         <Handle type="target" position={Position.Top} className="opacity-0" />
         
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none z-20">
-          <h3 
-            className="text-xl font-black uppercase tracking-widest transition-colors select-none px-3 py-1 rounded-full bg-white/50 backdrop-blur-[2px]"
-            style={{ color: data.color || '#9a3412', opacity: data.color ? 0.85 : 0.72 }}
+          <h3
+            className="text-xl font-black uppercase tracking-widest select-none px-3 py-1 rounded-full bg-(--paper) border-2 border-orange-300 text-ink"
+            style={{ borderColor: data.color }}
           >
             {data.semanticLabel || 'Grupo'}
           </h3>
           {data.description && (
-            <p 
-              className="text-sm font-bold mt-2 max-w-[80%] line-clamp-2 transition-colors select-none"
-              style={{ color: data.color || '#7c2d12', opacity: data.color ? 0.75 : 0.55 }}
-            >
+            <p className="text-sm font-bold mt-2 max-w-[80%] line-clamp-2 select-none text-ink">
               {data.description}
             </p>
           )}

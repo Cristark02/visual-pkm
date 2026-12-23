@@ -124,7 +124,7 @@ html, body { overscroll-behavior: none; }
 .studio-open .react-flow { background: #140f0c; }
 .studio-open .react-flow__minimap, .studio-open .react-flow__controls { display: none; }
 
-/* Tiradores de tamaño propios (ResizeHandles) con estética Naranja Consola */
+/* Tiradores de tamaño propios (ResizeHandles) con estética DORFIC */
 .rz-handle {
   position: absolute;
   width: calc(44px / var(--rf-zoom, 1));
@@ -136,7 +136,7 @@ html, body { overscroll-behavior: none; }
 .rz-dot {
   width: calc(16px / var(--rf-zoom, 1)); height: calc(16px / var(--rf-zoom, 1));
   border-radius: 50%; background: #fff; box-sizing: border-box;
-  border: calc(3px / var(--rf-zoom, 1)) solid var(--orange-500); box-shadow: 0 1px 2px rgba(36,52,71,.4);
+  border: calc(3px / var(--rf-zoom, 1)) solid var(--orange-500); box-shadow: 0 0 0 calc(1.5px / var(--rf-zoom, 1)) var(--ring-line);
 }
 .touch-ui .rz-dot { width: calc(22px / var(--rf-zoom, 1)); height: calc(22px / var(--rf-zoom, 1)); }
 .touch-ui .rz-handle { width: calc(52px / var(--rf-zoom, 1)); height: calc(52px / var(--rf-zoom, 1)); }
@@ -151,7 +151,7 @@ html, body { overscroll-behavior: none; }
   display: block; box-sizing: border-box;
   width: calc(34px / var(--rf-zoom, 1)); height: calc(34px / var(--rf-zoom, 1));
   padding: calc(5px / var(--rf-zoom, 1)); border-radius: 50%; background: #fff;
-  box-shadow: 0 1px 2px rgba(36,52,71,.4);
+  box-shadow: 0 0 0 calc(1.5px / var(--rf-zoom, 1)) var(--ring-line);
 }
 .touch-ui .rz-rotate-btn { width: calc(40px / var(--rf-zoom, 1)); height: calc(40px / var(--rf-zoom, 1)); padding: calc(6px / var(--rf-zoom, 1)); }
 .touch-ui .rz-rotate { margin-top: calc(48px / var(--rf-zoom, 1)); }

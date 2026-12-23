@@ -86,7 +86,7 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 
 ## Fase 4: Rediseño Visual "Orange Console Desktop"
 
-> Bloque 3 de la cola: **Parcial**. Normas, auditoría y plan en `docs/DISENO_DORFIC.md`.
+> Bloque 3 de la cola: **Hecho** (2026-12-23). Normas, auditoría y plan en `docs/DISENO_DORFIC.md`.
 > - **3a (tokens y lienzo): Hecho** (2026-12-23). `src/theme/tokens.css` y `src/index.css` rehechos (sombras cortas, texto marino sobre naranja, `:focus-visible` global, aro del modo Conectar sin `filter`, 44px táctiles en botones de nodos y panel). `src/components/GraphCanvas.tsx` aplica `.graph-canvas`, `.canvas-dot-grid`, `Controls` y `MiniMap` con la paleta. Nuevo `src/lib/motion.ts` (`cameraDuration`, con test) usado en `placeNode.ts`, `viewport.ts`, `Studio.tsx`, `Dock.tsx` y `SearchModal.tsx`. `index.html` en español y colores de la app instalada en `vite.config.ts`. Comprobado en Chrome sin ventana (1280px, 390px y movimiento reducido); falta un dispositivo real.
 > - **3b (`App.tsx`, cabeceras y modales): Hecho** (2026-12-23).
 >   - Nuevo `src/components/Modal.tsx` (con test), sobre `<dialog>`: foco atrapado y devuelto, `Escape` y cierre al pulsar el velo. Lo usan el modal de cierre, `SearchModal.tsx` y `GoogleDriveModal.tsx` (este sigue sin montar: bloque 5).
@@ -100,12 +100,17 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 >   - `useKeyboardShortcuts.ts`: casillas, deslizadores y selectores de color ya no bloquean los atajos.
 >   - `Toolbar` muestra solo iconos cuando el lienzo es estrecho (por ejemplo, con el panel abierto a 1280px), para no tapar el minimapa.
 >   - Tests nuevos: `FilterPanel.test.tsx` y casos en `graphFilters.test.ts` y `useKeyboardShortcuts.test.ts`. Comprobado en Chrome sin ventana (1280, 820 y 360px); falta un dispositivo real y un lector de pantalla.
-> - **3d: Pendiente.** Quedan 7 `backdrop-blur`, todos en `src/components/nodes/`.
+> - **3d (nodos y limpieza): Hecho** (2026-12-23).
+>   - Los seis archivos de `src/components/nodes/` con la paleta, sin blur, `drop-shadow` ni `transition-all`. Nuevos `Silhouette.tsx` (relieve y aro de las formas recortadas) y `NodeBar.tsx` (barras de edición). Los colores guardados del usuario no cambian; en personas y grupos el color va en el borde y el texto es siempre oscuro.
+>   - Nuevo `src/lib/contrast.ts` (con test): iniciales claras u oscuras según el fondo. Borrado `src/App.css`; ajustes en `tokens.css` e `index.css`.
+>   - Rendimiento: los nodos ya no se suscriben a todo el store, y en `ParallelEdge.tsx` solo la relación seleccionada sigue el zoom. Con 200 personas y la CPU 4 veces más lenta: desplazar de 8 a 11 fps, zoom de 4 a 9 fps. Sin limitar va fluido; **limitada sigue a tirones**.
+>   - Comprobado en Chrome sin ventana (1280px): formas, selección, barras y exportación a PDF idéntica. Falta el modo táctil de estos nodos, un dispositivo real y un lector de pantalla.
+>   - Fallo anterior sin corregir: con el zoom muy alejado, los tiradores de tamaño cubren los grupos pequeños al pasar el ratón y el clic no los selecciona.
 
 ### Fase 4.1 (Tokens y superficies): creación de `src/theme/tokens.css` y migración desde `src/index.css` / `src/App.css`
-- **Estado:** Parcial
+- **Estado:** Hecho
 - **Lo que ya está hecho:** Creado `src/theme/tokens.css` con la paleta naranja/crema/azul oscuro, sombras, radios y clases `.bg-surface`, `.bg-accent`, `.console-tile`, `.console-tile-accent`, `.graph-canvas`, `.canvas-dot-grid`, `.person-node`, `@keyframes pop-in` y `@media (prefers-reduced-motion: reduce)`. Importado en `src/index.css` migrando handles y halos a naranja y eliminando reglas contradictorias.
-- **Lo que falta o quedó a medias:** `src/App.css` conserva estilos por defecto de la plantilla inicial de Vite (pendiente de limpiar/eliminar si no se usa) (subtarea 3d).
+- **Lo que falta o quedó a medias:** nada; `src/App.css` eliminado en 3d.
 
 ### Fase 4.2 (Ventanas y paneles): rediseño de `src/components/Toolbar.tsx`, `src/components/touch/Dock.tsx` y `src/components/Sidebar.tsx`
 - **Estado:** Hecho
@@ -113,9 +118,9 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 - **Lo que falta o quedó a medias:** nada en el código (3b y 3c hechas); falta probar en un dispositivo real.
 
 ### Fase 4.3 (Lienzo y nodos): `canvas-dot-grid` y estilo de nodos en `src/components/GraphCanvas.tsx` y `src/components/nodes/`
-- **Estado:** Parcial
+- **Estado:** Hecho
 - **Lo que ya está hecho:** Actualizados `IndividualNode.tsx`, `ClusterNode.tsx`, `TextAnnotationNode.tsx`, `ArrowAnnotationNode.tsx` y `ResizeHandles.tsx` a tonos cálidos y estados seleccionados naranjas, y definidas `.graph-canvas` y `.canvas-dot-grid` en `src/theme/tokens.css`.
-- **Lo que falta o quedó a medias:** el lienzo ya está hecho (3a); faltan los nodos (3d).
+- **Lo que falta o quedó a medias:** nada en el código (3a y 3d hechas); falta probar en un dispositivo real.
 
 ---
 

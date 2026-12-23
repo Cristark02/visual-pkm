@@ -7,9 +7,13 @@ import type { NodeData, ImageShape, ImageStyle } from '../../types/store';
 import { useStore } from '../../store/useStore';
 import { useInteraction } from '../../store/useInteraction';
 import { useUIMode } from '../../lib/useMedia';
-import { STAR_CLIP, HEART_PATH } from '../../lib/imageShapes';
+import { STAR_CLIP, STAR_POINTS, HEART_PATH } from '../../lib/imageShapes';
 import { compressImageFile } from '../../lib/imageCompression';
 import { IMAGE_SHAPES_LIST } from '../editor/constants';
+import { NodeBar, BarButton, BarRange } from './NodeBar';
+import Silhouette from './Silhouette';
+
+const STAR_SILHOUETTE = STAR_POINTS.map(pt => pt.join(',')).join(' ');
 
 /** Orden del ciclo al hacer clic sobre una imagen ya seleccionada. */
 const IMAGE_SHAPES: ImageShape[] = IMAGE_SHAPES_LIST.map(s => s.id);
@@ -34,7 +38,8 @@ const shapeBoxStyle = (shape: ImageShape, clipId: string): React.CSSProperties =
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) => {
-  const { updateNodeData, removeNode } = useStore();
+  const updateNodeData = useStore(s => s.updateNodeData);
+  const removeNode = useStore(s => s.removeNode);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [cropMode, setCropMode] = useState(false);
   // Con el editor táctil abierto, arrastrar la foto la encuadra directamente
@@ -54,6 +59,7 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
   const offsetY = style.offsetY ?? 0;
   const rotation = preview?.rotation ?? data.rotation ?? 0;
   const clipId = `heart-clip-${id}`;
+  const clipped = shape === 'star' || shape === 'heart';
   const keepAspect = shape === 'circle' || shape === 'star' || shape === 'heart';
 
   const touchUI = useUIMode() !== 'desktop';
@@ -110,60 +116,25 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
   return (
     <div className="relative group select-none">
     {imageUrl && selected && !touchUI && (
-      <div className="absolute -top-11 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-gray-900/90 backdrop-blur-sm px-1.5 py-1 rounded-xl nodrag nopan z-50 text-white whitespace-nowrap">
-        <button
-          type="button"
-          onClick={cycleShape}
-          className="flex items-center gap-1 px-1.5 py-1 rounded-lg hover:bg-white/15 text-[11px] font-bold"
-          title="Cambiar forma (también: clic sobre la imagen)"
-        >
-          <Shapes size={14} /> {SHAPE_LABEL[shape]}
-        </button>
-        <button
-          type="button"
-          onClick={() => setCropMode(v => !v)}
-          className={`flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-bold ${cropMode ? 'bg-indigo-500' : 'hover:bg-white/15'}`}
-          title="Recortar / encuadrar"
-        >
-          {cropMode ? <Check size={14} /> : <Crop size={14} />} {cropMode ? 'Listo' : 'Recortar'}
-        </button>
-        {cropMode && (
-          <input
-            type="range" min={1} max={3} step={0.05}
-            value={zoom}
-            onChange={e => changeZoom(parseFloat(e.target.value))}
-            className="w-24 accent-indigo-400"
-            title="Zoom"
-          />
-        )}
-        <label className="flex items-center gap-1 px-1 text-[10px] font-bold uppercase text-gray-300" title="Tamaño de la foto">
-          Tam.
-          <input
-            type="range" min={60} max={700} step={5} value={Math.round(w)}
-            onChange={e => {
-              const nw = parseInt(e.target.value);
-              updateNodeData(id, { visualDimensions: { width: nw, height: Math.round(nw * (h / (w || 1))) } });
-            }}
-            className="w-20 accent-indigo-400"
-          />
-        </label>
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="p-1 rounded-lg hover:bg-white/15"
-          title="Cambiar imagen"
-        >
-          <Upload size={14} />
-        </button>
-        <button
-          type="button"
-          onClick={() => removeNode(id)}
-          className="p-1 rounded-lg text-red-400 hover:text-red-300 hover:bg-white/10"
-          title="Eliminar"
-        >
-          <Trash2 size={14} />
-        </button>
-      </div>
+      <NodeBar label="Edición de la imagen" className="node-bar-gap absolute bottom-full left-1/2 -translate-x-1/2 w-max flex items-center gap-1 z-50">
+        <BarButton label={`Cambiar forma (actual: ${SHAPE_LABEL[shape]}). También con un clic sobre la imagen`} onClick={cycleShape}>
+          <Shapes size={16} aria-hidden /> {SHAPE_LABEL[shape]}
+        </BarButton>
+        <BarButton label="Recortar o encuadrar" active={cropMode} onClick={() => setCropMode(v => !v)}>
+          {cropMode ? <Check size={16} aria-hidden /> : <Crop size={16} aria-hidden />} {cropMode ? 'Listo' : 'Recortar'}
+        </BarButton>
+        {cropMode && <BarRange label="Zoom" title="Zoom del recorte" min={1} max={3} step={0.05} value={zoom} onChange={changeZoom} />}
+        <BarRange
+          label="Tamaño" title="Tamaño de la foto" min={60} max={700} step={5} value={Math.round(w)}
+          onChange={nw => updateNodeData(id, { visualDimensions: { width: nw, height: Math.round(nw * (h / (w || 1))) } })}
+        />
+        <BarButton label="Cambiar imagen" onClick={() => fileInputRef.current?.click()}>
+          <Upload size={16} aria-hidden />
+        </BarButton>
+        <BarButton label="Eliminar imagen" danger onClick={() => removeNode(id)}>
+          <Trash2 size={16} aria-hidden />
+        </BarButton>
+      </NodeBar>
     )}
       <div className="relative" style={{ transform: rotation ? `rotate(${rotation}deg)` : undefined, transformOrigin: 'center' }}>
       <ResizeHandles id={id} xPos={xPos} yPos={yPos} mode={keepAspect ? 'uniform' : 'free'} rotation={rotation} rotatable visible={selected && !crop} minW={60} minH={60} />
@@ -187,8 +158,18 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
 
       {imageUrl ? (
         <>
-          {/* La sombra va en el contenedor: el clip-path del hijo recortaría un box-shadow */}
-          <div style={{ width: `${w}px`, height: `${h}px`, filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.25))' }}>
+          {/* El relieve va en el contenedor: el recorte del hijo taparía un box-shadow */}
+          <div
+            className={`relative ${clipped ? '' : `node-tile ${selected && !studioOpen ? 'is-selected' : ''}`}`}
+            style={{ width: `${w}px`, height: `${h}px`, ...(clipped ? {} : shapeBoxStyle(shape, clipId)) }}
+          >
+            {clipped && (
+              <Silhouette
+                points={shape === 'star' ? STAR_SILHOUETTE : undefined}
+                path={shape === 'heart' ? HEART_PATH : undefined}
+                selected={selected && !studioOpen}
+              />
+            )}
             <div
               className={`relative w-full h-full overflow-hidden bg-white ${crop ? 'nodrag nopan touch-none' : ''}`}
               style={shapeBoxStyle(shape, clipId)}
@@ -209,15 +190,16 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
           </div>
         </>
       ) : (
-        <div 
+        <button
+          type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="rounded-2xl border-2 border-dashed border-gray-300 hover:border-indigo-500 bg-white/80 backdrop-blur flex flex-col items-center justify-center p-4 text-center transition-all hover:bg-indigo-50/50 shadow-sm"
+          className="rounded-2xl border-2 border-dashed border-(--field-line) bg-(--paper) hover:bg-orange-50 flex flex-col items-center justify-center p-4 text-center cursor-pointer active:translate-y-px"
           style={{ width: `${w}px`, height: `${h}px` }}
         >
-          <Image size={32} className="text-gray-400 mb-2 group-hover:text-indigo-500 transition-colors" />
-          <span className="text-xs font-bold text-gray-600">Subir Imagen / Sticker</span>
-          <span className="text-[10px] text-gray-400 mt-0.5">Click para seleccionar</span>
-        </div>
+          <Image size={32} className="text-accent-ink mb-2" aria-hidden />
+          <span className="text-xs font-bold text-ink">Subir imagen o sticker</span>
+          <span className="text-[11px] text-muted mt-0.5">Pulsa para elegir un archivo</span>
+        </button>
       )}
       </div>
     </div>

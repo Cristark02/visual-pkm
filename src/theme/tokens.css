@@ -117,15 +117,79 @@
   fill: var(--canvas-dot);
 }
 
-/* Relieve y aro de los nodos: se conectan en la subtarea 3d */
-.person-node {
+/* Fichas del lienzo: relieve de una sola capa y aro de selección */
+.node-tile {
   box-shadow: var(--bevel), var(--shadow-node);
 }
 
-.person-node.is-selected {
+.node-tile.is-selected {
   outline: 4px solid var(--ring-color);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--ring-line);
+}
+
+.text-ring {
+  outline: 2px solid var(--ring-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ring-line);
+}
+
+.node-label {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(36, 52, 71, 0.16);
+}
+
+/* Los tiradores no menguan al alejar el zoom: la barra se separa lo justo para no pisarlos */
+.node-bar-gap {
+  margin-bottom: calc(4px + 14px / var(--rf-zoom, 1));
+}
+
+.node-bar-bridge {
+  padding-bottom: calc(4px + 14px / var(--rf-zoom, 1));
+}
+
+/* Lo mismo para las formas recortadas (Silhouette.tsx) y los grupos, con trazos en vez de sombra */
+.silhouette-relief {
+  fill: rgba(36, 52, 71, 0.2);
+}
+
+.silhouette-ring,
+.silhouette-line {
+  stroke-linejoin: round;
+}
+
+.silhouette-ring {
+  fill: var(--ring-color);
+  stroke: var(--ring-color);
+  stroke-width: 12px;
+}
+
+.silhouette-line {
+  fill: var(--ring-line);
+  stroke: var(--ring-line);
+  stroke-width: 4px;
+}
+
+.cluster-relief {
+  fill: none;
+  stroke: rgba(36, 52, 71, 0.16);
+  stroke-width: 2.5px;
+}
+
+.cluster-ring {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.cluster-ring > :first-child {
+  stroke: var(--ring-color);
+  stroke-width: 16px;
+}
+
+.cluster-ring > :last-child {
+  stroke: var(--ring-line);
+  stroke-width: 8px;
 }
 
 @keyframes pop-in {
@@ -135,8 +199,7 @@
   }
 }
 
-.pop-in,
-.node-created {
+.pop-in {
   animation: pop-in 0.18s ease-out;
 }
 

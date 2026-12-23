@@ -172,11 +172,22 @@ Archivos: `Toolbar.tsx`, `SelectionToolbar.tsx`, `Dock.tsx`, `Sidebar.tsx` y `si
 
 Para campos, tarjetas y rótulos de paneles nuevos, usar las clases de `src/theme/classes.ts`. Un contenedor con la clase `touch-area` da 44px de alto a sus botones y campos en táctil; `focus-inset` dibuja el foco hacia dentro donde el contenedor recorta.
 
-## 3d — Nodos y limpieza
-Archivos: `src/components/nodes/*`, `src/App.css`.
-- [ ] `IndividualNode`: ficha física sin `filter`, aro de selección y etiqueta con sombra mínima. Las formas recortadas (estrella, corazón...) no admiten `box-shadow`: su relieve será una segunda silueta desplazada.
-- [ ] `ClusterNode`, `ImageAnnotationNode`, `TextAnnotationNode`, `ArrowAnnotationNode`: sin blur, barras de edición con la paleta, `aria-label` y contraste.
-- [ ] Recuadro de subir imagen como botón real.
-- [ ] Comprobar que la exportación a PDF no cambia.
-- [ ] Borrar `src/App.css` y las clases de `tokens.css` que sigan sin uso.
-- [ ] Comprobación final: `backdrop-blur` y `transition-all` a cero en `src/`, y fluidez con unos 200 nodos con la CPU limitada en Chrome.
+## 3d — Nodos y limpieza (Hecho, 2026-12-23)
+Archivos: `src/components/nodes/*` (nuevos `Silhouette.tsx` y `NodeBar.tsx`), `src/lib/contrast.ts`, `ParallelEdge.tsx`, `tokens.css`, `index.css`; borrado `src/App.css`.
+- [x] `IndividualNode`: ficha física sin `filter`, aro de selección y etiqueta con sombra mínima. Las formas recortadas (estrella, corazón...) llevan el relieve y el aro en una segunda silueta (`Silhouette.tsx`).
+- [x] Nombre siempre en texto oscuro, con el color elegido en el borde; iniciales claras u oscuras según el fondo (`readableInk`).
+- [x] `ClusterNode`, `ImageAnnotationNode`, `TextAnnotationNode`, `ArrowAnnotationNode`: sin blur, barras de edición con la paleta (`NodeBar.tsx`), `aria-label`, `aria-pressed` y contraste.
+- [x] Recuadro de subir imagen como botón real.
+- [x] La exportación a PDF no cambia: el SVG intermedio es idéntico byte a byte antes y después (209 nodos).
+- [x] Borrados `src/App.css` y las clases sin uso de `tokens.css` (`.person-node` pasa a `.node-tile`; `.node-created` eliminada).
+- [x] `backdrop-blur` y `transition-all` a cero en `src/`.
+- [x] Fluidez con 200 personas, 9 elementos más y unas 150 relaciones, medida en Chrome sin ventana (solo comparativa, no equivale a una tableta real):
+
+| | Antes | Después |
+|---|---|---|
+| Desplazar, CPU 4 veces más lenta | 8 fps | 11 fps |
+| Zoom, CPU 4 veces más lenta | 4 fps | 9 fps |
+
+Sin limitar la CPU, antes de corregir las aristas: 117 fps al desplazar y 88 al hacer zoom. Con la CPU limitada **sigue habiendo tirones**: el resto del coste no se ha localizado.
+
+Para barras de edición de nodos nuevas, usar `NodeBar.tsx`; para fichas, `.node-tile` o `Silhouette.tsx`. En `ClusterNode`, el PDF lee el primer `svg g` del nodo: no poner otro `<g>` antes.

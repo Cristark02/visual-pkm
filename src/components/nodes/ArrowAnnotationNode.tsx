@@ -8,6 +8,7 @@ import { useInteraction } from '../../store/useInteraction';
 import { useUIMode } from '../../lib/useMedia';
 import { arrowLayers } from '../../lib/arrowGeometry';
 import { ARROW_DASHES, ARROW_HEAD_SHAPES } from '../editor/constants';
+import { NodeBar, BarButton, BarColor, BarGroup, BarRange } from './NodeBar';
 
 /** Altura fija del contenedor del nodo; el dibujo vive centrado en ella. */
 const ARROW_BOX_H = 24;
@@ -144,88 +145,40 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
     >
       {/* Barra flotante (no rota con la flecha) */}
       {selected && !touchUI && (
-        <div className="absolute left-0 bottom-full bg-gray-900/90 backdrop-blur-md px-2 py-1.5 rounded-2xl shadow-xl flex flex-wrap items-center gap-x-2 gap-y-1 z-50 text-white nodrag nopan pointer-events-auto w-max max-w-[440px]" style={{ marginBottom: Math.max(0, -geo.bbox.minY) + 20 }}>
-          <input
-            type="color"
-            value={color}
-            onChange={e => patchStyle({ color: e.target.value })}
-            className="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0"
-            title="Color"
-          />
-          <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-gray-300" title="Grosor en la cola">
-            Cola
-            <input
-              type="range" min={1} max={40} step={1}
-              value={t}
-              onChange={e => patchStyle({ thickness: parseInt(e.target.value), headThickness: baseSt.headThickness ?? t })}
-              className="w-16 accent-orange-400"
-            />
-          </label>
-          <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-gray-300" title="Grosor en la cabeza">
-            Cabeza
-            <input
-              type="range" min={1} max={40} step={1}
-              value={t1}
-              onChange={e => patchStyle({ headThickness: parseInt(e.target.value), thickness: baseSt.thickness ?? 4 })}
-              className="w-16 accent-orange-400"
-            />
-          </label>
-          <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-gray-300" title="Curvatura">
-            Curva
-            <input
-              type="range" min={-300} max={300} step={1}
-              value={Math.round(st.bend ?? 0)}
-              onChange={e => patchStyle({ bend: parseInt(e.target.value) })}
-              className="w-16 accent-orange-400"
-            />
-          </label>
-          <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-gray-300" title="Largo">
-            Largo
-            <input
-              type="range" min={30} max={800} step={5}
-              value={Math.round(length)}
-              onChange={e => patchStyle({ length: parseInt(e.target.value) })}
-              className="w-16 accent-orange-400"
-            />
-          </label>
-          <div className="flex items-center gap-0.5 border-l border-white/20 pl-2">
+        <NodeBar
+          label="Formato de la flecha"
+          className="absolute left-0 bottom-full z-50 pointer-events-auto w-max max-w-[480px] flex flex-wrap items-center gap-x-2 gap-y-1"
+          style={{ marginBottom: Math.max(0, -geo.bbox.minY) + 20 }}
+        >
+          <BarColor title="Color de la flecha" value={color} onChange={v => patchStyle({ color: v })} />
+          <BarRange label="Cola" title="Grosor en la cola" min={1} max={40} step={1} value={t} onChange={v => patchStyle({ thickness: v, headThickness: baseSt.headThickness ?? t })} />
+          <BarRange label="Cabeza" title="Grosor en la cabeza" min={1} max={40} step={1} value={t1} onChange={v => patchStyle({ headThickness: v, thickness: baseSt.thickness ?? 4 })} />
+          <BarRange label="Curva" title="Curvatura" min={-300} max={300} step={1} value={Math.round(st.bend ?? 0)} onChange={v => patchStyle({ bend: v })} />
+          <BarRange label="Largo" title="Largo" min={30} max={800} step={5} value={Math.round(length)} onChange={v => patchStyle({ length: v })} />
+          <BarGroup>
             {ARROW_DASHES.map(d => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => patchStyle({ dash: d.id })}
-                className={`px-1.5 py-0.5 rounded-lg text-[10px] font-bold transition-colors ${dash === d.id ? 'bg-white/25' : 'hover:bg-white/10'}`}
-              >
-                {d.label}
-              </button>
+              <BarButton key={d.id} label={`Trazo: ${d.label}`} active={dash === d.id} onClick={() => patchStyle({ dash: d.id })}>{d.label}</BarButton>
             ))}
-          </div>
-          <div className="flex items-center gap-0.5 border-l border-white/20 pl-2">
-            <button type="button" title="Sin cabeza" onClick={() => patchStyle({ head: 'none' })} className={`p-1 rounded-lg ${head === 'none' ? 'bg-white/25' : 'hover:bg-white/10'}`}><Minus size={14} /></button>
-            <button type="button" title="Una cabeza" onClick={() => patchStyle({ head: 'end' })} className={`p-1 rounded-lg ${head === 'end' ? 'bg-white/25' : 'hover:bg-white/10'}`}><ArrowRight size={14} /></button>
-            <button type="button" title="Dos cabezas" onClick={() => patchStyle({ head: 'both' })} className={`p-1 rounded-lg ${head === 'both' ? 'bg-white/25' : 'hover:bg-white/10'}`}><ArrowLeftRight size={14} /></button>
-          </div>
-          <div className="flex items-center gap-0.5 border-l border-white/20 pl-2">
+          </BarGroup>
+          <BarGroup>
+            <BarButton label="Sin cabeza" active={head === 'none'} onClick={() => patchStyle({ head: 'none' })}><Minus size={16} aria-hidden /></BarButton>
+            <BarButton label="Una cabeza" active={head === 'end'} onClick={() => patchStyle({ head: 'end' })}><ArrowRight size={16} aria-hidden /></BarButton>
+            <BarButton label="Dos cabezas" active={head === 'both'} onClick={() => patchStyle({ head: 'both' })}><ArrowLeftRight size={16} aria-hidden /></BarButton>
+          </BarGroup>
+          <BarGroup>
             {ARROW_HEAD_SHAPES.map(h => (
-              <button key={h.id} type="button" title={h.label} onClick={() => patchStyle({ headShape: h.id })}
-                className={`px-1.5 py-0.5 rounded-lg text-xs font-bold ${(st.headShape || 'triangle') === h.id ? 'bg-white/25' : 'hover:bg-white/10'}`}>{h.icon}</button>
+              <BarButton key={h.id} label={`Cabeza: ${h.name}`} active={(st.headShape || 'triangle') === h.id} onClick={() => patchStyle({ headShape: h.id })}>{h.icon}</BarButton>
             ))}
-          </div>
-          <div className="flex items-center gap-0.5 border-l border-white/20 pl-2">
+          </BarGroup>
+          <BarGroup>
             {([['shadow', 'Sombra'], ['outline', 'Contorno'], ['depth', '3D']] as const).map(([k, label]) => (
-              <button key={k} type="button" onClick={() => patchStyle({ [k]: !st[k] })}
-                className={`px-1.5 py-0.5 rounded-lg text-[10px] font-bold ${st[k] ? 'bg-white/25' : 'hover:bg-white/10'}`}>{label}</button>
+              <BarButton key={k} label={label} active={!!st[k]} onClick={() => patchStyle({ [k]: !st[k] })}>{label}</BarButton>
             ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => useStore.getState().removeNode(id)}
-            className="p-1 text-red-400 hover:text-red-300 hover:bg-white/10 rounded-lg transition-colors"
-            title="Eliminar flecha"
-          >
-            <Trash2 size={14} />
-          </button>
-        </div>
+          </BarGroup>
+          <BarButton label="Eliminar flecha" danger onClick={() => useStore.getState().removeNode(id)}>
+            <Trash2 size={16} aria-hidden />
+          </BarButton>
+        </NodeBar>
       )}
 
       <svg
@@ -260,21 +213,21 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
           <>
             <circle
               cx={length} cy={cy} r={9}
-              fill="#ffffff" stroke="#f97316" strokeWidth={2.5}
+              fill="var(--ring-color)" stroke="var(--ring-line)" strokeWidth={2.5}
               className="nodrag nopan arrow-handle"
               style={{ pointerEvents: 'all', touchAction: 'none' }}
               onPointerDown={down('tip')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
             />
             <circle
               cx={geo.mid[0]} cy={geo.mid[1]} r={9}
-              fill="#f97316" stroke="#ffffff" strokeWidth={2.5}
+              fill="var(--paper)" stroke="var(--ring-line)" strokeWidth={2.5}
               className="nodrag nopan arrow-handle"
               style={{ pointerEvents: 'all', touchAction: 'none' }}
               onPointerDown={bendDown} onPointerMove={bendMove} onPointerUp={bendUp} onPointerCancel={bendUp}
             />
             <circle
               cx={0} cy={cy} r={9}
-              fill="#ffffff" stroke="#f97316" strokeWidth={2.5}
+              fill="var(--ring-color)" stroke="var(--ring-line)" strokeWidth={2.5}
               className="nodrag nopan arrow-handle"
               style={{ pointerEvents: 'all', touchAction: 'none' }}
               onPointerDown={down('tail')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}

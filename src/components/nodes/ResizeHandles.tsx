@@ -183,6 +183,7 @@ const ResizeHandles = ({ id, xPos, yPos, mode, visible, minW = 60, minH = 60, fo
         <div
           data-export-ignore="true"
           data-h="rotate"
+          role="img"
           aria-label="Girar"
           className="rz-handle rz-rotate nodrag nopan"
           onPointerDown={onRotateDown}
@@ -190,7 +191,7 @@ const ResizeHandles = ({ id, xPos, yPos, mode, visible, minW = 60, minH = 60, fo
           style={{ left: '50%', top: '100%' }}
         >
           <span className="rz-rotate-btn">
-            <svg viewBox="0 0 24 24" width="100%" height="100%" fill="#f97316" stroke="#f97316" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" width="100%" height="100%" fill="var(--accent-ink)" stroke="var(--accent-ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5.5 11.5c3.4 4.6 9.6 4.6 13 0" fill="none" />
               <path d="M2.6 7.6 8 9.2 5 13.2z" strokeWidth="1" />
               <path d="M21.4 7.6 16 9.2 19 13.2z" strokeWidth="1" />

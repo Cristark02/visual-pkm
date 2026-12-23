@@ -28,8 +28,9 @@ const ParallelEdge = ({
   const filterState: 'dim' | 'highlight' | undefined = data?.filterState;
 
   const flow = useReactFlow();
-  const zoom = useRFStore(st => st.transform[2]);
   const isSelected = useStore(state => state.selectedEntityType === 'edge' && state.selectedEntityId === id);
+  // Solo la arista seleccionada (con manejadores) sigue el zoom; el resto no se vuelve a pintar
+  const zoom = useRFStore(st => (isSelected ? st.transform[2] : 1));
   
   const rawSemanticType = data?.semanticRelationshipType || 'Conexión';
   const taxRule = getTaxonomyRelation(rawSemanticType);
