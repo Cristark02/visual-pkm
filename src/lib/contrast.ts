@@ -18,7 +18,7 @@ export const contrastRatio = (a: string, b: string) => {
  */
 export const colorTone = (color: string): 'pale' | 'deep' | undefined => {
   const ratio = contrastRatio(color, '#000000');
-  return ratio > 6 ? 'pale' : ratio < 5 ? 'deep' : undefined;
+  return ratio > 6 ? 'pale' : ratio < 5.1 ? 'deep' : undefined;
 };
 
 const LIGHT = '#ffffff';

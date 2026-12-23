@@ -19,11 +19,19 @@ export const STYLES = [
   { id: 'win95', name: 'Windows 95', available: false, scheme: 'light', canvas: '#008080' },
 ] as const satisfies readonly (Look & { id: string; name: string; available: boolean })[];
 
-/** Solo actúan con `saas`; las demás estéticas tienen colores propios. */
+/** Solo actúan con `saas`; las demás estéticas tienen colores propios. `panel` y `accent` son la muestra del selector. */
 export const PALETTES = [
-  { id: 'light', name: 'Clara', scheme: 'light', canvas: '#f8fafc' },
-  { id: 'dark', name: 'Oscura', scheme: 'dark', canvas: '#0f172a' },
-] as const satisfies readonly (Look & { id: string; name: string })[];
+  { id: 'light', name: 'Clara', scheme: 'light', canvas: '#f8fafc', panel: '#ffffff', accent: '#2563eb' },
+  { id: 'catppuccin-latte', name: 'Catppuccin Latte', scheme: 'light', canvas: '#eff1f5', panel: '#e6e9ef', accent: '#8839ef' },
+  { id: 'solarized-light', name: 'Solarized Light', scheme: 'light', canvas: '#fdf6e3', panel: '#eee8d5', accent: '#077bc1' },
+  { id: 'dark', name: 'Oscura', scheme: 'dark', canvas: '#0f172a', panel: '#1e293b', accent: '#60a5fa' },
+  { id: 'catppuccin-mocha', name: 'Catppuccin Mocha', scheme: 'dark', canvas: '#1e1e2e', panel: '#181825', accent: '#cba6f7' },
+  { id: 'dracula', name: 'Dracula', scheme: 'dark', canvas: '#282a36', panel: '#21222c', accent: '#bd93f9' },
+  { id: 'nord', name: 'Nord', scheme: 'dark', canvas: '#2e3440', panel: '#3b4252', accent: '#88c0d0' },
+  { id: 'tokyo-night', name: 'Tokyo Night', scheme: 'dark', canvas: '#1a1b26', panel: '#16161e', accent: '#7aa2f7' },
+  { id: 'gruvbox-dark', name: 'Gruvbox Dark', scheme: 'dark', canvas: '#282828', panel: '#3c3836', accent: '#fe8019' },
+  { id: 'monokai', name: 'Monokai', scheme: 'dark', canvas: '#272822', panel: '#1e1f1c', accent: '#a6e22e' },
+] as const satisfies readonly (Look & { id: string; name: string; panel: string; accent: string })[];
 
 export type StyleId = (typeof STYLES)[number]['id'];
 export type PaletteId = (typeof PALETTES)[number]['id'];

@@ -25,6 +25,11 @@ const PREVIEW: Record<StyleId, { bar: CSSProperties; tile: CSSProperties }> = {
   },
 };
 
+const PALETTE_GROUPS = [
+  { scheme: 'light', title: 'Claras' },
+  { scheme: 'dark', title: 'Oscuras' },
+] as const;
+
 const OPTION =
   'relative flex border-2 border-soft has-checked:border-(--accent-ink) bg-(--panel) has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--ring-color) has-focus-visible:ring-2 has-focus-visible:ring-(--ring-line)';
 
@@ -90,20 +95,29 @@ export default function AppearanceModal() {
       {style === 'saas' && (
         <div>
           <h3 id={`${id}-palette`} className="text-sm font-bold mb-2">Paleta</h3>
-          <div role="radiogroup" aria-labelledby={`${id}-palette`} className="grid grid-cols-2 gap-2">
-            {PALETTES.map(p => (
-              <label key={p.id} className={`${OPTION} min-h-11 px-3 items-center gap-2 rounded-xl text-sm font-bold cursor-pointer`}>
-                <input
-                  type="radio"
-                  name={`${id}-palette`}
-                  checked={p.id === palette}
-                  onChange={() => setTheme({ palette: p.id })}
-                  className="sr-only"
-                />
-                <span aria-hidden className="w-5 h-5 shrink-0 rounded-full border border-(--field-line)" style={{ background: p.canvas }} />
-                <span className="flex-1">{p.name}</span>
-                {p.id === palette && <Check size={16} className="text-accent-ink shrink-0" aria-hidden />}
-              </label>
+          <div role="radiogroup" aria-labelledby={`${id}-palette`} className="space-y-3">
+            {PALETTE_GROUPS.map(({ scheme, title }) => (
+              <div key={scheme} role="group" aria-labelledby={`${id}-${scheme}`}>
+                <h4 id={`${id}-${scheme}`} className="text-xs font-bold text-muted mb-1.5">{title}</h4>
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
+                  {PALETTES.filter(p => p.scheme === scheme).map(p => (
+                    <label key={p.id} className={`${OPTION} min-h-11 px-3 items-center gap-2 rounded-xl text-sm font-bold cursor-pointer`}>
+                      <input
+                        type="radio"
+                        name={`${id}-palette`}
+                        checked={p.id === palette}
+                        onChange={() => setTheme({ palette: p.id })}
+                        className="sr-only"
+                      />
+                      <span aria-hidden className="flex w-9 h-5 shrink-0 rounded-md overflow-hidden border border-(--field-line)">
+                        {[p.canvas, p.panel, p.accent].map((color, i) => <span key={i} className="flex-1" style={{ background: color }} />)}
+                      </span>
+                      <span className="flex-1 min-w-0 leading-tight">{p.name}</span>
+                      {p.id === palette && <Check size={16} className="text-accent-ink shrink-0" aria-hidden />}
+                    </label>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </div>

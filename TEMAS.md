@@ -9,7 +9,7 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 | 1A | Motor `data-style` / `data-palette`, persistencia y selector | — | Hecho |
 | 1B | Tokens por función: quitar los colores y formas escritos a mano | 1A | Hecho (falta comparar en pantalla) |
 | 2A | Anatomía `saas` con `light` y `dark` | 1B | Hecho |
-| 2B | Las 8 paletas de IDE | 2A | Pendiente |
+| 2B | Las 8 paletas de IDE | 2A | Hecho |
 | 3 | Anatomía `dorfic` | 1B | Pendiente |
 | 4 | Anatomía `aero` | 1B | Pendiente |
 | 5A | `win95`: barras, botones, campos y modales | 1B | Pendiente |
@@ -18,7 +18,7 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 
 Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
 
-**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 2B.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
+**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 3.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
 
 ## Punto de partida
 
@@ -144,7 +144,7 @@ Otras:
 **Para los bloques siguientes**
 - Para que una estética se pueda elegir: `available: true` en `STYLES` (`theme.ts`) y su entrada en el script de `index.html`. Una paleta nueva también va en los dos sitios. `theme.test.ts` falla si no coinciden.
 - Las estéticas sin hacer salen en el selector desactivadas, con "Próximamente".
-- `PALETTES` solo tiene `light` y `dark`. Los colores de lienzo de `aero` y `win95` son provisionales: se fijan en el bloque de cada una.
+- Los colores de lienzo de `aero` y `win95` son provisionales: se fijan en el bloque de cada una.
 
 ## Bloque 1B: tokens por función
 
@@ -202,14 +202,13 @@ Otras:
 - `--edge-label-fill` cambia en pantalla el color del nombre de relación sin tocar `style.color`. En `saas` fija una luminosidad con `oklch(from currentcolor ...)`; sin esa función, el nombre sale en `--ink`.
 - `--header-ink` es nuevo: color del texto de `modal-header`.
 - Una paleta nueva se añade en `palettes.css`, `theme.ts` e `index.html`. `palettes.test.ts` ya recorre todas: tokens que faltan y contraste (adelanta el test de 2B).
-- Los umbrales de `colorTone` están pensados para un lienzo casi blanco o casi negro. En `catppuccin-latte` un gris justo en el límite se queda en 2,9.
 - El editor de texto táctil (`TextStudio`) no lleva contorno: con el color por defecto sobre su fondo oscuro el texto se lee mal, igual que antes de este bloque.
 
 ## Bloque 2B: paletas de IDE
 
-**Estado:** Pendiente
+**Estado:** Hecho (2026-12-24)
 **Objetivo:** añadir 8 paletas a `saas` cambiando solo colores.
-**Archivos:** `palettes.css`, `theme.ts`, `AppearanceModal.tsx` y un test de contraste.
+**Archivos:** `palettes.css`, `theme.ts`, `index.html`, `AppearanceModal.tsx`, `contrast.ts` y los tests de paletas, tema y selector.
 
 Valores de partida, por comprobar con la fuente oficial de cada tema al implementarlos:
 
@@ -232,12 +231,32 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 | Peligro | nord 2,46 · monokai 2,89 · gruvbox 3,37 · solarized 3,77 · latte 4,46 |
 | Acento | solarized 3,00 · latte 4,45 |
 
-- [ ] Añadir las 8 paletas con los tonos corregidos y anotar qué se ha cambiado.
-- [ ] Texto sobre el botón principal: blanco solo cumple en `latte` (5,41). En las seis oscuras, texto oscuro. En `solarized-light` el blanco da 3,68: oscurecer el acento del botón.
-- [ ] Test que recorra todas las paletas y compruebe los pares de texto.
-- [ ] Selector con muestra de colores y nombre, agrupado en claras y oscuras.
+- [x] Añadir las 8 paletas con los tonos corregidos y anotar qué se ha cambiado.
+- [x] Texto sobre el botón principal: blanco solo cumple en `latte` (5,41). En las seis oscuras, texto oscuro. En `solarized-light` el blanco da 3,68: oscurecer el acento del botón.
+- [x] Test que recorra todas las paletas y compruebe los pares de texto.
+- [x] Selector con muestra de colores y nombre, agrupado en claras y oscuras.
 
 **Terminado cuando:** el test de contraste pasa en las 10 paletas de `saas`.
+
+**Cambios respecto a la tabla de partida.** Los valores se comprobaron en el repositorio oficial de cada tema (Monokai, en el que trae VS Code). Donde no llegaban a 4,5 se ha movido la luminosidad lo justo, manteniendo el tono. El mínimo se exige sobre todas las superficies (panel, realce, selección...), no solo sobre el panel:
+
+| Paleta | Secundario | Peligro | Acento como texto | Acento del botón |
+|---|---|---|---|---|
+| `catppuccin-latte` | `#56586d` | `#b6002d` | `#781fdb` | oficial |
+| `solarized-light` | `#4b6067` | `#bc0614` | `#00619a` | `#077bc1` |
+| `catppuccin-mocha` | oficial | oficial | oficial | oficial |
+| `dracula` | `#97a9de` | `#fe8881` | `#c096fc` | oficial |
+| `nord` | oficial | `#ffb6ba` | `#9ad2e2` | oficial |
+| `tokyo-night` | `#8792bf` | oficial | oficial | oficial |
+| `gruvbox-dark` | `#c5b6a0` | `#ff9f8f` | `#ffa166` | oficial |
+| `monokai` | `#aeaa95` | `#ff829d` | oficial | oficial |
+
+- Monokai: el panel es `#1e1f1c` (el de la barra lateral oficial), no `#3e3d32`, que en el tema es un color de realce.
+- Solarized: realce propio `#ddd6c1`, porque el de la tabla era igual al panel.
+- Bordes, fondos intermedios y minimapa son mezclas de los colores de cada tema.
+- `colorTone` marca como oscuro hasta 5,1 (antes 5), para que ningún gris se pierda en `nord`. Los grises límite de `latte` ya cumplen.
+
+**Comprobado** en Chrome sin ventana, con las 54 relaciones: el SVG del PDF es idéntico en las 10 paletas; el nombre de relación con menos contraste da 4,74 (`nord`). Las 8 nuevas se han visto a 1280px; a 360px, solo el selector. Sin probar: un móvil real.
 
 ## Bloque 3: anatomía `dorfic`
 
@@ -375,3 +394,4 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 | 2026-12-23 | 1A | Motor, persistencia en `localStorage`, script en `index.html` y selector con tres accesos. Sin cambios de aspecto, salvo los botones nuevos | el que añade esta línea |
 | 2026-12-24 | 1B | Contrato de tokens, valores en `styles/dorfic.css` y clases con nombre para nodos, uniones y barras. Sin comparación visual | el que añade esta línea |
 | 2026-12-24 | 2A | Estética `saas` con paletas clara y oscura, contornos solo de pantalla y test de paletas | el que añade esta línea |
+| 2026-12-24 | 2B | 8 paletas de IDE con contraste corregido y selector agrupado en claras y oscuras | el que añade esta línea |

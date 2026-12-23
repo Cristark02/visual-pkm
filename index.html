@@ -9,7 +9,18 @@
     <script>
       (function () {
         var styles = { saas: null, dorfic: ['light', '#fff8ee'] };
-        var palettes = { light: ['light', '#f8fafc'], dark: ['dark', '#0f172a'] };
+        var palettes = {
+          'light': ['light', '#f8fafc'],
+          'catppuccin-latte': ['light', '#eff1f5'],
+          'solarized-light': ['light', '#fdf6e3'],
+          'dark': ['dark', '#0f172a'],
+          'catppuccin-mocha': ['dark', '#1e1e2e'],
+          'dracula': ['dark', '#282a36'],
+          'nord': ['dark', '#2e3440'],
+          'tokyo-night': ['dark', '#1a1b26'],
+          'gruvbox-dark': ['dark', '#282828'],
+          'monokai': ['dark', '#272822']
+        };
         function pick(key, options, fallback) {
           try {
             var value = localStorage.getItem('visual-pkm:' + key);

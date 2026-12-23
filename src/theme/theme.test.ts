@@ -82,7 +82,7 @@ describe('tema', () => {
 
   it('el script de index.html conoce los colores de cada paleta', () => {
     for (const { id, scheme, canvas } of PALETTES) {
-      expect(inlineScript).toContain(`${id}: ['${scheme}', '${canvas}']`);
+      expect(inlineScript).toContain(`'${id}': ['${scheme}', '${canvas}']`);
     }
     const theme: Theme = { style: 'saas', palette: 'light' };
     applyTheme(theme);

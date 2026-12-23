@@ -1,8 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import AppearanceModal from './AppearanceModal';
 import { useUI } from '../store/useUI';
-import { DEFAULT_THEME, STYLES, readTheme } from '../theme/theme';
+import { DEFAULT_THEME, PALETTES, STYLES, readTheme } from '../theme/theme';
 import { useTheme } from '../theme/useTheme';
 
 // jsdom no implementa la apertura de <dialog>
@@ -41,6 +41,15 @@ describe('AppearanceModal', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Oscura' }));
     expect(document.documentElement.dataset.palette).toBe('dark');
     expect(readTheme().palette).toBe('dark');
+  });
+
+  it('agrupa todas las paletas en claras y oscuras', () => {
+    useTheme.setState({ style: 'saas' });
+    render(<AppearanceModal />);
+    for (const [title, scheme] of [['Claras', 'light'], ['Oscuras', 'dark']]) {
+      const names = within(screen.getByRole('group', { name: title })).getAllByRole('radio').map(r => r.closest('label')!.textContent);
+      expect(names).toEqual(PALETTES.filter(p => p.scheme === scheme).map(p => p.name));
+    }
   });
 
   it('se cierra con su botón', () => {
