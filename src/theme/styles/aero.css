@@ -1,0 +1,520 @@
+/* AERO: Frutiger Aero y menú de Wii U. Cristal, reflejos curvos y profundidad suave.
+   Toda pieza lleva una cúpula de luz: una elipse blanca que acaba en un borde curvo y nítido.
+   Los nombres comunes a todas las estéticas están en ../tokens.css. Normas: docs/DISENO_AERO.md */
+[data-style="aero"] {
+  /* Internos de esta estética: los componentes no los usan */
+  --edge-aqua: #86b9d1; /* filo fino de cristales y botones */
+  --shade: rgba(8, 72, 110, 0.28);
+  /* Cúpulas: la de las barras y botones sigue su alto; la de las ventanas mide siempre lo mismo */
+  --dome: radial-gradient(78% 100% at 50% -52%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.62) 99%, transparent);
+  --dome-window: radial-gradient(95% 150px at 50% -62px, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.5) 99%, transparent);
+  --glow: radial-gradient(60% 55% at 50% 112%, rgba(120, 226, 240, 0.75), transparent);
+  /* Marco exterior translúcido, como el de una ventana de cristal */
+  --rim: 0 0 0 6px rgba(255, 255, 255, 0.5), 0 0 0 7px rgba(60, 135, 172, 0.55);
+
+  /* Superficies */
+  --canvas: #e3f4fb;
+  --panel: #fbfeff;
+  --panel-raised: #ffffff;
+  --panel-tint: #edf8fd;
+  --panel-strong: #d9eff9;
+  --hover: #e6f6fd;
+  --hover-strong: #d2edf9;
+  --selected: #c9ebf9;
+  --scrim: rgba(6, 44, 66, 0.55);
+  --toast-bg: #0b3247;
+  --toast-accent: #7fdcff;
+  --scrollbar: #6fa9c4;
+
+  /* Texto */
+  --ink: #0b3247;
+  --muted-ink: #2d4c5e;
+  --accent-ink: #00527a;
+  --danger-ink: #a01020;
+
+  /* Acento */
+  --accent: #0a86bd;
+  --on-accent: #ffffff;
+  --on-accent-shadow: 0 1px 2px rgba(0, 45, 72, 0.6);
+
+  /* Bordes */
+  --line: #b9dcea;
+  --field-line: #54869e;
+  --frame: #ffffff;
+  /* El celeste solo no llega a 3:1 sobre claro: siempre con la línea oscura */
+  --ring-color: #27bdf0;
+  --ring-line: #0b4a6b;
+
+  /* Forma */
+  --radius-pill: 9999px;
+  --radius-bar: 30px;
+  --radius-toolbar: 34px;
+  --radius-button: 18px;
+  --radius-controls: 16px;
+  --radius-header: 23px 23px 0 0;
+  --border-w: 1px;
+
+  /* Material. La opacidad mínima (0.86) deja leer el texto con un nodo negro detrás */
+  --surface-bg: var(--dome-window), linear-gradient(180deg, rgba(232, 247, 253, 0.88), rgba(214, 239, 249, 0.86));
+  --surface-blur: blur(12px) saturate(1.4);
+  --surface-shadow: 0 0 0 1px var(--edge-aqua), 0 8px 22px var(--shade);
+  --bar-bg: var(--dome), var(--glow), linear-gradient(180deg, #d5effa, #b3e0f3 52%, #cdeefa);
+  --bar-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px var(--edge-aqua), 0 5px 14px var(--shade);
+  --modal-bg: var(--dome-window), linear-gradient(180deg, #f3fbfe, #dff2fa);
+  --modal-shadow: var(--rim), 0 16px 40px 4px rgba(4, 40, 62, 0.45);
+  --header-bg:
+    var(--dome),
+    radial-gradient(60% 160% at 100% 130%, rgba(150, 240, 190, 0.85), transparent),
+    linear-gradient(180deg, #a9e0f6, #74c8ec 50%, #8fd8f3);
+  --header-ink: var(--ink);
+  --header-shadow: 0 1px 0 #4d9fc2;
+  --header-hover: rgba(255, 255, 255, 0.6);
+  --button-bg: var(--dome), var(--glow), linear-gradient(180deg, #e9f6fc, #cde8f4 55%, #e4f5fb);
+  --button-bg-hover: var(--dome), var(--glow), linear-gradient(180deg, #d3f0fc, #a9def4 55%, #cff2fc);
+  --button-shadow: 0 0 0 1px var(--edge-aqua), 0 2px 0 1px #79adc6, 0 5px 7px var(--shade);
+  --button-shadow-pressed: inset 0 3px 6px rgba(8, 72, 110, 0.35), 0 0 0 1px #5b9ab8;
+  /* Gel: el rótulo cae en la franja lisa, por debajo de la cúpula. Blanco sobre #00669a, 6,2 */
+  --accent-bg:
+    radial-gradient(80% 90% at 50% -54%, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.36) 99%, transparent),
+    radial-gradient(60% 34% at 50% 106%, #5cf0e4, transparent),
+    linear-gradient(180deg, #38b1e2, #00669a 38%, #00669a 70%, #0a8fc4);
+  --accent-bg-hover:
+    radial-gradient(80% 90% at 50% -54%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.42) 99%, transparent),
+    radial-gradient(70% 38% at 50% 106%, #8ffff0, transparent),
+    linear-gradient(180deg, #4cc3f2, #0070a6 38%, #0070a6 68%, #14a3da);
+  --accent-shadow: 0 0 0 1px #00537e, 0 2px 0 1px #004468, 0 5px 8px rgba(0, 72, 110, 0.42);
+  --accent-shadow-pressed: inset 0 3px 7px rgba(0, 30, 50, 0.55), 0 0 0 1px #00537e;
+  --controls-shadow: 0 0 0 1px var(--edge-aqua), 0 4px 10px var(--shade);
+
+  /* Cielo: sol difuso, colinas verdes al fondo y unas burbujas de luz. Solo gradientes */
+  --canvas-bg:
+    radial-gradient(circle at 86% 24%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.22) 31px, rgba(255, 255, 255, 0.7) 44px, transparent 45.5px),
+    radial-gradient(circle at 92% 38%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.22) 14px, rgba(255, 255, 255, 0.7) 20px, transparent 21.5px),
+    radial-gradient(circle at 7% 68%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.22) 42px, rgba(255, 255, 255, 0.7) 60px, transparent 61.5px),
+    radial-gradient(circle at 14% 54%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.22) 17px, rgba(255, 255, 255, 0.7) 24px, transparent 25.5px),
+    radial-gradient(55% 60% at 18% 0, rgba(255, 255, 255, 0.95), transparent),
+    radial-gradient(80% 26% at 82% 104%, #c3ecc4 0 60%, rgba(195, 236, 196, 0) 100%),
+    radial-gradient(90% 22% at 20% 106%, #d3f2cf 0 60%, rgba(211, 242, 207, 0) 100%),
+    linear-gradient(180deg, #c4e8f8, #e3f4fb 55%, #eefaf3);
+  --canvas-dot: #a9d5e8;
+  --selection-bg: rgba(39, 189, 240, 0.16);
+  --minimap-node: #1b93c6;
+  --minimap-group: rgba(110, 200, 235, 0.35);
+  --minimap-mask: rgba(11, 90, 130, 0.14);
+  --handle-bg: #ffffff;
+
+  /* Personas */
+  --person-line: #58bfe6;
+  --person-line-selected: #1ba6dc;
+  --person-shadow: none;
+  --person-shadow-selected: none;
+  --person-relief: rgba(8, 72, 110, 0.24);
+  --person-edge: var(--piece-edge);
+  --label-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(222, 243, 251, 0.9));
+  --label-shadow: none;
+
+  /* Grupos */
+  --group-fill: rgba(255, 255, 255, 0.42);
+  --group-fill-selected: rgba(214, 243, 255, 0.55);
+  --group-line: #5fbfe3;
+  --group-line-selected: #1ba6dc;
+  --group-title-line: var(--group-line);
+
+  /* Uniones: halo claro bajo la línea; los colores muy claros llevan además un borde gris azulado */
+  --edge-rim: rgba(255, 255, 255, 0.6);
+  --edge-casing: #ffffff;
+  --contour-pale: #55808f;
+  --contour-deep: #ffffff;
+  --edge-label-fill: oklch(from currentcolor min(l, 0.43) c h);
+  --edge-label-halo: none;
+  --edge-guide: #0a75a8;
+
+  --font-ui: Frutiger, "Segoe UI", "Myriad Pro", system-ui, -apple-system, sans-serif;
+}
+
+/* En móvil y tablet, sin desenfoque ni sombras difuminadas: el cristal es un gradiente casi opaco */
+[data-style="aero"].touch-ui {
+  --surface-bg: var(--dome-window), linear-gradient(180deg, rgba(232, 247, 253, 0.96), rgba(214, 239, 249, 0.95));
+  --surface-blur: none;
+  --surface-shadow: 0 0 0 1px var(--edge-aqua), 0 3px 0 1px rgba(8, 72, 110, 0.2);
+  --bar-shadow: var(--surface-shadow);
+  --button-shadow: 0 0 0 1px var(--edge-aqua), 0 2px 0 1px #79adc6;
+  --accent-shadow: 0 0 0 1px #00537e, 0 2px 0 1px #004468;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-style="aero"],
+  [data-style="aero"].touch-ui {
+    --rim: 0 0 0 6px #d3ebf5, 0 0 0 7px #5f9cb8;
+    --surface-bg: linear-gradient(180deg, #f3fbfe, #dff2fa);
+    --surface-blur: none;
+    --label-bg: #ffffff;
+    --group-fill: #eef9fd;
+    --group-fill-selected: #dcf3fc;
+    --edge-rim: none;
+    --header-hover: #d2edf9;
+  }
+}
+
+/* === Rótulos: sin mayúsculas ni pesos extremos, como en la gráfica de la época === */
+
+[data-style="aero"] .uppercase {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+[data-style="aero"] .font-extrabold {
+  font-weight: 700;
+}
+
+/* === Barras === */
+
+/* El cielo lo pinta el contenedor de toda la pantalla: así no se corta bajo la cabecera */
+[data-style="aero"] .graph-canvas .graph-canvas {
+  background: transparent;
+}
+
+/* La insignia es una esfera */
+[data-style="aero"] .bg-accent {
+  border-radius: 9999px;
+  background:
+    radial-gradient(62% 44% at 50% 24%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.12) 98%, transparent),
+    radial-gradient(70% 50% at 50% 104%, #6ff5e6, transparent),
+    linear-gradient(180deg, #2fa8dc, #00669a 60%, #0a8fc4);
+}
+
+/* Barra de herramientas: el texto va en botones opacos, así que el cristal puede ser más claro */
+[data-style="aero"]:not(.touch-ui) .app-toolbar {
+  padding: 9px 14px 11px;
+  gap: 8px;
+}
+
+@media not (prefers-reduced-transparency: reduce) {
+  [data-style="aero"]:not(.touch-ui) .app-toolbar {
+    background: var(--dome), linear-gradient(180deg, rgba(222, 243, 252, 0.6), rgba(176, 222, 241, 0.5));
+  }
+}
+
+[data-style="aero"] .app-toolbar > div {
+  gap: 7px;
+}
+
+/* Paneles pegados a otro contenedor o quietos: detrás no hay nada que desenfocar */
+[data-style="aero"] :is(.start-card, .bg-surface:has(> .sidebar-panel)) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* === Botones: cápsulas que ceden al pulsar === */
+
+[data-style="aero"] :is(.console-tile, .console-tile-accent) {
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+[data-style="aero"] .console-tile-accent {
+  border-color: rgba(190, 240, 255, 0.7);
+}
+
+[data-style="aero"] :is(.console-tile, .console-tile-accent):active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* Icono sobre rótulo: cúpula más tenue para el icono y franja lisa hasta el texto */
+[data-style="aero"] .console-tile-accent.flex-col {
+  background:
+    radial-gradient(85% 90% at 50% -58%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16) 99%, transparent),
+    linear-gradient(180deg, #1483b5, #00669a 34%, #00669a 86%, #1fb0d2);
+  background-origin: border-box;
+}
+
+/* Botones redondos de cristal en cabeceras */
+[data-style="aero"] :is(.header-key, .modal-header button, .panel-header button) {
+  border-radius: 9999px;
+  color: var(--ink);
+  background: var(--button-bg);
+  background-clip: padding-box;
+  border: 4px solid transparent;
+}
+
+[data-style="aero"] :is(.header-key, .modal-header button, .panel-header button):not(:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--edge-aqua), inset 0 -2px 3px 1px rgba(8, 72, 110, 0.16);
+}
+
+@media (hover: hover) {
+  [data-style="aero"] :is(.header-key, .modal-header button, .panel-header button):hover:not(:disabled) {
+    background: var(--button-bg-hover);
+    background-clip: padding-box;
+  }
+}
+
+/* Opción activa: tecla encendida y hundida */
+[data-style="aero"] .bar-button.is-active {
+  background: radial-gradient(70% 60% at 50% 100%, #8fe6f5, transparent), var(--selected);
+}
+
+[data-style="aero"] .bar-button.is-active:not(:focus-visible) {
+  box-shadow: inset 0 2px 5px rgba(8, 72, 110, 0.3);
+}
+
+/* === Ventanas y paneles === */
+
+[data-style="aero"] .modal-header input {
+  border: 1px solid var(--field-line);
+}
+
+[data-style="aero"] .panel-header {
+  padding: 10px 10px 11px 18px;
+  border-bottom: 0;
+  background: var(--header-bg);
+  box-shadow: var(--header-shadow);
+}
+
+[data-style="aero"] .panel-header h2 {
+  font-size: 1.125rem;
+}
+
+[data-style="aero"] .panel-kind {
+  color: var(--ink);
+}
+
+[data-style="aero"] .filter-panel > .panel-header {
+  margin: -16px -16px 0;
+  border-radius: var(--radius-header);
+}
+
+/* Panel lateral: una ventana más, con su marco de cristal */
+[data-style="aero"] .bg-surface:has(> .sidebar-panel) {
+  height: calc(100% - 22px);
+  margin: 6px 14px 0 8px;
+  border-radius: 24px;
+  box-shadow: var(--rim), 0 8px 20px 4px var(--shade);
+}
+
+[data-style="aero"] .bg-surface > .sidebar-panel > .panel-header {
+  border-radius: var(--radius-header);
+}
+
+[data-style="aero"] .start-card {
+  box-shadow: var(--rim), 0 16px 34px 4px var(--shade);
+}
+
+/* Campos hundidos. :where() para no ganar al aro de foco */
+[data-style="aero"] :where(.sidebar-panel, .filter-panel, .modal-window) :where(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])) {
+  box-shadow: inset 0 2px 4px rgba(8, 72, 110, 0.18);
+}
+
+/* === Personas: ficha de cristal === */
+
+/* El color elegido por el usuario llega en --piece y tiñe el filo */
+[data-style="aero"] .piece {
+  --piece-edge: color-mix(in oklab, var(--piece, #2f9cc9) 72%, #0b3247);
+}
+
+/* Bisel del marco: luz arriba y sombra abajo sobre el color de la ficha */
+[data-style="aero"] .person-frame {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0) 48%, rgba(4, 44, 70, 0.28));
+}
+
+/* Marco de cristal blanco, filo de color y una sola sombra suave */
+[data-style="aero"] .node-tile {
+  box-shadow:
+    0 0 0 4px var(--frame),
+    0 0 0 5.5px var(--piece-edge),
+    0 9px 12px 3px rgba(8, 72, 110, 0.36);
+}
+
+[data-style="aero"].touch-ui .node-tile {
+  box-shadow:
+    0 0 0 4px var(--frame),
+    0 0 0 5.5px var(--piece-edge),
+    0 4px 0 5px rgba(8, 72, 110, 0.24);
+}
+
+[data-style="aero"] .node-tile.is-selected,
+[data-style="aero"].touch-ui .node-tile.is-selected {
+  outline-offset: 6px;
+  box-shadow:
+    0 0 0 4px var(--frame),
+    0 0 0 6px var(--ring-line);
+}
+
+/* Cúpula: acaba en curva al 42% de la foto, casi transparente. Abajo, luz reflejada */
+[data-style="aero"] .person-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(82% 62% at 50% -20%, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.2) 98%, transparent),
+    radial-gradient(64% 26% at 50% 106%, rgba(190, 246, 255, 0.6), transparent);
+}
+
+[data-style="aero"] .person-photo:not(.is-clipped)::after {
+  box-shadow: inset 0 0 0 1px rgba(4, 44, 70, 0.22), inset 0 -4px 6px rgba(4, 44, 70, 0.2);
+}
+
+[data-style="aero"].touch-ui .person-photo:not(.is-clipped)::after {
+  box-shadow: inset 0 0 0 1px rgba(4, 44, 70, 0.22);
+}
+
+[data-style="aero"] :is(.silhouette-relief, .silhouette-edge) {
+  stroke-width: 11px;
+}
+
+[data-style="aero"] .silhouette-drop {
+  translate: 0 1px;
+}
+
+[data-style="aero"] .silhouette-frame {
+  stroke-width: 8px;
+}
+
+[data-style="aero"] .silhouette-line {
+  stroke-width: 12px;
+}
+
+[data-style="aero"] .silhouette-ring {
+  stroke-width: 20px;
+}
+
+[data-style="aero"] .node-label {
+  margin-top: 11px;
+  padding-inline: 11px;
+  border-color: var(--piece-edge);
+}
+
+/* === Grupos: bandeja de cristal === */
+
+/* Sin guiones: el estado del arrastre en cadena lo dice el candado, encendido o apagado */
+[data-style="aero"] .group-shape {
+  stroke-dasharray: none;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+[data-style="aero"] :is(.cluster-relief, .cluster-ring) {
+  stroke-linejoin: round;
+}
+
+[data-style="aero"] :is(.cluster-relief, .cluster-ring) > * {
+  display: inline;
+}
+
+/* Sombra bajo la bandeja, que por dentro asoma arriba como su pared */
+[data-style="aero"] .cluster-side {
+  display: block;
+  translate: 0 5px;
+  fill: none;
+  stroke: rgba(8, 72, 110, 0.15);
+  stroke-width: 16px;
+  stroke-linejoin: round;
+}
+
+/* Filo luminoso: dos halos tenues, que hacen de sombra interior, y el canto blanco */
+[data-style="aero"] .cluster-relief > :first-child {
+  stroke: var(--piece-edge);
+  stroke-opacity: 0.1;
+  stroke-width: 26px;
+}
+
+[data-style="aero"] .cluster-relief > :nth-child(2) {
+  stroke: var(--piece-edge);
+  stroke-opacity: 0.3;
+  stroke-width: 12px;
+}
+
+[data-style="aero"] .cluster-relief > :last-child {
+  stroke: var(--frame);
+  stroke-width: 9px;
+}
+
+[data-style="aero"] .cluster-ring > :first-child {
+  stroke: var(--ring-line);
+  stroke-width: 20px;
+}
+
+[data-style="aero"] .cluster-ring > :nth-child(2) {
+  stroke: var(--ring-color);
+  stroke-width: 17px;
+}
+
+[data-style="aero"] .cluster-ring > :last-child {
+  stroke: var(--frame);
+  stroke-width: 9px;
+}
+
+/* La zona que recibe clics sigue siendo la forma, no sus halos */
+[data-style="aero"] .cluster-side > *,
+[data-style="aero"] :is(.cluster-relief, .cluster-ring) > :not(:last-child) {
+  pointer-events: none !important;
+}
+
+/* Reflejo curvo de la bandeja, recortado a su forma */
+[data-style="aero"] .group-halftone {
+  background:
+    radial-gradient(85% 60% at 50% -24%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.3) 99%, transparent),
+    radial-gradient(70% 30% at 50% 104%, rgba(255, 255, 255, 0.65), transparent);
+}
+
+[data-style="aero"] .group-lock {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.85);
+  background: var(--button-bg);
+}
+
+[data-style="aero"] .group-lock:not(:focus-visible) {
+  box-shadow: var(--button-shadow);
+}
+
+/* Activado: gel azul con el eslabón en blanco */
+[data-style="aero"] .group-lock[aria-pressed="true"] {
+  color: var(--on-accent);
+  background:
+    radial-gradient(80% 90% at 50% -54%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.2) 99%, transparent),
+    linear-gradient(180deg, #1483b5, #00669a 34%, #00669a 74%, #1fb0d2);
+}
+
+[data-style="aero"] .group-lock[aria-pressed="true"]:not(:focus-visible) {
+  box-shadow: var(--accent-shadow);
+}
+
+/* Título en cápsula sobre el filo superior: deja libre el centro */
+[data-style="aero"] .group-body {
+  justify-content: flex-start;
+  padding-top: 0;
+}
+
+[data-style="aero"] .group-title {
+  margin-top: -16px;
+  padding: 3px 20px 4px;
+  border-width: 1.5px;
+  background: var(--dome), linear-gradient(180deg, #e9f6fc, #cde8f4 55%, #e4f5fb);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+/* Seleccionado, baja dentro de la bandeja: si no, lo taparía el tirador central */
+[data-style="aero"] .cluster-ring ~ .group-body .group-title {
+  margin-top: 16px;
+}
+
+/* === Uniones === */
+
+[data-style="aero"] .edge-casing {
+  stroke-dasharray: none;
+}
+
+[data-style="aero"] :is(.edge-rim, .edge-casing) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-style="aero"] .edge-label {
+  padding: 1px 9px 2px;
+  border-radius: 9999px;
+  background: var(--label-bg);
+  border: 1px solid var(--edge-aqua);
+  font-size: 11px;
+  font-weight: 700;
+}

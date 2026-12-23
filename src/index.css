@@ -3,6 +3,7 @@
 @import "./theme/styles/dorfic.css";
 @import "./theme/palettes.css";
 @import "./theme/styles/saas.css";
+@import "./theme/styles/aero.css";
 
 html, body, #root {
   width: 100%;

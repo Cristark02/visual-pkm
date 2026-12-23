@@ -16,8 +16,8 @@ const PREVIEW: Record<StyleId, { bar: CSSProperties; tile: CSSProperties }> = {
     tile: { background: 'linear-gradient(#ffa850 45%, #ff6b00 46%)', border: '3px solid #ffffff', borderRadius: 12, boxShadow: '0 0 0 1.5px #c84a00, 0 4px 0 1.5px #c84a00' },
   },
   aero: {
-    bar: { background: 'linear-gradient(#ffffff, #a9dcf2)', borderBottom: '1px solid #7cc4e4' },
-    tile: { background: 'linear-gradient(#d8f4ff, #29a3d6)', border: '1px solid #ffffff', borderRadius: 14, boxShadow: '0 2px 4px rgba(20, 90, 130, 0.4)' },
+    bar: { background: 'radial-gradient(78% 100% at 50% -48%, #ffffff, rgba(255, 255, 255, 0.6) 99%, transparent), linear-gradient(#a9e0f6, #74c8ec)', borderBottom: '1px solid #4d9fc2' },
+    tile: { background: 'radial-gradient(82% 62% at 50% -16%, #ffffff, rgba(255, 255, 255, 0.4) 98%, transparent), radial-gradient(70% 40% at 50% 106%, #5cf0e4, transparent), #0a86bd', border: '3px solid #ffffff', borderRadius: 11, boxShadow: '0 0 0 1px #2f9cc9, 0 4px 7px 1px rgba(8, 72, 110, 0.45)' },
   },
   win95: {
     bar: { background: '#000080', borderBottom: '2px solid #c0c0c0' },

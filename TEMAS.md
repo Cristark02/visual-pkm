@@ -11,14 +11,14 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 | 2A | Anatomía `saas` con `light` y `dark` | 1B | Hecho |
 | 2B | Las 8 paletas de IDE | 2A | Hecho |
 | 3 | Anatomía `dorfic` | 1B | Hecho |
-| 4 | Anatomía `aero` | 1B | Pendiente |
+| 4 | Anatomía `aero` | 1B | Hecho |
 | 5A | `win95`: barras, botones, campos y modales | 1B | Pendiente |
 | 5B | `win95`: personas, grupos, uniones y lienzo | 5A | Pendiente |
 | 6 | Repaso cruzado, rendimiento y documentación | todos | Pendiente |
 
 Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
 
-**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 4.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
+**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 5A.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
 
 ## Punto de partida
 
@@ -300,9 +300,9 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 
 ## Bloque 4: anatomía `aero`
 
-**Estado:** Pendiente
+**Estado:** Hecho (2026-12-24)
 **Objetivo:** Frutiger Aero y menú de Wii U: cristal, luz y profundidad suave.
-**Archivos:** `styles/aero.css`, `docs/DISENO_AERO.md` (nuevo y breve); lo mínimo en componentes.
+**Archivos:** `styles/aero.css`, `aero.test.ts` y `docs/DISENO_AERO.md` (nuevos); `theme.ts`, `index.html`, `index.css` y la miniatura de `AppearanceModal.tsx`. Ningún componente del mapa ha cambiado.
 
 | Pieza | Aspecto |
 |---|---|
@@ -315,14 +315,26 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 | Selección | Aro celeste con línea oscura fina |
 | Lienzo | Cielo muy claro, de celeste a blanco verdoso, sin imágenes |
 
-- [ ] Desenfoque real solo en `bg-surface` y en escritorio. Cabecera, nodos y táctil usan un cristal simulado con gradientes.
-- [ ] Cúpula de la persona con un pseudoelemento recortado a su forma, sin tapar la cara: como mucho el 45% superior y con poca opacidad.
-- [ ] Grupo sin guiones mediante `stroke-dasharray: none` en CSS. Comprobar que el candado se entiende por sí solo.
-- [ ] Sombras suaves de una sola capa en los nodos; en táctil, sin difuminar.
-- [ ] `prefers-reduced-transparency`: todo opaco.
-- [ ] Medir con 200 personas y la CPU limitada. Referencia, de `PROGRESO.md`: unos 18 fps al hacer zoom y 18-20 al desplazar.
+- [x] Desenfoque real solo en `bg-surface` y en escritorio. Cabecera, nodos y táctil usan un cristal simulado con gradientes.
+- [x] Cúpula de la persona con un pseudoelemento recortado a su forma, sin tapar la cara: como mucho el 45% superior y con poca opacidad.
+- [x] Grupo sin guiones mediante `stroke-dasharray: none` en CSS. Comprobar que el candado se entiende por sí solo.
+- [x] Sombras suaves de una sola capa en los nodos; en táctil, sin difuminar.
+- [x] `prefers-reduced-transparency`: todo opaco.
+- [x] Medir con 200 personas y la CPU limitada. Referencia, de `PROGRESO.md`: unos 18 fps al hacer zoom y 18-20 al desplazar.
 
 **Terminado cuando:** el rendimiento no baja de la referencia y el texto cumple AA también con nodos oscuros detrás del cristal.
+
+**Decisiones**
+- La persona conserva la forma elegida: es una ficha de cristal con cúpula, no siempre una burbuja redonda.
+- El candado encendido (gel azul) o apagado (cristal claro) sustituye a los guiones del grupo.
+- Los rótulos de la interfaz van sin mayúsculas forzadas, también el título de grupo y el nombre de relación. Solo en pantalla.
+- El panel lateral y la portada no desenfocan: no tienen nada detrás.
+
+**Comprobado** en Chrome sin ventana, a 1280 y 360px (móvil emulado): el SVG del PDF es idéntico; `dorfic` y `saas` (clara y oscura) no cambian ni un píxel; el nombre de relación con menos contraste da 5,00 en el peor caso, con negro detrás de la cápsula. Con 200 personas, 250 uniones y CPU ×4, sin GPU: desplazar a 20-22 fps y zoom a 26-28 (`dorfic`, en la misma prueba: 10 y 24). Sin probar: un móvil o tableta real y otros navegadores.
+
+**Para los bloques siguientes**
+- Chrome sin ventana hereda los «Efectos de transparencia» de Windows. Si están apagados, las capturas y mediciones salen sin cristal: hay que emular `prefers-reduced-transparency: no-preference`.
+- `aero.test.ts` comprueba que la estética da valor a todos los tokens de `dorfic` que usan las clases comunes: sirve de modelo para `win95`.
 
 ## Bloque 5A: `win95`, la interfaz
 
@@ -410,3 +422,4 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 | 2026-12-24 | 2A | Estética `saas` con paletas clara y oscura, contornos solo de pantalla y test de paletas | el que añade esta línea |
 | 2026-12-24 | 2B | 8 paletas de IDE con contraste corregido y selector agrupado en claras y oscuras | el que añade esta línea |
 | 2026-12-24 | 3 | Anatomía `dorfic`: plástico opaco con marco blanco y canto, teclas que se hunden, fichas, bandejas y uniones en tubo. Test de contraste propio | el que añade esta línea |
+| 2026-12-24 | 4 | Anatomía `aero`: cristal con cúpulas de luz, fichas y bandejas sin guiones, botones de gel y cielo de fondo. Test de contraste con nodos negros detrás | el que añade esta línea |
