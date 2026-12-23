@@ -86,6 +86,8 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 
 ## Fase 4: Rediseño Visual "Orange Console Desktop"
 
+> Bloque 3 de la cola: **Pendiente** (3a, 3b, 3c y 3d sin empezar). Normas, auditoría y plan en `docs/DISENO_DORFIC.md` (2026-12-23); solo documentación, sin cambios de código.
+
 ### Fase 4.1 (Tokens y superficies): creación de `src/theme/tokens.css` y migración desde `src/index.css` / `src/App.css`
 - **Estado:** Parcial
 - **Lo que ya está hecho:** Creado `src/theme/tokens.css` con la paleta naranja/crema/azul oscuro, sombras, radios y clases `.bg-surface`, `.bg-accent`, `.console-tile`, `.console-tile-accent`, `.graph-canvas`, `.canvas-dot-grid`, `.person-node`, `@keyframes pop-in` y `@media (prefers-reduced-motion: reduce)`. Importado en `src/index.css` migrando handles y halos a naranja y eliminando reglas contradictorias.
