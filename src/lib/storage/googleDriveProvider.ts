@@ -49,7 +49,11 @@ function loadScript(src: string): Promise<void> {
     script.async = true;
     script.defer = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error(`No se pudo cargar ${src}`));
+    script.onerror = () => {
+      // Fuera, o el siguiente intento lo daría por cargado
+      script.remove();
+      reject(new Error('No se pudo conectar con Google. Comprueba tu conexión a internet.'));
+    };
     document.head.appendChild(script);
   });
 }
@@ -96,6 +100,12 @@ export class GoogleDriveStorageProvider implements StorageProvider {
           this.tokenExpiresAt = Date.now() + (expiresIn - 60) * 1000;
           resolve(resp.access_token);
         },
+        // Sin esto, cerrar la ventana de Google dejaría la espera abierta para siempre
+        error_callback: (err: any) => {
+          reject(new Error(err?.type === 'popup_closed'
+            ? 'Se cerró la ventana de Google sin dar acceso.'
+            : 'No se pudo abrir la ventana de Google. Permite las ventanas emergentes e inténtalo de nuevo.'));
+        },
       });
       tokenClient.requestAccessToken({ prompt: this.accessToken ? '' : 'consent' });
     });
@@ -103,7 +113,7 @@ export class GoogleDriveStorageProvider implements StorageProvider {
 
   async pickArchive(): Promise<CloudFile | null> {
     const token = await this.connect();
-    const { apiKey } = getGoogleDriveConfig();
+    const { apiKey, clientId } = getGoogleDriveConfig();
     if (!apiKey) {
       throw new Error('Configura también la Google API Key para abrir Google Picker.');
     }
@@ -118,12 +128,15 @@ export class GoogleDriveStorageProvider implements StorageProvider {
     return new Promise((resolve, reject) => {
       try {
         const view = new googleObj.picker.DocsView(googleObj.picker.ViewId.DOCS)
-          .setMimeTypes('application/zip,application/x-zip-compressed,application/json');
+          .setMimeTypes('application/zip,application/x-zip-compressed')
+          .setMode(googleObj.picker.DocsViewMode.LIST);
 
         const picker = new googleObj.picker.PickerBuilder()
           .addView(view)
           .setOAuthToken(token)
           .setDeveloperKey(apiKey)
+          // Número del proyecto (inicio del Client ID): sin él, `drive.file` no da acceso a lo elegido
+          .setAppId(clientId.split('-')[0])
           .setCallback((data: any) => {
             if (data.action === googleObj.picker.Action.PICKED) {
               const doc = data.docs?.[0];

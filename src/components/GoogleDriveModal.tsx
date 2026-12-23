@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Cloud, UploadCloud, Save, CopyPlus, LogOut, X, Settings2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useUI } from '../store/useUI';
 import { useStore } from '../store/useStore';
+import { markBackedUp } from '../lib/zipArchive';
 import Modal from './Modal';
 import { googleDriveProvider, getGoogleDriveConfig, saveGoogleDriveConfig } from '../lib/storage/googleDriveProvider';
 
@@ -15,6 +16,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
   const setOpen = useUI(s => s.setCloudModalOpen);
   const cloudSync = useUI(s => s.cloudSync);
   const setCloudSync = useUI(s => s.setCloudSync);
+  const hasUnsavedChanges = useStore(s => s.hasUnsavedChanges);
   const hasDocument = useStore(s => !!s.metadata);
 
   const titleId = useId();
@@ -23,10 +25,21 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
   const [apiKey, setApiKey] = useState(cfg.apiKey);
   const [showSetup, setShowSetup] = useState(!cfg.clientId || !cfg.apiKey);
   const [busy, setBusy] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [confirmImport, setConfirmImport] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
-  if (!open) return null;
+  // El selector de Google se dibuja en la página, que queda inerte bajo un <dialog>: se retira
+  // mientras se elige. `cloudModalOpen` sigue activo, así que los atajos del mapa no responden.
+  if (!open || picking) return null;
+
+  const close = () => {
+    setConfirmImport(false);
+    setErrMsg(null);
+    setStatusMsg(null);
+    setOpen(false);
+  };
 
   const saveConfig = () => {
     saveGoogleDriveConfig({ clientId: clientId.trim(), apiKey: apiKey.trim() });
@@ -36,17 +49,20 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
   };
 
   const handleImport = async () => {
+    setConfirmImport(false);
     setBusy(true);
     setErrMsg(null);
     setStatusMsg(null);
     try {
-      const picked = await googleDriveProvider.pickArchive();
-      if (!picked) {
-        setBusy(false);
-        return;
-      }
+      await googleDriveProvider.connect();
+      setPicking(true);
+      const picked = await googleDriveProvider.pickArchive().finally(() => setPicking(false));
+      if (!picked) return;
+      setOpen(true);
       setCloudSync({ connected: true });
       const blob = await googleDriveProvider.download(picked);
+      // Cerrar el modal durante la descarga cancela la importación
+      if (!useUI.getState().cloudModalOpen) return;
       await onLoadZipBlob(blob);
       setCloudSync({
         connected: true,
@@ -55,8 +71,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
         lastSavedAt: new Date().toISOString(),
         error: null,
       });
-      setStatusMsg(`Cargado "${picked.name}" desde Google Drive.`);
-      setOpen(false);
+      close();
     } catch (e: any) {
       setErrMsg(e?.message || 'Error al importar desde Google Drive');
     } finally {
@@ -69,8 +84,9 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
     setErrMsg(null);
     setStatusMsg(null);
     try {
+      const saved = useStore.getState();
       const blob = await onBuildZipBlob();
-      const firstInd = useStore.getState().nodes.find(n => n.type === 'individual');
+      const firstInd = saved.nodes.find(n => n.type === 'individual');
       const label = firstInd?.data.identity?.alias || firstInd?.data.identity?.givenName || 'Social-Link';
       const defaultName = `Social-Link-${label}-${new Date().toISOString().slice(0, 10)}.zip`;
       const savedFile = await googleDriveProvider.save(
@@ -78,7 +94,9 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
         blob,
         { createCopy, filename: createCopy ? `Copia - ${cloudSync.file?.name || defaultName}` : (cloudSync.file?.name || defaultName) }
       );
-      useStore.getState().markSaved();
+      // Se cambió de mapa durante la subida: el archivo no es del que está abierto ahora
+      if (useStore.getState().metadata !== saved.metadata) return;
+      markBackedUp(saved);
       setCloudSync({
         connected: true,
         file: savedFile,
@@ -102,10 +120,10 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
   };
 
   return (
-    <Modal onClose={() => setOpen(false)} labelledBy={titleId} className="max-w-md p-5 space-y-4">
+    <Modal onClose={close} labelledBy={titleId} className="max-w-md p-5 space-y-4">
       <div className="flex items-center justify-between border-b border-soft pb-3">
         <div className="flex items-center gap-2.5">
-          <span className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center">
+          <span className="w-9 h-9 shrink-0 rounded-xl bg-accent flex items-center justify-center">
             <Cloud size={18} />
           </span>
           <div>
@@ -126,7 +144,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
           </button>
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={close}
             aria-label="Cerrar"
             className="w-11 h-11 flex items-center justify-center rounded-xl text-ink hover:bg-orange-100 cursor-pointer"
           >
@@ -186,12 +204,28 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
         <button
           type="button"
           disabled={busy}
-          onClick={handleImport}
+          onClick={() => (hasUnsavedChanges ? setConfirmImport(true) : handleImport())}
           className="w-full console-tile min-h-11 py-2.5 px-4 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
         >
           <UploadCloud size={17} className="text-accent-ink" />
           Importar ZIP desde Google Drive
         </button>
+
+        {confirmImport && (
+          <div role="alert" className="bg-(--paper) border border-(--danger-ink) rounded-xl p-3 text-xs space-y-2">
+            <p className="font-bold flex items-center gap-2">
+              <AlertCircle size={15} className="text-danger shrink-0" /> El mapa abierto tiene cambios sin guardar y se perderán al importar otro.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setConfirmImport(false)} className="console-tile min-h-11 px-3 font-bold cursor-pointer">
+                Cancelar
+              </button>
+              <button type="button" onClick={handleImport} className="console-tile min-h-11 px-3 font-bold text-danger cursor-pointer">
+                Importar igualmente
+              </button>
+            </div>
+          </div>
+        )}
 
         {hasDocument && (
           <div className="grid grid-cols-2 gap-2">
@@ -215,6 +249,9 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
         )}
       </div>
 
+      {busy && (
+        <p role="status" className="text-xs font-bold text-muted text-center">Conectando con Google Drive…</p>
+      )}
       {statusMsg && (
         <div role="status" className="flex items-center gap-2 text-xs font-bold bg-(--paper) border border-soft rounded-xl p-2.5">
           <CheckCircle2 size={15} className="shrink-0" />

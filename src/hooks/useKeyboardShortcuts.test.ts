@@ -89,8 +89,9 @@ describe('useKeyboardShortcuts', () => {
   it('con el modal de Drive abierto solo responde Escape', () => {
     renderHook(() => useKeyboardShortcuts(true));
     useUI.getState().setCloudModalOpen(true);
-    ctrl('d');
-    ctrl('k');
+    const { past, future, clipboard } = useStore.getState();
+    for (const k of ['c', 'v', 'd', 'z', 'y', 'k']) ctrl(k);
+    expect(useStore.getState()).toMatchObject({ past, future, clipboard });
     expect(nodes()).toHaveLength(2);
     expect(useUI.getState().searchOpen).toBe(false);
     press('Escape');

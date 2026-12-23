@@ -6,10 +6,12 @@ import PropertiesSheet from './components/touch/PropertiesSheet';
 import Studio from './components/touch/Studio';
 import { useStore } from './store/useStore';
 import { openDocument, currentFileHandle, lastSelfSaveAt, parseDocument, resetFileHandles } from './lib/fsManager';
+import { buildZipBlob, markBackedUp, readZipBlob } from './lib/zipArchive';
+import { getFriendlyErrorMessage } from './lib/errors';
 import { loadRecoverySnapshot, discardRecoverySnapshot } from './lib/recovery';
 import { useAutosaveDocument } from './hooks/useAutosave';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { FileJson, AlertCircle, Download, FileText, Plus, Info, ExternalLink, UploadCloud, Undo2, Redo2, MoreVertical, LogOut, History } from 'lucide-react';
+import { FileJson, AlertCircle, Download, FileText, Plus, Info, ExternalLink, UploadCloud, Cloud, Undo2, Redo2, MoreVertical, LogOut, History } from 'lucide-react';
 import type { VisualPkmDocument } from './types/store';
 import { ReactFlowProvider } from 'reactflow';
 
@@ -19,6 +21,7 @@ import Toolbar from './components/Toolbar';
 import FilterPanel from './components/FilterPanel';
 import SaveStatusBadge from './components/SaveStatusBadge';
 import Modal from './components/Modal';
+import GoogleDriveModal from './components/GoogleDriveModal';
 import SearchModal from './components/SearchModal';
 import SelectionToolbar from './components/SelectionToolbar';
 import { exportToVectorPDF } from './lib/pdfExporter';
@@ -26,6 +29,12 @@ import { exportToVectorPDF } from './lib/pdfExporter';
 const HEADER_BUTTON = 'console-tile min-h-10 px-3 flex items-center gap-1.5 text-xs font-bold cursor-pointer';
 const HEADER_ICON_BUTTON = 'w-11 h-11 rounded-xl flex items-center justify-center active:not-disabled:translate-y-px disabled:opacity-35';
 const MENU_ITEM = 'w-full min-h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold active:bg-orange-100';
+
+/** Al cambiar de mapa se sueltan el archivo local y el de Drive: guardar no debe caer en los del anterior. */
+const unlinkFiles = () => {
+  resetFileHandles();
+  useUI.getState().setCloudSync({ file: null, lastSavedAt: null });
+};
 
 function App() {
   const { metadata, nodes, loadDocument, clearDocument, selectedEntityId } = useStore();
@@ -38,7 +47,7 @@ function App() {
   const handleRestoreRecovery = () => {
     if (!recovery) return;
     setError(null);
-    resetFileHandles();
+    unlinkFiles();
     loadDocument(recovery.doc);
     // La copia no está en ningún archivo todavía: sigue pendiente de guardar
     useStore.setState({ hasUnsavedChanges: true });
@@ -68,6 +77,7 @@ function App() {
   const menuOpen = useUI(st => st.menuOpen);
   const connectFrom = useUI(st => st.connectFrom);
   const setMenuOpen = useUI(st => st.setMenuOpen);
+  const setCloudModalOpen = useUI(st => st.setCloudModalOpen);
   const { past, future } = useStore();
   const zipInputRef = useRef<HTMLInputElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -105,28 +115,24 @@ function App() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [hasUnsavedChanges]);
 
+  const loadZipBlob = async (blob: Blob) => {
+    const doc = await readZipBlob(blob);
+    unlinkFiles();
+    loadDocument(doc);
+  };
+
+  const driveModal = <GoogleDriveModal onBuildZipBlob={buildZipBlob} onLoadZipBlob={loadZipBlob} />;
+
   const handleImportZip = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
     const file = input.files?.[0];
     if (!file) return;
     setError(null);
     try {
-      const JSZip = (await import('jszip')).default;
-      const loadedZip = await new JSZip().loadAsync(file);
-
-      // Buscar el state.json en cualquier nivel de carpeta dentro del zip
-      const stateFiles = loadedZip.filter((relativePath, entry) => !entry.dir && relativePath.endsWith('state.json'));
-
-      if (stateFiles.length > 0) {
-        const stateData = JSON.parse(await stateFiles[0].async('string'));
-        resetFileHandles();
-        loadDocument(stateData);
-      } else {
-        setError("El archivo ZIP no contiene un Social-Link válido (falta state.json)");
-      }
+      await loadZipBlob(file);
     } catch (err) {
       console.error(err);
-      setError("Error al leer el archivo ZIP");
+      setError(getFriendlyErrorMessage(err));
     } finally {
       // Permite volver a elegir el mismo archivo después de un error
       input.value = '';
@@ -135,7 +141,7 @@ function App() {
 
   const handleCreateNew = () => {
     setError(null);
-    resetFileHandles();
+    unlinkFiles();
     const newDoc: VisualPkmDocument = {
       documentVersion: "1.0.0",
       metadata: {
@@ -158,7 +164,7 @@ function App() {
     setShowCloseModal(false);
     handleDiscardRecovery();
     clearDocument();
-    resetFileHandles();
+    unlinkFiles();
   };
 
   // Hot Reloading Logic seguro (sin solapamiento de polling ni pérdida de cambios locales)
@@ -282,6 +288,17 @@ function App() {
                 <FileJson size={20} className="text-accent-ink shrink-0" aria-hidden />
                 Solo Importar JSON (Móvil/Legado)
               </button>
+
+              {/* Opción 4: Google Drive */}
+              <button
+                type="button"
+                onClick={() => setCloudModalOpen(true)}
+                aria-haspopup="dialog"
+                className="mx-auto min-h-11 px-4 rounded-xl flex items-center justify-center gap-2 text-sm text-ink font-bold hover:bg-orange-100 active:translate-y-px cursor-pointer"
+              >
+                <Cloud size={18} className="text-accent-ink shrink-0" aria-hidden />
+                Abrir desde Google Drive
+              </button>
             </div>
 
             {error && (
@@ -319,27 +336,15 @@ function App() {
             )}
           </div>
         </div>
+        {driveModal}
       </main>
     );
   }
 
   const handleExportZIP = async () => {
-    const JSZip = (await import('jszip')).default;
     const { saveAs } = await import('file-saver');
-    const { DEFAULT_TAXONOMY } = await import('./config/taxonomy');
-
-    const zip = new JSZip();
     const state = useStore.getState();
-    const stateDoc = { documentVersion: state.documentVersion, metadata: state.metadata, nodes: state.nodes, edges: state.edges };
-    
-    // Core state
-    zip.file("state.json", JSON.stringify(stateDoc, null, 2));
-    
-    // Configs
-    const configFolder = zip.folder("config");
-    configFolder?.file("taxonomy.json", JSON.stringify(DEFAULT_TAXONOMY, null, 2));
-
-    const content = await zip.generateAsync({ type: "blob" });
+    const content = await buildZipBlob();
     
     const firstInd = state.nodes.find(n => n.type === 'individual');
     const fallbackName = state.nodes.length > 0 ? (state.nodes[0].data.semanticLabel || 'Proyecto') : 'Vacio';
@@ -352,14 +357,7 @@ function App() {
     const dateStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
     
     saveAs(content, `Social-Link de ${principalName} ${dateStr}.zip`);
-    // Con un archivo abierto, de marcar como guardado se encarga el autoguardado.
-    // Sin él, el ZIP es el respaldo, salvo que se haya editado mientras se generaba.
-    const current = useStore.getState();
-    if (!currentFileHandle && current.nodes === state.nodes && current.edges === state.edges) {
-      current.markSaved();
-      useUI.getState().setSaveStatus('saved');
-      discardRecoverySnapshot();
-    }
+    markBackedUp(state);
   };
 
   return (
@@ -401,6 +399,9 @@ function App() {
                   <button type="button" onClick={() => { closeMenu(); exportToVectorPDF(); }} className={MENU_ITEM}>
                     <FileText size={18} className="text-accent-ink" aria-hidden /> Exportar PDF
                   </button>
+                  <button type="button" onClick={() => { closeMenu(); setCloudModalOpen(true); }} aria-haspopup="dialog" className={MENU_ITEM}>
+                    <Cloud size={18} className="text-accent-ink" aria-hidden /> Google Drive
+                  </button>
                   <button type="button" onClick={() => { closeMenu(); handleCloseRequest(); }} className={`${MENU_ITEM} text-danger`}>
                     <LogOut size={18} aria-hidden /> Salir
                   </button>
@@ -427,6 +428,9 @@ function App() {
               </button>
               <button type="button" onClick={exportToVectorPDF} title="Exportar PDF" aria-label="Exportar PDF" className={HEADER_BUTTON}>
                 <FileText size={16} className="text-accent-ink" aria-hidden /> PDF
+              </button>
+              <button type="button" onClick={() => setCloudModalOpen(true)} title="Google Drive" aria-label="Google Drive" aria-haspopup="dialog" className={HEADER_BUTTON}>
+                <Cloud size={16} className="text-accent-ink" aria-hidden /> Drive
               </button>
               <button type="button" onClick={handleCloseRequest} className={`${HEADER_BUTTON} text-danger`}>
                 <LogOut size={16} aria-hidden /> Salir
@@ -463,6 +467,8 @@ function App() {
           )}
         </main>
       </div>
+
+      {driveModal}
 
       {/* Modal de Cierre de Sesión */}
       {showCloseModal && (

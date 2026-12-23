@@ -138,7 +138,15 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 ### Fase 5.1 (Google Drive): `StorageProvider`, Picker + OAuth
 - **Estado:** Parcial
 - **Lo que ya está hecho:** Creados `src/lib/storage/types.ts`, `src/lib/storage/localStorageProvider.ts`, `src/lib/storage/googleDriveProvider.ts` (OAuth GIS con alcance `drive.file`, Google Picker y Drive API v3) y `src/components/GoogleDriveModal.tsx`. Añadido `cloudSync` y `cloudModalOpen` en `src/store/useUI.ts`.
-- **Lo que falta o quedó a medias:** Montar y conectar `<GoogleDriveModal />` en `src/App.tsx` (pasando `onBuildZipBlob` y `onLoadZipBlob`, más botones de acceso en cabecera/inicio) y probar el flujo OAuth con un Client ID real en Google Cloud.
+- **Bloque 5 (2026-12-23):**
+  - `<GoogleDriveModal />` montado en `src/App.tsx`, en la pantalla inicial y con un mapa abierto. Accesos: "Abrir desde Google Drive" (inicio), "Drive" (cabecera de escritorio) y "Google Drive" (menú móvil).
+  - Nuevo `src/lib/zipArchive.ts` (con test): `buildZipBlob`, `readZipBlob` y `markBackedUp`, comunes al ZIP local y a Drive.
+  - `GoogleDriveModal.tsx` (con test): se retira mientras está abierto el selector de Google, que bajo un `<dialog>` queda inerte; pide confirmación antes de importar sobre cambios sin guardar; lo editado durante la subida sigue pendiente; cerrar el modal durante la descarga cancela la importación.
+  - Al cambiar de mapa se suelta el archivo de Drive (`unlinkFiles` en `App.tsx`), para no sobrescribir el del mapa anterior.
+  - `googleDriveProvider.ts`: cerrar o bloquear la ventana de Google da un error en vez de esperar sin fin; se puede reintentar tras un fallo de red; `setAppId` con el número de proyecto, sacado del Client ID; el selector solo ofrece ZIP.
+  - Atajos: con `cloudModalOpen` solo responde `Escape`. `useKeyboardShortcuts.ts` no cambia; el test cubre ahora también `C`, `V`, `Z` e `Y`.
+  - Comprobado en Chrome sin ventana (1280 y 360px) con los servicios de Google **simulados**.
+- **Lo que falta o quedó a medias:** probar con un Client ID y una API Key reales de Google Cloud (autorización, selector, descarga y subida) y en un dispositivo real. Guardar en Drive es manual y no detecta si el archivo cambió allí desde otro sitio.
 
 ### Fase 5.2 (Herramientas avanzadas): búsqueda, filtros, temporalidad, multi-selección
 - **Estado:** Hecho (bloque 2 de la cola, 2026-12-23)
