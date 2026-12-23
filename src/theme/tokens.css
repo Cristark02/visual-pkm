@@ -140,16 +140,7 @@
   box-shadow: 0 1px 0 rgba(36, 52, 71, 0.16);
 }
 
-/* Los tiradores no menguan al alejar el zoom: la barra se separa lo justo para no pisarlos */
-.node-bar-gap {
-  margin-bottom: calc(4px + 14px / var(--rf-zoom, 1));
-}
-
-.node-bar-bridge {
-  padding-bottom: calc(4px + 14px / var(--rf-zoom, 1));
-}
-
-/* Lo mismo para las formas recortadas (Silhouette.tsx) y los grupos, con trazos en vez de sombra */
+/* Relieve y aro para las formas recortadas (Silhouette.tsx) y los grupos, con trazos en vez de sombra */
 .silhouette-relief {
   fill: rgba(36, 52, 71, 0.2);
 }

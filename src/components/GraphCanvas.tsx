@@ -30,6 +30,7 @@ import { getTaxonomyRelation } from '../config/taxonomy';
 import { isPointInCluster } from '../lib/geometry';
 import { computeGraphFilters, filterRefDate } from '../lib/graphFilters';
 import { getEdgeTemporalState } from '../lib/temporal';
+import { NODE_BAR_SLOTS } from '../lib/nodeBarSlot';
 import { registerFlowInstance } from '../lib/placeNode';
 import { createZoomVariable } from '../lib/zoomVariable';
 // Zoom muy amplio: se puede alejar mucho y acercar mucho; el botón «Centrar» devuelve la vista
@@ -289,9 +290,10 @@ export default function GraphCanvas() {
         type: n.type,
         position: { x, y },
         selected: wasSelected,
-        // Los textos no tienen tamaño fijo: se conserva el medido, o React Flow los oculta un instante
-        // al reconstruir los nodos (y el teclado se cerraría al escribir)
-        ...(n.type === 'textAnnotation' && existingRf?.width && existingRf?.height
+        // Se conserva el tamaño medido: sin él, React Flow oculta el nodo un instante cada vez que se
+        // reconstruye la lista (parpadeo al mover un slider, y el teclado se cerraría al escribir).
+        // Si el tamaño cambia de verdad, su ResizeObserver lo vuelve a medir.
+        ...(existingRf?.width && existingRf?.height
           ? { width: existingRf.width, height: existingRf.height }
           : {}),
         className: [
@@ -689,6 +691,7 @@ export default function GraphCanvas() {
         <CanvasControls className="canvas-controls mb-16 sm:mb-0" />
         <MiniMap zoomable pannable className="canvas-minimap hidden sm:block" nodeColor={miniMapNodeColor} maskColor="rgba(36, 52, 71, 0.12)" ariaLabel="Minimapa" />
       </ReactFlow>
+      <div id={NODE_BAR_SLOTS.top} className="absolute inset-x-2 top-2 z-30 flex justify-center pointer-events-none" />
     </div>
   );
 }

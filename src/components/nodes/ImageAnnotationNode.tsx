@@ -162,7 +162,7 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
   return (
     <div className="relative group select-none">
     {imageUrl && selected && !touchUI && (
-      <NodeBar label="Edición de la imagen" className="node-bar-gap absolute bottom-full left-1/2 -translate-x-1/2 w-max flex items-center gap-1 z-50">
+      <NodeBar nodeId={id} label="Edición de la imagen">
         <BarButton label={`Cambiar forma (actual: ${SHAPE_LABEL[shape]}). También con un clic sobre la imagen`} onClick={cycleShape}>
           <Shapes size={16} aria-hidden /> {SHAPE_LABEL[shape]}
         </BarButton>

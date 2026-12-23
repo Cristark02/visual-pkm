@@ -173,6 +173,16 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 - En `src/lib/arrowGeometry.ts` (y tests en `src/lib/arrowGeometry.test.ts`): generados `dashedBodyPath` y `dottedBodyPath` con grosor lineal variable entre cola (`thickness`) y cabeza (`headThickness`), eliminando el grosor uniforme `avgThickness` y fijando fallback de `headThickness` independiente de `thickness`.
 - En `src/components/nodes/ArrowAnnotationNode.tsx`, `src/components/touch/Studio.tsx` y `src/store/useStore.ts`: inicializado `headThickness: 4` por defecto y fijados los sliders de Cola/Cabeza para preservar el grosor contrario sin arrastrar ambos.
 
+## Arreglo adicional realizado (barras de edición que saltaban, 2026-12-23)
+- **Estado:** Hecho
+- La barra de texto, imagen y flecha (`src/components/nodes/NodeBar.tsx`) ya no cuelga del nodo: se dibuja con un portal en un hueco fijo, arriba del lienzo (`GraphCanvas.tsx`) o sobre la barra de herramientas (`Toolbar.tsx`) si el nodo está arriba. El hueco se elige al abrirla (`src/lib/nodeBarSlot.ts`) y no cambia mientras siga abierta.
+- Sus eventos de puntero y las flechas del teclado no llegan al nodo ni a React Flow.
+- Parpadeo: `GraphCanvas.tsx` conserva el tamaño medido de todos los nodos al reconstruir la lista (antes solo el de los textos); sin él, React Flow ocultaba el nodo en cada paso del slider.
+- `TextAnnotationNode.tsx`: la barra aparece al seleccionar el texto, ya no al pasar el ratón. Con varios nodos seleccionados solo sale `SelectionToolbar`.
+- También: `ArrowAnnotationNode.tsx`, `ImageAnnotationNode.tsx` y `tokens.css` (clases `node-bar-*` eliminadas).
+- Tests en `NodeBar.test.tsx`. Comprobado en Chrome sin ventana con los sliders de tamaño, cola, cabeza, curva y largo: barra quieta y ninguna ocultación del nodo.
+- **Lo que falta:** si se arrastra el nodo bajo la barra ya abierta, esta lo tapa hasta volver a seleccionarlo.
+
 ---
 
 ## Resumen de archivos modificados

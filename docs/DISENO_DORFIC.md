@@ -190,4 +190,4 @@ Archivos: `src/components/nodes/*` (nuevos `Silhouette.tsx` y `NodeBar.tsx`), `s
 
 Sin limitar la CPU, antes de corregir las aristas: 117 fps al desplazar y 88 al hacer zoom. Con la CPU limitada **sigue habiendo tirones**: el resto del coste no se ha localizado.
 
-Para barras de edición de nodos nuevas, usar `NodeBar.tsx`; para fichas, `.node-tile` o `Silhouette.tsx`. En `ClusterNode`, el PDF lee el primer `svg g` del nodo: no poner otro `<g>` antes.
+Para barras de edición de nodos nuevas, usar `NodeBar.tsx` (posición fija en pantalla, nunca pegada al nodo); para fichas, `.node-tile` o `Silhouette.tsx`. En `ClusterNode`, el PDF lee el primer `svg g` del nodo: no poner otro `<g>` antes.

@@ -143,13 +143,8 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
       className="relative select-none"
       style={{ width: length, height: ARROW_BOX_H }}
     >
-      {/* Barra flotante (no rota con la flecha) */}
       {selected && !touchUI && (
-        <NodeBar
-          label="Formato de la flecha"
-          className="absolute left-0 bottom-full z-50 pointer-events-auto w-max max-w-[480px] flex flex-wrap items-center gap-x-2 gap-y-1"
-          style={{ marginBottom: Math.max(0, -geo.bbox.minY) + 20 }}
-        >
+        <NodeBar nodeId={id} label="Formato de la flecha">
           <BarColor title="Color de la flecha" value={color} onChange={v => patchStyle({ color: v })} />
           <BarRange label="Cola" title="Grosor en la cola" min={1} max={40} step={1} value={t} onChange={v => patchStyle({ thickness: v, headThickness: baseSt.headThickness ?? t })} />
           <BarRange label="Cabeza" title="Grosor en la cabeza" min={1} max={40} step={1} value={t1} onChange={v => patchStyle({ headThickness: v, thickness: baseSt.thickness ?? 4 })} />

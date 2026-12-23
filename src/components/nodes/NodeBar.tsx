@@ -1,20 +1,63 @@
+import { useLayoutEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useReactFlow } from 'reactflow';
+import { useStore } from '../../store/useStore';
+import { useUI } from '../../store/useUI';
+import { entityRect } from '../../lib/viewport';
+import { NODE_BAR_SLOTS, pickNodeBarSlot } from '../../lib/nodeBarSlot';
 
 const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
-/** Barra de edición de un nodo (solo con ratón; en táctil se usa Studio). Sus clics no llegan al nodo. */
-export function NodeBar({ label, className = '', style, children }: { label: string; className?: string; style?: CSSProperties; children: ReactNode }) {
-  return (
+// Las flechas del teclado sobre un botón de la barra moverían el nodo. El resto debe llegar a `window` (Ctrl+Z, Escape...).
+const stopArrows = (e: React.KeyboardEvent) => { if (e.key.startsWith('Arrow')) e.stopPropagation(); };
+
+interface NodeBarProps {
+  nodeId: string;
+  label: string;
+  children: ReactNode;
+}
+
+/**
+ * Barra de edición del nodo seleccionado (solo con ratón; en táctil se usa Studio).
+ * Se dibuja en un hueco fijo de la pantalla, fuera del nodo y del zoom: cambiar el tamaño del nodo nunca la mueve.
+ * Va arriba, o sobre la barra de herramientas si el nodo está arriba. Se decide al abrirla y no cambia mientras siga abierta.
+ * Con varios nodos seleccionados no aparece: manda `SelectionToolbar`.
+ */
+export function NodeBar({ nodeId, label, children }: NodeBarProps) {
+  const flow = useReactFlow();
+  const onlySelected = useUI(s => s.selectedIds.length === 1 && s.selectedIds[0] === nodeId);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!onlySelected) { setSlot(null); return; }
+    const rect = entityRect(nodeId, 'node', useStore.getState().nodes, []);
+    const { y, zoom } = flow.getViewport();
+    const canvasHeight = document.querySelector('.react-flow')?.clientHeight ?? 0;
+    const side = rect ? pickNodeBarSlot(rect.y * zoom + y, (rect.y + rect.h) * zoom + y, canvasHeight) : 'top';
+    setSlot(document.getElementById(NODE_BAR_SLOTS[side]));
+  }, [onlySelected, nodeId, flow]);
+
+  if (!onlySelected || !slot) return null;
+
+  // Los eventos de React suben por el portal hasta el nodo: se cortan aquí
+  return createPortal(
     <div
       role="toolbar"
       aria-label={label}
+      onPointerDown={stop}
+      onPointerMove={stop}
+      onPointerUp={stop}
+      onMouseDown={stop}
       onClick={stop}
       onDoubleClick={stop}
-      className={`nodrag nopan bg-surface border border-soft rounded-2xl px-2 py-1.5 text-ink ${className}`}
-      style={style}
+      onContextMenu={stop}
+      onKeyDown={stopArrows}
+      className="pointer-events-auto select-none max-w-4xl flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-surface border border-soft rounded-2xl px-2 py-1.5 text-ink"
     >
       {children}
-    </div>
+    </div>,
+    slot
   );
 }
 
