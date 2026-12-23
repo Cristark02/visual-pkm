@@ -54,9 +54,13 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 - **Lo que falta o quedó a medias:** El historial sigue guardando snapshots del grafo completo (aunque compartan cadenas Base64) en lugar de comandos/patches incrementales (`HistoryCommand`), y `snapshotsEqual` sigue usando `JSON.stringify` al comparar si dos snapshots son iguales.
 
 ### Fase 2.3 (Transacciones continuas): commit en `pointerup` en `src/components/nodes/ResizeHandles.tsx` y nodos de `src/components/nodes/`
-- **Estado:** Parcial
+- **Estado:** Hecho
 - **Lo que ya está hecho:** Creado `src/store/useInteraction.ts` (`beginInteraction`, `previewInteraction`, `commitOrClear`, `cancelInteraction`). En `src/components/nodes/ResizeHandles.tsx` (resize libre, uniforme, fuente y rotación) el arrastre usa `requestAnimationFrame` + actualización DOM/transitoria durante `pointermove` y ejecuta un único `pushSnapshot()` + `updateNodeData` en `pointerup`. Aplicado también en `src/components/nodes/ArrowAnnotationNode.tsx` (extremos y punto de curvatura) y en `src/components/edges/ParallelEdge.tsx` (manejadores Bézier con estado local `previewCtrl` y commit en `pointerup`). `TextAnnotationNode.tsx` e `ImageAnnotationNode.tsx` consumen `useInteraction` para previsualización en vivo.
-- **Lo que falta o quedó a medias:** `ClusterNode.tsx` aún no consume `useInteraction` (depende de la actualización directa del DOM `.react-flow__node`), y en `ImageAnnotationNode.tsx` el arrastre de recorte/encuadre (`onPanMove`) todavía actualiza Zustand en cada `pointermove` con `{ history: false }`.
+- **Bloque 4 (2026-12-23):**
+  - `ClusterNode.tsx` dibuja su tamaño y posición desde `useInteraction`; `ResizeHandles.tsx` tiene la opción `selfPreview` para no tocar el DOM de `.react-flow__node` en ese caso (imagen y texto lo siguen usando).
+  - `ImageAnnotationNode.tsx`: el encuadre se previsualiza una vez por fotograma en `useInteraction` y se guarda al soltar, con un solo paso de deshacer. Un clic sin mover ya no guarda nada.
+  - Comprobado en Chrome sin ventana con ratón: 0 escrituras en el store durante el gesto, 1 al soltar, sin parpadeo, y deshacer correcto en el encuadre.
+- **Lo que falta o quedó a medias:** probar con el dedo en un dispositivo real. Si un grupo tuviera relaciones propias, sus líneas se recolocan al soltar, no durante el redimensionado.
 
 ### Fase 2.4 (Refactor God Objects): división de `src/components/Sidebar.tsx`, limpieza de texto muerto en `src/components/touch/Studio.tsx` (respecto a `TextStudio.tsx`), optimización de `determineShape` / colisiones
 - **Estado:** Parcial
@@ -65,7 +69,12 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
   - Limpiado todo el código muerto de texto en `src/components/touch/Studio.tsx` (delegado en `TextStudio.tsx`) y extraídas las constantes compartidas en `src/components/editor/constants.ts`.
   - Creado `src/lib/imageCompression.ts` (`compressImageFile`) conectado en `PersonProperties.tsx`, `ImageAnnotationNode.tsx` y `Studio.tsx`.
   - Eliminada `determineShape` en `src/components/GraphCanvas.tsx`, reemplazada por un índice `Map<string, Set<string>>` (`edgeTypesByNode` + `getComputedShape`).
-- **Lo que falta o quedó a medias:** En `src/components/GraphCanvas.tsx` los bucles de `rfEdges` (líneas 385-424) siguen usando `storeNodes.find(...)`, `occupiedSpaces.find(...)` lineal y `onNodeDragStop` recalcula la pertenencia a grupos de todos los individuos. Además `@reactflow/node-resizer` permanece en `package.json` sin usarse.
+- **Bloque 4 (2026-12-23):**
+  - `GraphCanvas.tsx`: `storeNodes.find` y las búsquedas repetidas en `nodesRef` pasan a un `Map` por id (`byId`).
+  - Eliminado `@reactflow/node-resizer` de `package.json` (sin imports). Sigue en `package-lock.json` porque `reactflow` depende de él.
+  - Zoom: escribir `--rf-zoom` en el contenedor recalculaba el estilo de todos los nodos en cada fotograma. Nuevo `src/lib/zoomVariable.ts` (con test): durante el gesto solo se escribe en los tiradores y barras, y en el contenedor al parar.
+  - Medido en producción con 200 personas, 8 grupos, 250 relaciones y CPU ×4: zoom de unos 4,5 a unos 18 fps (el valor anterior, emulando la escritura antigua). Desplazar ronda los 18-20 fps y no cambia.
+- **Lo que falta o quedó a medias:** `occupiedSpaces.find(...)` sigue siendo lineal y `onNodeDragStop` recalcula la pertenencia a grupos de todos los individuos. El coste restante de zoom y desplazamiento se reparte entre la composición de capas del navegador (unos 20 ms por fotograma) y el JavaScript, sobre todo React Flow (unos 20 ms). Candidato sin probar: `onlyRenderVisibleElements`; ojo, la exportación a PDF lee los nodos del DOM.
 
 ---
 
@@ -103,7 +112,7 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 > - **3d (nodos y limpieza): Hecho** (2026-12-23).
 >   - Los seis archivos de `src/components/nodes/` con la paleta, sin blur, `drop-shadow` ni `transition-all`. Nuevos `Silhouette.tsx` (relieve y aro de las formas recortadas) y `NodeBar.tsx` (barras de edición). Los colores guardados del usuario no cambian; en personas y grupos el color va en el borde y el texto es siempre oscuro.
 >   - Nuevo `src/lib/contrast.ts` (con test): iniciales claras u oscuras según el fondo. Borrado `src/App.css`; ajustes en `tokens.css` e `index.css`.
->   - Rendimiento: los nodos ya no se suscriben a todo el store, y en `ParallelEdge.tsx` solo la relación seleccionada sigue el zoom. Con 200 personas y la CPU 4 veces más lenta: desplazar de 8 a 11 fps, zoom de 4 a 9 fps. Sin limitar va fluido; **limitada sigue a tirones**.
+>   - Rendimiento: los nodos ya no se suscriben a todo el store, y en `ParallelEdge.tsx` solo la relación seleccionada sigue el zoom. Con 200 personas y la CPU 4 veces más lenta: desplazar de 8 a 11 fps, zoom de 4 a 9 fps. Sin limitar va fluido; **limitada sigue a tirones**. (Zoom mejorado después en el bloque 4: ver Fase 2.4.)
 >   - Comprobado en Chrome sin ventana (1280px): formas, selección, barras y exportación a PDF idéntica. Falta el modo táctil de estos nodos, un dispositivo real y un lector de pantalla.
 >   - Fallo anterior sin corregir: con el zoom muy alejado, los tiradores de tamaño cubren los grupos pequeños al pasar el ratón y el clic no los selecciona.
 

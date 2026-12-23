@@ -31,9 +31,11 @@ interface Props {
   /** Giro actual en grados. */
   rotation?: number;
   rotatable?: boolean;
+  /** El nodo pinta él mismo la previsualización de `useInteraction`: no se toca el DOM de React Flow. */
+  selfPreview?: boolean;
 }
 
-const ResizeHandles = ({ id, xPos, yPos, mode, visible, minW = 60, minH = 60, fontSize = 20, rotation = 0, rotatable = false }: Props) => {
+const ResizeHandles = ({ id, xPos, yPos, mode, visible, minW = 60, minH = 60, fontSize = 20, rotation = 0, rotatable = false, selfPreview = false }: Props) => {
   const flow = useReactFlow();
   if (!visible) return null;
   const handles = mode === 'free' ? ALL : CORNERS;
@@ -51,10 +53,10 @@ const ResizeHandles = ({ id, xPos, yPos, mode, visible, minW = 60, minH = 60, fo
 
     const applyPreview = (patch: Partial<NodeData>) => {
       lastPatch = patch;
-      if (patch.visualPosition) {
+      if (patch.visualPosition && !selfPreview) {
         el.style.transform = `translate(${patch.visualPosition.x}px, ${patch.visualPosition.y}px)`;
       }
-      if (patch.visualDimensions && mode !== 'font') {
+      if (patch.visualDimensions && mode !== 'font' && !selfPreview) {
         el.style.width = `${patch.visualDimensions.width}px`;
         el.style.height = `${patch.visualDimensions.height}px`;
       }

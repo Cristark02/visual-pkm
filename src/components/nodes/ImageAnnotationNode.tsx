@@ -1,4 +1,4 @@
-import { memo, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { NodeProps } from 'reactflow';
 import ResizeHandles from './ResizeHandles';
 import { useUI } from '../../store/useUI';
@@ -35,6 +35,16 @@ const shapeBoxStyle = (shape: ImageShape, clipId: string): React.CSSProperties =
   }
 };
 
+/** Arrastre de encuadre en curso: inicio (x, y), puntero actual (cx, cy) y encuadre inicial (ox, oy). */
+interface PanGesture {
+  pointerId: number;
+  x: number; y: number;
+  cx: number; cy: number;
+  ox: number; oy: number;
+  raf: number;
+  last: { offsetX: number; offsetY: number } | null;
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) => {
@@ -46,13 +56,13 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
   const studioOpen = useUI(st => st.studioId === id);
   const preview = useInteraction(s => (s.active?.nodeId === id ? s.active.patch : null));
   const crop = cropMode || studioOpen;
-  const panRef = useRef<null | { x: number; y: number; ox: number; oy: number }>(null);
+  const panRef = useRef<PanGesture | null>(null);
 
   const imageUrl = data.mediaReferences?.primaryAvatarPath;
   const w = preview?.visualDimensions?.width ?? data.visualDimensions?.width ?? 200;
   const h = preview?.visualDimensions?.height ?? data.visualDimensions?.height ?? 200;
 
-  const style: ImageStyle = data.imageStyle || {};
+  const style: ImageStyle = { ...data.imageStyle, ...preview?.imageStyle };
   const shape: ImageShape = style.shape || 'rounded';
   const zoom = style.zoom ?? 1;
   const offsetX = style.offsetX ?? 0;
@@ -63,8 +73,8 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
   const keepAspect = shape === 'circle' || shape === 'star' || shape === 'heart';
 
   const touchUI = useUIMode() !== 'desktop';
-  const patchStyle = (patch: Partial<ImageStyle>, history = true) =>
-    updateNodeData(id, { imageStyle: { ...style, ...patch } }, { history });
+  const patchStyle = (patch: Partial<ImageStyle>) =>
+    updateNodeData(id, { imageStyle: { ...style, ...patch } });
 
   const cycleShape = () => {
     const next = IMAGE_SHAPES[(IMAGE_SHAPES.indexOf(shape) + 1) % IMAGE_SHAPES.length];
@@ -88,25 +98,61 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
   // --- Recorte no destructivo: arrastrar para encuadrar, deslizador para zoom ---
   const maxOffset = (z: number) => ((z - 1) * 100) / 2;
 
+  // La previsualización va en `useInteraction` (una por fotograma) y el documento se escribe al soltar.
+  const applyPan = () => {
+    const p = panRef.current;
+    if (!p) return;
+    p.raf = 0;
+    const m = maxOffset(zoom);
+    const nx = clamp(p.ox + ((p.cx - p.x) / w) * 100, -m, m);
+    const ny = clamp(p.oy + ((p.cy - p.y) / h) * 100, -m, m);
+    p.last = { offsetX: Math.round(nx * 10) / 10, offsetY: Math.round(ny * 10) / 10 };
+    useInteraction.getState().previewInteraction(id, { imageStyle: p.last });
+  };
+
   const onPanDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!crop) return;
     e.stopPropagation();
+    if (panRef.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    panRef.current = { x: e.clientX, y: e.clientY, ox: offsetX, oy: offsetY };
-    useStore.getState().pushSnapshot();
+    panRef.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, ox: offsetX, oy: offsetY, raf: 0, last: null };
+    useInteraction.getState().beginInteraction(id);
   };
   const onPanMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const p = panRef.current;
-    if (!p || !crop) return;
-    const m = maxOffset(zoom);
-    const nx = clamp(p.ox + ((e.clientX - p.x) / w) * 100, -m, m);
-    const ny = clamp(p.oy + ((e.clientY - p.y) / h) * 100, -m, m);
-    patchStyle({ offsetX: Math.round(nx * 10) / 10, offsetY: Math.round(ny * 10) / 10 }, false);
+    if (!p || !crop || e.pointerId !== p.pointerId) return;
+    p.cx = e.clientX;
+    p.cy = e.clientY;
+    // `applyPanRef`: el fotograma usa siempre el zoom y el tamaño del último render
+    if (!p.raf) p.raf = requestAnimationFrame(() => applyPanRef.current());
   };
   const onPanUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = panRef.current;
+    if (!p || e.pointerId !== p.pointerId) return;
+    if (p.raf) {
+      cancelAnimationFrame(p.raf);
+      applyPan();
+    }
     panRef.current = null;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    useInteraction.getState().commitOrClear();
+    const { last } = p;
+    if (!last || (last.offsetX === p.ox && last.offsetY === p.oy)) return;
+    const store = useStore.getState();
+    const current = store.nodes.find(n => n.id === id)?.data.imageStyle;
+    store.pushSnapshot();
+    store.updateNodeData(id, { imageStyle: { ...current, ...last } }, { history: false });
   };
+
+  const applyPanRef = useRef(applyPan);
+  useEffect(() => { applyPanRef.current = applyPan; });
+  // Si la imagen desaparece a mitad del arrastre, no queda una previsualización huérfana
+  useEffect(() => () => {
+    if (!panRef.current) return;
+    cancelAnimationFrame(panRef.current.raf);
+    panRef.current = null;
+    useInteraction.getState().cancelInteraction();
+  }, []);
 
   const changeZoom = (z: number) => {
     const m = maxOffset(z);

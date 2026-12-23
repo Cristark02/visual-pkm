@@ -31,6 +31,7 @@ import { isPointInCluster } from '../lib/geometry';
 import { computeGraphFilters, filterRefDate } from '../lib/graphFilters';
 import { getEdgeTemporalState } from '../lib/temporal';
 import { registerFlowInstance } from '../lib/placeNode';
+import { createZoomVariable } from '../lib/zoomVariable';
 // Zoom muy amplio: se puede alejar mucho y acercar mucho; el botón «Centrar» devuelve la vista
 const MIN_ZOOM = 0.02;
 const MAX_ZOOM = 12;
@@ -68,6 +69,8 @@ const checkOverlap = (n1: RFNode, n2: RFNode) => {
     n1.position.y + h1 > n2.position.y
   );
 };
+
+const byId = <T extends { id: string }>(items: T[]) => new Map(items.map(item => [item.id, item]));
 
 const isInside = (individual: RFNode, cluster: RFNode) =>
   isPointInCluster(individual.position.x + 40, individual.position.y + 40, {
@@ -159,9 +162,11 @@ export default function GraphCanvas() {
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const apply = () => el.style.setProperty('--rf-zoom', String(Math.max(rfStore.getState().transform[2], 0.05)));
+    const variable = createZoomVariable(el);
+    const apply = () => variable.update(rfStore.getState().transform[2]);
     apply();
-    return rfStore.subscribe(apply);
+    const unsubscribe = rfStore.subscribe(apply);
+    return () => { unsubscribe(); variable.dispose(); };
   }, [rfStore]);
 
   useEffect(() => {
@@ -233,19 +238,19 @@ export default function GraphCanvas() {
 
     const selectedNow = useStore.getState().selectedEntityId;
     // Los nodos recién creados o pegados que el store da por seleccionados pasan a ser la única selección
-    const knownIds = new Set(nodesRef.current.map(cn => cn.id));
+    const currentById = byId(nodesRef.current);
     const wantedIds = new Set(useUI.getState().selectedIds);
     if (selectedNow) wantedIds.add(selectedNow);
-    const freshSelection = new Set(storeNodes.filter(n => !knownIds.has(n.id) && wantedIds.has(n.id)).map(n => n.id));
+    const freshSelection = new Set(storeNodes.filter(n => !currentById.has(n.id) && wantedIds.has(n.id)).map(n => n.id));
     const rfNodes: RFNode[] = storeNodes.map((n, i) => {
       let x = n.data.visualPosition?.x;
       let y = n.data.visualPosition?.y;
+      const existingRf = currentById.get(n.id);
 
       if (x === undefined || y === undefined) {
-        const existingNode = nodesRef.current.find(cn => cn.id === n.id);
-        if (existingNode) {
-          x = existingNode.position.x;
-          y = existingNode.position.y;
+        if (existingRf) {
+          x = existingRf.position.x;
+          y = existingRf.position.y;
         } else if (i === 0) {
           x = 0;
           y = 0;
@@ -277,7 +282,6 @@ export default function GraphCanvas() {
           : { width: w, height: h, zIndex: 1, opacity: isFilteredOut ? 0.25 : 1, transition: 'opacity 0.25s ease' };
 
       // Conserva la selección existente, salvo que haya nodos nuevos seleccionados
-      const existingRf = nodesRef.current.find(cn => cn.id === n.id);
       const wasSelected = freshSelection.size > 0 ? freshSelection.has(n.id) : !!existingRf?.selected;
 
       return {
@@ -376,14 +380,15 @@ export default function GraphCanvas() {
 
     // === HASHING ESPACIAL PARA ETIQUETAS QUE SE CRUZAN GEOMÉTRICAMENTE ===
     // Calcula aproximadamente el punto medio de cada arista para detectar choques entre uniones *diferentes*
+    const storeNodesById = byId(storeNodes);
     const occupiedSpaces: { x: number, y: number, baseLabel: string, edge: RFEdge }[] = [];
 
     rfEdges.forEach(edge => {
       // Ignorar si ya está oculto (ej. uniones paralelas duplicadas)
       if (edge.data.isDuplicateLabel) return;
 
-      const sNode = storeNodes.find(n => n.id === edge.source);
-      const tNode = storeNodes.find(n => n.id === edge.target);
+      const sNode = storeNodesById.get(edge.source);
+      const tNode = storeNodesById.get(edge.target);
       if (!sNode || !tNode) return;
 
       const sPos = sNode.data.visualPosition || { x: 0, y: 0 };
@@ -428,6 +433,7 @@ export default function GraphCanvas() {
 
   const onNodeDragStart = useCallback((_: React.MouseEvent, node: RFNode) => {
     if (node.type === 'cluster') {
+      const nodesById = byId(nodesRef.current);
       const allClusters = nodesRef.current.filter(n => n.type === 'cluster');
       const connectedClusters = new Set<string>([node.id]);
       
@@ -438,7 +444,7 @@ export default function GraphCanvas() {
           allClusters.forEach(c => {
             if (!connectedClusters.has(c.id)) {
               const overlaps = Array.from(connectedClusters).some(ccId => {
-                const cc = nodesRef.current.find(n => n.id === ccId);
+                const cc = nodesById.get(ccId);
                 return cc ? checkOverlap(c, cc) : false;
               });
               if (overlaps) {
@@ -453,7 +459,7 @@ export default function GraphCanvas() {
       const members = nodesRef.current.filter(n => {
         if (n.type !== 'individual') return false;
         return Array.from(connectedClusters).some(ccId => {
-          const cc = nodesRef.current.find(x => x.id === ccId);
+          const cc = nodesById.get(ccId);
           return cc ? isInside(n, cc) : false;
         });
       });
@@ -500,8 +506,9 @@ export default function GraphCanvas() {
             const allToMove = new Set<string>([...dragContext.current.clusterIds, ...dragContext.current.memberIds]);
             allToMove.delete(mainDrag.id); // No mover al principal de nuevo
             
+            const nodesById = byId(nds);
             allToMove.forEach((id: string) => {
-              const n = nds.find(x => x.id === id);
+              const n = nodesById.get(id);
               if (n) {
                 extraChanges.push({
                   type: 'position',
@@ -608,8 +615,9 @@ export default function GraphCanvas() {
     // Guardar posiciones de todos los que se hayan movido
     if (dragContext.current.active) {
       const movedIds = new Set<string>([...dragContext.current.clusterIds, ...dragContext.current.memberIds, node.id]);
+      const nodesById = byId(currentNodes);
       movedIds.forEach((id: string) => {
-        const n = currentNodes.find(x => x.id === id);
+        const n = nodesById.get(id);
         if (n) updateNodeData(id, { visualPosition: n.position }, { history: false });
       });
       dragContext.current.active = false;

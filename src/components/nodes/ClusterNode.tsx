@@ -5,6 +5,7 @@ import ResizeHandles from './ResizeHandles';
 import { Link2, Unlink } from 'lucide-react';
 import type { NodeData } from '../../types/store';
 import { useStore } from '../../store/useStore';
+import { useInteraction } from '../../store/useInteraction';
 
 const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -22,6 +23,7 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
   };
 
   const updateNodeData = useStore(state => state.updateNodeData);
+  const preview = useInteraction(state => (state.active?.nodeId === id ? state.active.patch : null));
   const shape = data.biographicalAttributes?.shape || 'square';
   
   const svgPaths: Record<string, string> = {
@@ -43,9 +45,21 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
   const innerHtml = useMemo(() => ({ __html: svgInner }), [svgInner]);
   const ringHtml = useMemo(() => ({ __html: svgInner + svgInner }), [svgInner]);
 
+  // Al redimensionar, el contenedor de React Flow no cambia hasta soltar: el grupo se dibuja
+  // desplazado y con su nuevo tamaño respecto a él.
+  const size = preview?.visualDimensions;
+  const pos = preview?.visualPosition;
+  const previewStyle: React.CSSProperties | undefined = preview
+    ? {
+        ...(size ? { width: size.width, height: size.height } : {}),
+        ...(pos ? { transform: `translate(${pos.x - xPos}px, ${pos.y - yPos}px)` } : {}),
+      }
+    : undefined;
+
   return (
     <div 
       className="w-full h-full relative group pointer-events-none"
+      style={previewStyle}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -68,7 +82,7 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
         {data.isChainLinked ? <Link2 size={24} /> : <Unlink size={24} />}
       </button>
 
-      <ResizeHandles id={id} xPos={xPos} yPos={yPos} mode="free" visible={selected || isHovered} minW={150} minH={150} />
+      <ResizeHandles id={id} xPos={xPos} yPos={yPos} mode="free" visible={selected || isHovered} minW={150} minH={150} selfPreview />
       
       <div className="w-full h-full relative z-0 pointer-events-none">
         {/* Relieve del contorno o aro de selección. Va antes y sin <g>: el PDF lee el primer `svg g` del nodo */}
