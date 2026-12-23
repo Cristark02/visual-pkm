@@ -49,7 +49,7 @@ const SelectionToolbar = () => {
 
   return (
     <div className="absolute inset-x-2 top-2 z-30 flex justify-center pointer-events-none select-none">
-      <div role="toolbar" aria-label="Acciones de la selección" className="selection-toolbar pointer-events-auto bg-surface border border-soft rounded-2xl px-2 py-1.5 flex flex-wrap items-center justify-center gap-1 max-w-full">
+      <div role="toolbar" aria-label="Acciones de la selección" className="selection-toolbar pointer-events-auto bg-surface rounded-3xl px-2 py-1.5 flex flex-wrap items-center justify-center gap-1 max-w-full">
         <span role="status" className="text-xs font-extrabold text-ink px-2 py-1 bg-orange-100 rounded-lg whitespace-nowrap">
           {selectedIds.length} seleccionados
         </span>

@@ -26,7 +26,7 @@ import SearchModal from './components/SearchModal';
 import SelectionToolbar from './components/SelectionToolbar';
 import { exportToVectorPDF } from './lib/pdfExporter';
 
-const HEADER_BUTTON = 'console-tile min-h-10 px-3 flex items-center gap-1.5 text-xs font-bold cursor-pointer';
+const HEADER_BUTTON = 'console-tile tile-pill min-h-10 px-3.5 flex items-center gap-1.5 text-xs font-bold cursor-pointer';
 const HEADER_ICON_BUTTON = 'w-11 h-11 rounded-xl flex items-center justify-center active:not-disabled:translate-y-px disabled:opacity-35';
 const MENU_ITEM = 'w-full min-h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold active:bg-orange-100';
 
@@ -213,7 +213,7 @@ function App() {
     return (
       <main className="h-dvh overflow-y-auto graph-canvas">
         <div className="min-h-full flex flex-col items-center justify-center p-4">
-          <div className="bg-surface border border-soft p-6 sm:p-8 rounded-2xl max-w-lg w-full text-center">
+          <div className="bg-surface p-6 sm:p-8 rounded-3xl max-w-lg w-full text-center">
             <div className="w-16 h-16 bg-accent rounded-2xl flex items-center justify-center mx-auto mb-4">
               <ExternalLink size={32} aria-hidden />
             </div>
@@ -229,10 +229,10 @@ function App() {
                   {recovery.doc.nodes.length} nodos{Number.isNaN(Date.parse(recovery.savedAt)) ? '' : ` · ${new Date(recovery.savedAt).toLocaleString('es-ES')}`}
                 </p>
                 <div className="flex gap-2 mt-3">
-                  <button type="button" onClick={handleRestoreRecovery} className="console-tile-accent flex-1 min-h-11 rounded-2xl font-bold text-sm cursor-pointer">
+                  <button type="button" onClick={handleRestoreRecovery} className="console-tile-accent tile-pill flex-1 min-h-11 font-bold text-sm cursor-pointer">
                     Restaurar
                   </button>
-                  <button type="button" onClick={handleDiscardRecovery} className="console-tile min-h-11 px-4 text-ink font-bold text-sm cursor-pointer">
+                  <button type="button" onClick={handleDiscardRecovery} className="console-tile tile-pill min-h-11 px-4 text-ink font-bold text-sm cursor-pointer">
                     Descartar
                   </button>
                 </div>
@@ -247,7 +247,7 @@ function App() {
                   type="button"
                   onClick={() => zipInputRef.current?.click()}
                   aria-describedby="ayuda-zip"
-                  className="console-tile-accent w-full min-h-12 flex items-center justify-center gap-3 px-4 rounded-2xl font-bold cursor-pointer"
+                  className="console-tile-accent tile-pill w-full min-h-12 flex items-center justify-center gap-3 px-4 font-bold cursor-pointer"
                 >
                   <UploadCloud size={20} aria-hidden />
                   Subir Social-Link (.zip)
@@ -263,7 +263,7 @@ function App() {
                   type="button"
                   onClick={handleCreateNew}
                   aria-describedby="ayuda-nuevo"
-                  className="console-tile w-full min-h-12 flex items-center justify-center gap-3 px-4 text-ink font-bold cursor-pointer"
+                  className="console-tile tile-pill w-full min-h-12 flex items-center justify-center gap-3 px-4 text-ink font-bold cursor-pointer"
                 >
                   <Plus size={20} className="text-accent-ink" aria-hidden />
                   Crear Nuevo Mapa
@@ -283,7 +283,7 @@ function App() {
               <button
                 type="button"
                 onClick={handleOpenFile}
-                className="console-tile w-full min-h-12 flex items-center justify-center gap-3 px-4 py-2 text-ink font-bold cursor-pointer"
+                className="console-tile tile-pill w-full min-h-12 flex items-center justify-center gap-3 px-4 py-2 text-ink font-bold cursor-pointer"
               >
                 <FileJson size={20} className="text-accent-ink shrink-0" aria-hidden />
                 Solo Importar JSON (Móvil/Legado)
@@ -321,7 +321,7 @@ function App() {
             </button>
 
             {showDisclaimer && (
-              <div className="mt-4 p-5 bg-surface border border-soft rounded-2xl text-xs text-muted leading-relaxed">
+              <div className="mt-4 p-5 bg-surface rounded-2xl text-xs text-muted leading-relaxed">
                 <p className="font-bold text-ink mb-2">Aviso de No-Autoría y Responsabilidad</p>
                 <p className="mb-2">
                   Yo soy un <strong>no-autor</strong> de esta aplicación. No reclamo crédito alguno por la arquitectura, código o diseño visual de Social-Link. Este software ha sido generado de forma puramente experimental haciendo uso de herramientas de Inteligencia Artificial super automatizadas (agentes autónomos).
@@ -362,9 +362,9 @@ function App() {
 
   return (
     <>
-      <div className="h-dvh w-screen flex flex-col bg-(--cream) text-ink overflow-hidden">
+      <div className="h-dvh w-screen flex flex-col graph-canvas text-ink overflow-hidden">
         {touchUI ? (
-          <header className="bg-surface border-b border-soft px-3 flex items-center justify-between z-50 shrink-0 gap-2 relative" style={{ paddingTop: 'max(8px, env(safe-area-inset-top))', paddingBottom: 8 }}>
+          <header className="glass-bar rounded-3xl mx-2 mb-2 pl-3 pr-1.5 py-1 flex items-center justify-between z-50 shrink-0 gap-2 relative" style={{ marginTop: 'max(8px, env(safe-area-inset-top))' }}>
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 bg-accent rounded-xl flex items-center justify-center shrink-0">
                 <ExternalLink size={16} aria-hidden />
@@ -391,7 +391,7 @@ function App() {
                 <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
                 <div
                   onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); closeMenu(); } }}
-                  className="pop-in absolute right-3 top-full mt-1 z-50 w-56 bg-surface rounded-2xl border border-soft p-1.5"
+                  className="pop-in absolute right-3 top-full mt-1 z-50 w-56 bg-surface rounded-2xl p-1.5"
                 >
                   <button type="button" onClick={() => { closeMenu(); handleExportZIP(); }} className={MENU_ITEM}>
                     <Download size={18} className="text-accent-ink" aria-hidden /> Respaldar ZIP
@@ -410,7 +410,7 @@ function App() {
             )}
           </header>
         ) : (
-          <header className="bg-surface border-b border-soft px-6 py-2 flex items-center justify-between z-20 shrink-0 gap-2">
+          <header className="glass-bar rounded-[28px] mx-3 mt-3 mb-2 pl-4 pr-3 py-2 flex items-center justify-between z-20 shrink-0 gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 bg-accent rounded-xl flex items-center justify-center shrink-0">
                 <ExternalLink size={16} aria-hidden />
@@ -456,7 +456,7 @@ function App() {
           </ReactFlowProvider>
           
           {selectedEntityId && mode !== 'phone' && !connectFrom && !(touchUI && ['textAnnotation', 'imageAnnotation', 'arrowAnnotation'].includes(nodes.find(n => n.id === selectedEntityId)?.type ?? '')) && (
-            <div className="relative h-full min-h-0 w-80 shrink-0 bg-(--paper) border-l border-soft z-40">
+            <div className="relative h-full min-h-0 w-80 shrink-0 bg-surface z-40">
               <Sidebar />
             </div>
           )}
@@ -473,7 +473,7 @@ function App() {
       {/* Modal de Cierre de Sesión */}
       {showCloseModal && (
         <Modal onClose={() => setShowCloseModal(false)} labelledBy="titulo-cierre" initialFocus={cancelCloseRef} className="p-6 max-w-md">
-          <h2 id="titulo-cierre" className="text-xl font-extrabold mb-2">{hasUnsavedChanges ? '¿Cerrar sin guardar?' : '¿Cerrar el mapa?'}</h2>
+          <h2 id="titulo-cierre" className="modal-header -mx-6 -mt-6 mb-4 px-6 py-4 text-xl font-extrabold">{hasUnsavedChanges ? '¿Cerrar sin guardar?' : '¿Cerrar el mapa?'}</h2>
           <p className="text-muted text-sm mb-6 leading-relaxed">
             {hasUnsavedChanges
               ? 'Si cierras el espacio de trabajo ahora, se perderán los cambios que aún no se han guardado.'
@@ -488,14 +488,14 @@ function App() {
                 await handleExportZIP();
                 forceClose();
               }}
-              className="console-tile-accent w-full min-h-12 flex items-center justify-center gap-2 font-bold rounded-2xl cursor-pointer"
+              className="console-tile-accent tile-pill w-full min-h-12 flex items-center justify-center gap-2 font-bold cursor-pointer"
             >
               <Download size={18} aria-hidden /> Guardar ZIP y Cerrar
             </button>
-            <button type="button" onClick={forceClose} className="console-tile w-full min-h-12 flex items-center justify-center gap-2 text-danger font-bold cursor-pointer">
+            <button type="button" onClick={forceClose} className="console-tile tile-pill w-full min-h-12 flex items-center justify-center gap-2 text-danger font-bold cursor-pointer">
               <LogOut size={18} aria-hidden /> {hasUnsavedChanges ? 'Cerrar y descartar cambios' : 'Cerrar'}
             </button>
-            <button ref={cancelCloseRef} type="button" onClick={() => setShowCloseModal(false)} className="w-full min-h-12 font-bold rounded-2xl hover:bg-orange-100 cursor-pointer">
+            <button ref={cancelCloseRef} type="button" onClick={() => setShowCloseModal(false)} className="w-full min-h-12 font-bold rounded-full hover:bg-orange-100 cursor-pointer">
               Cancelar
             </button>
           </div>

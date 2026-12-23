@@ -85,13 +85,12 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
       <ResizeHandles id={id} xPos={xPos} yPos={yPos} mode="free" visible={selected || isHovered} minW={150} minH={150} selfPreview />
       
       <div className="w-full h-full relative z-0 pointer-events-none">
-        {/* Relieve del contorno o aro de selección. Va antes y sin <g>: el PDF lee el primer `svg g` del nodo */}
+        {/* Banda blanca del contorno o aro de selección. Va antes y sin <g>: el PDF lee el primer `svg g` del nodo */}
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           aria-hidden="true"
-          strokeDasharray={selected || data.isChainLinked ? undefined : '8 8'}
-          className={`absolute inset-0 w-full h-full overflow-visible ${selected ? 'cluster-ring' : 'cluster-relief translate-y-[2px]'}`}
+          className={`absolute inset-0 w-full h-full overflow-visible ${selected ? 'cluster-ring' : 'cluster-relief'}`}
           dangerouslySetInnerHTML={selected ? ringHtml : innerHtml}
         />
         <svg 
@@ -100,6 +99,7 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
           className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
         >
           <g 
+            className={data.color || selected ? undefined : 'cluster-stroke'}
             dangerouslySetInnerHTML={innerHtml} 
             fill={data.color ? `${data.color}${selected ? '40' : '20'}` : (selected ? 'rgba(254, 215, 170, 0.36)' : 'rgba(255, 237, 213, 0.28)')}
             stroke={data.color || (selected ? '#f97316' : '#fdba74')}

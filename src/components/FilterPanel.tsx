@@ -92,10 +92,10 @@ const FilterPanel = ({ touch = false }: FilterPanelProps) => {
       aria-labelledby={`${ids}-titulo`}
       onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}
       {...(touch ? { 'data-bottom-ui': true } : {})}
-      className={`touch-area pop-in absolute bg-surface border border-soft p-4 flex flex-col ${
+      className={`touch-area pop-in absolute bg-surface p-4 flex flex-col ${
         touch
           ? 'inset-x-2 sm:left-auto sm:w-96 rounded-3xl z-[51] max-h-[min(34rem,calc(100%-6.5rem))]'
-          : 'top-16 right-4 sm:right-6 w-84 max-w-[calc(100%-2rem)] rounded-2xl z-40 max-h-[min(32rem,calc(100%-5rem))]'
+          : 'top-16 right-4 sm:right-6 w-84 max-w-[calc(100%-2rem)] rounded-3xl z-40 max-h-[min(32rem,calc(100%-5rem))]'
       }`}
       style={touch ? { bottom: 'calc(80px + max(8px, env(safe-area-inset-bottom)))' } : undefined}
     >

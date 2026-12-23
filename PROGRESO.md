@@ -185,6 +185,14 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 
 ---
 
+## Rediseño visual DORFIC luminoso + Wii U (fuera de la cola, a petición del usuario)
+- **Estado:** Hecho (2026-12-23)
+- **Lo que está hecho:** solo estilos. Paleta naranja vitamina, cristal lechoso, botones de gel en cápsula, marco blanco en nodos y grupos, cabecera y barra inferior flotantes, y cabecera naranja en los modales. Normas en la primera sección de `docs/DISENO_DORFIC.md`.
+- **Archivos:** `src/theme/tokens.css`, `src/index.css`, `src/App.tsx`, `Modal.tsx`, `SearchModal.tsx`, `GoogleDriveModal.tsx`, `Toolbar.tsx`, `SelectionToolbar.tsx`, `FilterPanel.tsx`, `Sidebar.tsx`, `ColorSwatch.tsx`, `GraphCanvas.tsx` (color del minimapa), `nodes/ClusterNode.tsx`, `nodes/NodeBar.tsx`, `nodes/Silhouette.tsx`, `touch/Dock.tsx`, `touch/PropertiesSheet.tsx`, `touch/Studio.tsx` y un comentario de `src/lib/contrast.ts`.
+- **Pendiente o sin comprobar:** el texto blanco sobre naranja no llega a contraste AA (decisión del usuario). No se ha medido la fluidez del desenfoque con mapas grandes.
+
+---
+
 ## Resumen de archivos modificados
 
 Cambios incluidos en el commit anterior (`75991e9` — `wip: progreso parcial de VisualPKm antes de pasar a claude code`):

@@ -12,6 +12,8 @@ html, body, #root {
   font-family: "Nunito Sans", "Segoe UI Variable", system-ui, -apple-system, sans-serif;
 }
 
+* { scrollbar-width: thin; scrollbar-color: #dc9a5e transparent; }
+
 .react-flow__edgelabel-renderer { z-index: 1000 !important; }
 
 /* === Hitbox estricta de grupos y flechas === */
@@ -52,8 +54,8 @@ html, body { overscroll-behavior: none; }
 /* React Flow carga su hoja después de esta: .react-flow delante para ganarle en especificidad */
 .react-flow .canvas-controls,
 .react-flow .canvas-minimap {
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 2px solid var(--frame);
+  border-radius: 14px;
   overflow: hidden;
   background: var(--paper);
   box-shadow: var(--shadow-window);
@@ -70,7 +72,7 @@ html, body { overscroll-behavior: none; }
 }
 .react-flow .react-flow__selection,
 .react-flow .react-flow__nodesselection-rect {
-  background: rgba(251, 146, 60, 0.12);
+  background: rgba(255, 159, 28, 0.14);
   border: 1px dashed var(--ring-line);
 }
 

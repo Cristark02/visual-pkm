@@ -22,7 +22,7 @@ export default function ColorSwatch({ color, onClick, selected, title }: ColorSw
       className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center cursor-pointer active:translate-y-px"
     >
       <span
-        className={`w-6 h-6 rounded-full flex items-center justify-center text-(--on-accent) ${selected ? 'border-2 border-(--ink)' : 'border border-soft'}`}
+        className={`w-6 h-6 rounded-full flex items-center justify-center text-(--swatch-ink) ${selected ? 'border-2 border-(--ink)' : 'border border-soft'}`}
         style={{ backgroundColor: color }}
       >
         {selected && <Check size={14} strokeWidth={3} aria-hidden />}

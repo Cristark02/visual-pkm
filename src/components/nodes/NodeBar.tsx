@@ -53,7 +53,7 @@ export function NodeBar({ nodeId, label, children }: NodeBarProps) {
       onDoubleClick={stop}
       onContextMenu={stop}
       onKeyDown={stopArrows}
-      className="pointer-events-auto select-none max-w-4xl flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-surface border border-soft rounded-2xl px-2 py-1.5 text-ink"
+      className="pointer-events-auto select-none max-w-4xl flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-surface rounded-2xl px-2 py-1.5 text-ink"
     >
       {children}
     </div>,

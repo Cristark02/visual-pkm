@@ -125,15 +125,12 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
 
   return (
     <Modal onClose={close} labelledBy={titleId} className="max-w-md p-5 space-y-4">
-      <div className="flex items-center justify-between border-b border-soft pb-3">
+      <div className="modal-header -mx-5 -mt-5 pl-5 pr-3 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <span className="w-9 h-9 shrink-0 rounded-xl bg-accent flex items-center justify-center">
             <Cloud size={18} />
           </span>
-          <div>
-            <h2 id={titleId} className="font-extrabold text-base leading-tight">Google Drive</h2>
-            <p className="text-xs text-muted">Solo accede a los archivos que elijas (drive.file)</p>
-          </div>
+          <h2 id={titleId} className="font-extrabold text-xl leading-tight">Google Drive</h2>
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -142,7 +139,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
             title="Configurar OAuth Client ID"
             aria-label="Configurar credenciales de Google"
             aria-expanded={showSetup}
-            className="w-11 h-11 flex items-center justify-center rounded-xl text-ink hover:bg-orange-100 cursor-pointer"
+            className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/25 active:translate-y-px cursor-pointer"
           >
             <Settings2 size={16} />
           </button>
@@ -150,12 +147,14 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
             type="button"
             onClick={close}
             aria-label="Cerrar"
-            className="w-11 h-11 flex items-center justify-center rounded-xl text-ink hover:bg-orange-100 cursor-pointer"
+            className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/25 active:translate-y-px cursor-pointer"
           >
             <X size={16} />
           </button>
         </div>
       </div>
+
+      <p className="text-xs text-muted">Solo accede a los archivos que elijas (drive.file)</p>
 
       {cloudSync.file && (
         <div className="bg-orange-50 border border-soft rounded-xl px-3 py-2 text-xs flex items-center justify-between gap-2">

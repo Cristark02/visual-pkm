@@ -39,7 +39,7 @@ export default function PropertiesSheet({ children }: { children: ReactNode }) {
       )}
       <div
         {...(open ? { 'data-bottom-ui': true } : {})}
-        className="fixed inset-x-0 bottom-0 z-[60] bg-surface border-t border-soft rounded-t-3xl flex flex-col transition-transform duration-300 ease-out"
+        className="fixed inset-x-0 bottom-0 z-[60] bg-surface rounded-t-3xl flex flex-col transition-transform duration-300 ease-out"
         style={{
           height: sheet === 'full' ? '92dvh' : '52dvh',
           transform: open ? 'translateY(0)' : 'translateY(105%)',

@@ -13,7 +13,7 @@ export const contrastRatio = (a: string, b: string) => {
 };
 
 const LIGHT = '#ffffff';
-const DARK = '#1b2838'; // --on-accent
+const DARK = '#1b2838'; // --swatch-ink
 
 /** Texto claro u oscuro, el que mejor se lea sobre el fondo dado (#rrggbb). */
 export const readableInk = (background: string) =>

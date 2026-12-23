@@ -46,7 +46,7 @@ export default function Modal({ onClose, labelledBy, label, initialFocus, align 
       onClick={e => { if (e.target === e.currentTarget && pressedScrim.current) onClose(); }}
       className={`fixed inset-0 w-full h-full max-w-none max-h-none overflow-y-auto bg-scrim backdrop:bg-transparent text-ink flex justify-center p-4 ${align === 'top' ? 'items-start sm:pt-24' : ''}`}
     >
-      <div className={`pop-in w-full bg-surface rounded-2xl border border-soft ${align === 'center' ? 'm-auto' : ''} ${className}`}>
+      <div className={`pop-in w-full modal-window rounded-3xl ${align === 'center' ? 'm-auto' : ''} ${className}`}>
         {children}
       </div>
     </dialog>

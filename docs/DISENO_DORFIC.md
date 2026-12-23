@@ -2,6 +2,18 @@
 
 Reglas obligatorias para el bloque 3 y para cualquier cambio visual posterior. Las tres primeras secciones son las normas; después van las precisiones para aplicarlas, la auditoría del código actual y el plan.
 
+# Vigente desde el 2026-12-23: DORFIC luminoso + menú de Wii U
+
+Rediseño pedido por el usuario. **Donde choque con las secciones de abajo, manda esta**; el resto (animar solo `transform`/`opacity`, foco, teclado, 44px, no depender solo del color, contenido del usuario intacto) sigue en vigor. Los valores están en `src/theme/tokens.css`; no escribir colores a mano en los componentes.
+
+- **Material:** marco blanco de 2px (`--frame`), anillo naranja fino por fuera (`--rim`), brillo interior (`--bevel`) y sombra cálida de hasta 12px. Reflejo curvo (`--gloss`) y gradiente de gel (`--gel`) en lo naranja.
+- **Clases:** `bg-surface` (paneles y barras sobre el lienzo), `glass-bar` (cabecera, sin desenfoque), `modal-window` y `modal-header`, `console-tile` / `console-tile-accent`, `tile-pill` (cápsula). Ya traen su borde: no añadir `border border-soft`.
+- **Texto:** marrón cálido `#3d2212`; el azul marino desaparece de la interfaz.
+- **Blanco sobre naranja:** permitido a petición del usuario, siempre en negrita y con `--on-accent-shadow`. No llega a AA: 2,86 sobre `#ff6b00` y 3,50 sobre `#e85d04` (mínimo 4,5; 3 en texto grande). No usarlo para texto secundario.
+- **Desenfoque:** `backdrop-filter: blur(12px)` solo en `bg-surface` y solo en escritorio. En `.touch-ui` y con `prefers-reduced-transparency` se anula y el fondo pasa a casi opaco. Atrapa a los hijos con `position: fixed`: por eso la cabecera no lo lleva.
+- **Nodos:** marco blanco de 2,5px dibujado por fuera (`box-shadow` o `Silhouette.tsx`), sin cambiar su tamaño. En táctil, sombra sin difuminar.
+- **Lienzo:** siempre luminoso; el naranja saturado nunca de fondo tras los nodos.
+
 # Dirección visual — DORFIC auténtico (Wii U / Nintendo 3DS / macOS Aqua / Windows 7)
 - Referencias: baldosas físicas redondeadas y limpias de Nintendo Wii U y 3DS, con el acabado tangible de macOS Aqua / Windows 7.
 - Anti-slop / Anti-vaporwave (PROHIBIDO):

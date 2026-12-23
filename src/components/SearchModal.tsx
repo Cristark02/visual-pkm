@@ -55,8 +55,8 @@ export default function SearchModal() {
 
   return (
     <Modal onClose={() => setSearchOpen(false)} label="Buscar en el mapa" initialFocus={inputRef} align="top" className="max-w-lg">
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-soft">
-        <Search size={18} className="text-accent-ink shrink-0" aria-hidden />
+      <div className="modal-header flex items-center gap-2 px-3 py-2.5">
+        <Search size={18} className="shrink-0" aria-hidden />
         <input
           ref={inputRef}
           type="text"
@@ -69,13 +69,13 @@ export default function SearchModal() {
           }}
           aria-label="Buscar personas, grupos, notas, contexto o vínculos"
           placeholder="Buscar personas, grupos, notas..."
-          className="flex-1 min-w-0 min-h-11 px-2 rounded-lg bg-transparent text-sm font-medium text-ink placeholder:text-(--muted-ink)"
+          className="flex-1 min-w-0 min-h-11 px-4 rounded-full bg-(--paper) text-sm font-medium text-ink placeholder:text-(--muted-ink)"
         />
         <button
           type="button"
           onClick={() => setSearchOpen(false)}
           aria-label="Cerrar búsqueda"
-          className="w-11 h-11 shrink-0 flex items-center justify-center text-ink hover:bg-orange-100 rounded-xl cursor-pointer"
+          className="w-11 h-11 shrink-0 flex items-center justify-center hover:bg-white/25 active:translate-y-px rounded-full cursor-pointer"
         >
           <X size={18} />
         </button>
@@ -84,7 +84,7 @@ export default function SearchModal() {
       <p role="status" className="sr-only">
         {query.trim() ? `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'}` : ''}
       </p>
-      <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+      <div className="max-h-80 overflow-y-auto mb-3 p-2 space-y-1">
         {results.length === 0 ? (
           <p className="text-sm text-muted text-center py-6">
             {query.trim() ? `No se encontraron coincidencias para "${query}".` : 'El mapa está vacío.'}

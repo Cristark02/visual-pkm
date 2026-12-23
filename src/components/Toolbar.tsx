@@ -7,8 +7,8 @@ import { NODE_BAR_SLOTS } from '../lib/nodeBarSlot';
 import { placeNode } from '../lib/placeNode';
 import type { NodeType } from '../types/store';
 
-const ICON_TILE = 'console-tile w-10 h-10 shrink-0 flex items-center justify-center text-ink cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
-const TILE = 'h-10 min-w-10 shrink-0 flex items-center justify-center gap-1.5 px-3 rounded-2xl text-sm font-bold whitespace-nowrap cursor-pointer';
+const ICON_TILE = 'console-tile tile-pill w-10 h-10 shrink-0 flex items-center justify-center text-ink cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+const TILE = 'h-10 min-w-10 shrink-0 flex items-center justify-center gap-1.5 px-3.5 tile-pill text-sm font-bold whitespace-nowrap cursor-pointer';
 // Con el lienzo estrecho (panel abierto, ventana pequeña) quedan solo los iconos
 const TILE_TEXT = 'hidden @5xl:inline';
 
@@ -32,7 +32,7 @@ const Toolbar = () => {
   return (
     <div className="@container absolute inset-x-3 bottom-6 sm:bottom-8 z-30 flex flex-col items-center gap-2 pointer-events-none select-none">
       <div id={NODE_BAR_SLOTS.bottom} className="flex justify-center max-w-full empty:hidden" />
-      <div role="toolbar" aria-label="Herramientas del mapa" className="pointer-events-auto bg-surface border border-soft rounded-3xl px-2.5 py-2 flex flex-wrap items-center justify-center gap-1.5 max-w-full">
+      <div role="toolbar" aria-label="Herramientas del mapa" className="pointer-events-auto bg-surface rounded-[30px] px-2.5 py-2 flex flex-wrap items-center justify-center gap-1.5 max-w-full">
         <div className="flex items-center gap-1 pr-1.5 border-r border-soft">
           <button type="button" onClick={undo} disabled={!canUndo} title="Deshacer (Ctrl+Z)" aria-label="Deshacer" className={ICON_TILE}>
             <Undo2 size={18} />

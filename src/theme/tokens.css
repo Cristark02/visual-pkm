@@ -1,65 +1,127 @@
-/* Tokens y superficies DORFIC. Normas, ratios de contraste y plan: docs/DISENO_DORFIC.md */
+/* Tokens y superficies DORFIC + menú de Wii U. Normas y ratios de contraste: docs/DISENO_DORFIC.md */
 :root {
-  --orange-50: #fff7ed;
-  --orange-100: #ffedd5;
-  --orange-200: #fed7aa;
-  --orange-300: #fdba74;
-  --orange-400: #fb923c;
-  --orange-500: #f97316;
-  --orange-600: #ea580c;
-  --orange-700: #c2410c;
+  --orange-50: #fff6e8;
+  --orange-100: #ffe8c7;
+  --orange-200: #ffd596;
+  --orange-300: #ffb830;
+  --orange-400: #ff9f1c;
+  --orange-500: #ff6b00;
+  --orange-600: #e85d04;
+  --orange-700: #d9480f;
 
-  --cream: #fffaf2;
-  --paper: #fffdf8;
-  --navy: #243447;
+  /* Las utilidades de Tailwind (bg-orange-100...) usan la misma escala */
+  --color-orange-50: var(--orange-50);
+  --color-orange-100: var(--orange-100);
+  --color-orange-300: var(--orange-300);
 
-  --ink: var(--navy);
-  --muted-ink: #6b5344;
-  --on-accent: #1b2838; /* texto sobre naranja: nunca blanco */
-  --accent-ink: var(--orange-700); /* rótulos naranjas sobre crema */
+  --cream: #fff8ee;
+  --paper: #fffdf9;
+  --bark: #3d2212; /* fondos oscuros: avisos y editor táctil */
+
+  --ink: #3d2212;
+  --muted-ink: #6b4a35;
+  --on-accent: #ffffff; /* siempre con --on-accent-shadow */
+  --on-accent-shadow: 0 1px 1px rgba(160, 55, 0, 0.45), 0 0 1px rgba(160, 55, 0, 0.5);
+  --swatch-ink: #1b2838; /* marca sobre un color elegido por el usuario */
+  --accent-ink: #b23a08; /* rótulos naranjas sobre fondo claro */
 
   --danger-ink: #b91c1c; /* errores y acciones que descartan, siempre con icono o texto */
 
-  --line: rgba(36, 52, 71, 0.2);
-  --field-line: #8f7a69; /* borde de campos: 3:1 o más sobre crema */
-  --scrim: rgba(36, 52, 71, 0.55);
+  --line: rgba(232, 93, 4, 0.24);
+  --field-line: #94653f; /* borde de campos: 3:1 o más sobre claro */
+  --scrim: rgba(61, 34, 18, 0.5);
 
-  /* Sombras cortas: máximo dos capas exteriores, una en los nodos */
-  --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --bevel-accent: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  --shadow-window: 0 1px 0 rgba(36, 52, 71, 0.14), 0 3px 6px rgba(36, 52, 71, 0.14);
-  --shadow-tile: 0 2px 0 rgba(36, 52, 71, 0.16);
-  --shadow-tile-pressed: 0 1px 0 rgba(36, 52, 71, 0.16);
-  --shadow-node: 0 3px 0 rgba(36, 52, 71, 0.2);
+  /* Material: marco blanco, anillo fino por fuera y brillo especular arriba */
+  --frame: #ffffff;
+  --rim: 0 0 0 1px rgba(232, 93, 4, 0.35);
+  --bevel: inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+  --shadow-window: var(--rim), 0 4px 12px rgba(232, 93, 4, 0.18);
+  --shadow-tile: var(--rim), 0 2px 4px rgba(232, 93, 4, 0.2);
+  --shadow-tile-pressed: var(--rim), 0 1px 1px rgba(232, 93, 4, 0.2);
+  --shadow-accent: 0 0 0 1px var(--orange-700), 0 3px 6px rgba(217, 72, 15, 0.35);
+  --shadow-accent-pressed: 0 0 0 1px var(--orange-700), 0 1px 1px rgba(217, 72, 15, 0.35);
+  --shadow-node: 0 4px 10px rgba(200, 80, 10, 0.3);
 
-  /* Aro de selección y foco: el naranja claro solo no llega a 3:1 sobre crema */
+  /* Reflejo curvo de cristal: capa de fondo, no pseudoelemento, para no exigir position ni overflow */
+  --gloss: radial-gradient(130% 50% at 50% 0%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.16) 97%, transparent);
+  /* El tramo claro acaba antes del centro: el rótulo blanco cae sobre el naranja intenso */
+  --gel: linear-gradient(180deg, var(--orange-300), var(--orange-400) 20%, var(--orange-500) 52%, var(--orange-600));
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 247, 235, 0.78));
+  --glass-solid: linear-gradient(180deg, #ffffff, #fff5e6);
+  --glass-blur: blur(12px);
+
+  /* Aro de selección y foco: el naranja solo no llega a 3:1 sobre claro */
   --ring-color: var(--orange-400);
-  --ring-line: var(--navy);
+  --ring-line: var(--bark);
 
-  --canvas-dot: rgba(133, 88, 47, 0.3);
+  --canvas-dot: rgba(255, 130, 20, 0.26);
+}
+
+/* En móvil y tablet el cristal es casi opaco y sin desenfoque: es lo que más frena el arrastre del lienzo */
+.touch-ui {
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 246, 233, 0.95));
+  --glass-blur: none;
+  --shadow-node: 0 3px 0 rgba(200, 80, 10, 0.25);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--glass-solid);
+    --glass-blur: none;
+  }
+}
+
+.border-soft {
+  border-color: var(--line);
+}
+
+/* Ventanas, paneles y barras sobre el lienzo. El desenfoque atrapa a los hijos con position: fixed */
+.bg-surface,
+.glass-bar,
+.modal-window {
+  background: var(--glass);
+  border: 2px solid var(--frame);
+  box-shadow: var(--bevel), var(--shadow-window);
 }
 
 .bg-surface {
-  background: linear-gradient(180deg, #fffefb, #fbf4e9);
-  box-shadow: var(--bevel), var(--shadow-window);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Opaca: dentro de <dialog> no llega el desenfoque y sobre el velo el cristal se vería gris */
+.modal-window {
+  background: var(--glass-solid);
+}
+
+.modal-header {
+  background: var(--gloss), var(--gel);
+  color: var(--on-accent);
+  text-shadow: var(--on-accent-shadow);
+  border-bottom: 2px solid var(--frame);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 1px 0 rgba(232, 93, 4, 0.35);
 }
 
 .bg-accent,
 .console-tile-accent {
-  background: linear-gradient(180deg, var(--orange-400), var(--orange-500));
+  background: var(--gloss), var(--gel);
   color: var(--on-accent);
-  box-shadow: var(--bevel-accent), 0 2px 0 var(--orange-700);
-}
-
-.console-tile-accent {
-  border: 1px solid var(--orange-700);
+  text-shadow: var(--on-accent-shadow);
+  border: 2px solid var(--frame);
+  background-origin: border-box;
+  box-shadow: var(--bevel), var(--shadow-accent);
 }
 
 .console-tile {
   border-radius: 16px;
-  background: linear-gradient(180deg, #fffdf8, #f6eddf);
-  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #ffffff 48%, #fff1dc);
+  border: 2px solid var(--frame);
   box-shadow: var(--bevel), var(--shadow-tile);
+}
+
+.tile-pill {
+  border-radius: 9999px;
 }
 
 .console-tile,
@@ -69,7 +131,12 @@
 
 @media (hover: hover) {
   .console-tile:hover:not(:disabled) {
-    background: linear-gradient(180deg, #ffffff, #fbf3e7);
+    background: linear-gradient(180deg, #ffffff 30%, #ffe3b8);
+  }
+
+  .console-tile-accent:hover:not(:disabled) {
+    background: var(--gloss), linear-gradient(180deg, #ffc44d, #ffa62b 20%, #ff7a14 52%, #f0660a);
+    background-origin: border-box;
   }
 }
 
@@ -81,7 +148,7 @@
 
 .console-tile-accent:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: var(--bevel-accent), 0 1px 0 var(--orange-700);
+  box-shadow: var(--bevel), var(--shadow-accent-pressed);
 }
 
 .text-ink {
@@ -100,16 +167,18 @@
   color: var(--danger-ink);
 }
 
-.border-soft {
-  border-color: var(--line);
-}
-
 .bg-scrim {
   background: var(--scrim);
 }
 
+/* Lienzo luminoso: el naranja solo asoma en las esquinas */
 .graph-canvas {
-  background: radial-gradient(circle at 50% 35%, #fffdf8, #f8f0e3);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 165, 60, 0.14), transparent 30%),
+    radial-gradient(circle at 100% 0%, rgba(255, 165, 60, 0.14), transparent 30%),
+    radial-gradient(circle at 0% 100%, rgba(255, 165, 60, 0.14), transparent 30%),
+    radial-gradient(circle at 100% 100%, rgba(255, 165, 60, 0.14), transparent 30%),
+    linear-gradient(180deg, #fff8ee, #fffdf9);
 }
 
 /* Se aplica al <Background> de React Flow, que mueve la trama con el lienzo */
@@ -117,15 +186,15 @@
   fill: var(--canvas-dot);
 }
 
-/* Fichas del lienzo: relieve de una sola capa y aro de selección */
+/* Fichas del lienzo: marco blanco de pegatina y aro de selección. Todo por fuera, sin cambiar el tamaño del nodo */
 .node-tile {
-  box-shadow: var(--bevel), var(--shadow-node);
+  box-shadow: 0 0 0 2.5px var(--frame), 0 0 0 3.5px rgba(232, 93, 4, 0.4), var(--shadow-node);
 }
 
 .node-tile.is-selected {
   outline: 4px solid var(--ring-color);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--ring-line);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2.5px var(--frame), 0 0 0 4.5px var(--ring-line);
 }
 
 .text-ring {
@@ -135,16 +204,33 @@
 }
 
 .node-label {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 0 rgba(36, 52, 71, 0.16);
+  background: linear-gradient(180deg, #ffffff 50%, #fff3e0);
+  border: 1px solid var(--frame);
+  box-shadow: var(--rim), 0 2px 0 rgba(232, 93, 4, 0.16);
 }
 
-/* Relieve y aro para las formas recortadas (Silhouette.tsx) y los grupos, con trazos en vez de sombra */
+/* Marco, relieve y aro para las formas recortadas (Silhouette.tsx) y los grupos, con trazos en vez de sombra */
 .silhouette-relief {
-  fill: rgba(36, 52, 71, 0.2);
+  fill: rgba(200, 80, 10, 0.3);
+  stroke: rgba(200, 80, 10, 0.3);
+  stroke-width: 5px;
 }
 
+.silhouette-edge {
+  fill: #f6b27c;
+  stroke: #f6b27c;
+  stroke-width: 7px;
+}
+
+.silhouette-frame {
+  fill: var(--frame);
+  stroke: var(--frame);
+  stroke-width: 5px;
+}
+
+.silhouette-relief,
+.silhouette-edge,
+.silhouette-frame,
 .silhouette-ring,
 .silhouette-line {
   stroke-linejoin: round;
@@ -153,19 +239,25 @@
 .silhouette-ring {
   fill: var(--ring-color);
   stroke: var(--ring-color);
-  stroke-width: 12px;
+  stroke-width: 17px;
 }
 
 .silhouette-line {
   fill: var(--ring-line);
   stroke: var(--ring-line);
-  stroke-width: 4px;
+  stroke-width: 9px;
 }
 
+/* Banda blanca continua bajo el trazo de color del grupo */
 .cluster-relief {
   fill: none;
-  stroke: rgba(36, 52, 71, 0.16);
-  stroke-width: 2.5px;
+  stroke: var(--frame);
+  stroke-width: 7px;
+}
+
+/* Trazo de los grupos sin color propio. Por CSS: el PDF lee el atributo, que no cambia */
+.cluster-stroke {
+  stroke: var(--orange-400);
 }
 
 .cluster-ring {
@@ -174,13 +266,13 @@
 }
 
 .cluster-ring > :first-child {
-  stroke: var(--ring-color);
-  stroke-width: 16px;
+  stroke: var(--ring-line);
+  stroke-width: 14px;
 }
 
 .cluster-ring > :last-child {
-  stroke: var(--ring-line);
-  stroke-width: 8px;
+  stroke: var(--frame);
+  stroke-width: 10px;
 }
 
 @keyframes pop-in {
@@ -194,7 +286,7 @@
   animation: pop-in 0.18s ease-out;
 }
 
-/* Foco de teclado: línea azul marino pegada al control y aro naranja por fuera.
+/* Foco de teclado: línea oscura pegada al control y aro naranja por fuera.
    El texto que se edita sobre el lienzo (.tb-edit) queda fuera: ahí manda el cursor. */
 :focus-visible:not(.tb-edit) {
   outline: 3px solid var(--ring-color);

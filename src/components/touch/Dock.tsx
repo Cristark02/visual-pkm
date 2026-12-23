@@ -183,7 +183,7 @@ const Dock = ({ mode }: DockProps) => {
         {/* Aviso con Deshacer. El contenedor siempre está montado para que el lector de pantalla lo anuncie */}
         <div role="status" className={toast ? 'self-center max-w-full' : 'sr-only'}>
           {toast && (
-            <div className="pop-in pointer-events-auto bg-(--navy) text-white rounded-2xl pl-4 pr-1 py-1 min-h-[52px] flex items-center gap-2">
+            <div className="pop-in pointer-events-auto bg-(--bark) text-white rounded-2xl pl-4 pr-1 py-1 min-h-[52px] flex items-center gap-2">
               <span className="text-sm font-semibold pr-3">{toast.message}</span>
               {toast.canUndo && (
                 <button
@@ -204,7 +204,7 @@ const Dock = ({ mode }: DockProps) => {
             role="group"
             aria-label="Añadir al lienzo"
             onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); addButtonRef.current?.focus(); setAddSheetOpen(false); } }}
-            className="pop-in pointer-events-auto bg-surface rounded-3xl border border-soft p-3"
+            className="pop-in pointer-events-auto bg-surface rounded-3xl p-3"
           >
             <div className="text-xs font-extrabold uppercase tracking-wider text-muted px-1 pb-2">Añadir al lienzo</div>
             <div className="grid grid-cols-5 gap-2">
@@ -232,13 +232,13 @@ const Dock = ({ mode }: DockProps) => {
 
         {/* Barra contextual */}
         {context && (
-          <div className="pointer-events-auto bg-surface rounded-3xl border border-soft px-3 py-2">
+          <div className="pointer-events-auto bg-surface rounded-3xl px-3 py-2">
             {context}
           </div>
         )}
 
         {/* Dock */}
-        <div role="toolbar" aria-label="Herramientas del mapa" className="pointer-events-auto bg-surface rounded-3xl border border-soft p-1.5 flex items-stretch gap-1">
+        <div role="toolbar" aria-label="Herramientas del mapa" className="pointer-events-auto bg-surface rounded-3xl p-1.5 flex items-stretch gap-1">
           <button
             ref={addButtonRef}
             type="button"
