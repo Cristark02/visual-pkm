@@ -7,6 +7,7 @@ import {
 import { useStore } from '../../store/useStore';
 import { useUI } from '../../store/useUI';
 import { placeNode } from '../../lib/placeNode';
+import { cameraDuration } from '../../lib/motion';
 import type { NodeType } from '../../types/store';
 import type { UIMode } from '../../lib/useMedia';
 
@@ -251,7 +252,7 @@ const Dock = ({ mode, isFilterOpen, onToggleFilter }: DockProps) => {
             <BoxSelect size={19} />
             Varios
           </button>
-          <button type="button" onClick={() => flow.fitView({ duration: 350, padding: 0.2, maxZoom: 1.5 })} className={dockItem(false)} aria-label="Ajustar vista">
+          <button type="button" onClick={() => flow.fitView({ duration: cameraDuration(350), padding: 0.2, maxZoom: 1.5 })} className={dockItem(false)} aria-label="Ajustar vista">
             <Maximize size={19} />
             Centrar
           </button>

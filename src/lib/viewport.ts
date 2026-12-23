@@ -1,6 +1,7 @@
 import type { ReactFlowInstance } from 'reactflow';
 import type { NodeModel, EdgeModel } from '../types/store';
 import { nodeRect } from './placement';
+import { cameraDuration } from './motion';
 
 interface FlowRect { x: number; y: number; w: number; h: number }
 
@@ -63,5 +64,5 @@ export function revealRect(flow: ReactFlowInstance, r: FlowRect) {
   const cyFlow = r.y + r.h / 2;
   const targetX = (region.l + region.r) / 2 - pane.left - cxFlow * z;
   const targetY = (region.t + region.b) / 2 - pane.top - cyFlow * z;
-  flow.setViewport({ x: targetX, y: targetY, zoom: z }, { duration: 350 });
+  flow.setViewport({ x: targetX, y: targetY, zoom: z }, { duration: cameraDuration(350) });
 }

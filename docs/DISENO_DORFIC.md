@@ -144,15 +144,15 @@ Otros casos:
 
 Cada una termina con `npx tsc -b`, `npx vitest run`, revisión visual en escritorio y tamaño móvil, `PROGRESO.md` y commit local.
 
-## 3a — Tokens y lienzo
-Archivos: `tokens.css`, `index.css`, `GraphCanvas.tsx`, `index.html`, `vite.config.ts`.
-- [ ] Tokens: texto sobre naranja, texto secundario más oscuro, línea fina, sombras cortas (ventana, baldosa, nodo) y aro de selección/foco.
-- [ ] Rehacer `.bg-surface`, `.bg-accent`, `.console-tile` y `.console-tile-accent`: gradiente corto, bisel, `:active` de 1px y texto oscuro sobre naranja.
-- [ ] `:focus-visible` global, también en nodos y aristas de React Flow.
-- [ ] `prefers-reduced-motion` completo, con un ayudante único para las duraciones de cámara.
-- [ ] `connect-pulse` con `opacity`/`transform` sobre un aro, sin `filter`.
-- [ ] Aplicar `.graph-canvas` y `<Background>` cálido; `Controls` y `MiniMap` sin blur y con la paleta.
-- [ ] `lang="es"` y colores de la app instalada.
+## 3a — Tokens y lienzo (Hecho, 2026-12-23)
+Archivos: `tokens.css`, `index.css`, `GraphCanvas.tsx`, `index.html`, `vite.config.ts`, `src/lib/motion.ts` y las cinco llamadas de cámara.
+- [x] Tokens: texto sobre naranja, texto secundario más oscuro, línea fina, sombras cortas (ventana, baldosa, nodo) y aro de selección/foco.
+- [x] Rehacer `.bg-surface`, `.bg-accent`, `.console-tile` y `.console-tile-accent`: gradiente corto, bisel, `:active` de 1px y texto oscuro sobre naranja.
+- [x] `:focus-visible` global, también en nodos y aristas de React Flow.
+- [x] `prefers-reduced-motion` completo, con un ayudante único para las duraciones de cámara.
+- [x] `connect-pulse` con `opacity`/`transform` sobre un aro, sin `filter`.
+- [x] Aplicar `.graph-canvas` y `<Background>` cálido; `Controls` y `MiniMap` sin blur y con la paleta.
+- [x] `lang="es"` y colores de la app instalada.
 
 ## 3b — `App.tsx`, cabeceras y modales
 Archivos: `App.tsx`, `SaveStatusBadge.tsx`, `SearchModal.tsx`, `GoogleDriveModal.tsx` (solo estilo y accesibilidad; montarlo es el bloque 5) y `useKeyboardShortcuts.ts`.
@@ -167,6 +167,7 @@ Archivos: `Toolbar.tsx`, `SelectionToolbar.tsx`, `Dock.tsx`, `Sidebar.tsx` y `si
 - [ ] `FilterPanel`: áreas táctiles, etiquetas asociadas, `Escape` y filtro activo indicado con número o texto en `Toolbar` y `Dock`.
 - [ ] `PropertiesSheet`: abrir y cerrar solo con `transform`; el cambio de altura, sin animar.
 - [ ] Sustituir `#8b6f5c` y `orange-600` en texto por tokens.
+- [ ] Los botones de zoom de React Flow anuncian sus nombres en inglés ("zoom in"...): traducirlos.
 
 ## 3d — Nodos y limpieza
 Archivos: `src/components/nodes/*`, `src/App.css`.

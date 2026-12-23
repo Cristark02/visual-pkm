@@ -1,3 +1,4 @@
+/* Tokens y superficies DORFIC. Normas, ratios de contraste y plan: docs/DISENO_DORFIC.md */
 :root {
   --orange-50: #fff7ed;
   --orange-100: #ffedd5;
@@ -10,44 +11,73 @@
 
   --cream: #fffaf2;
   --paper: #fffdf8;
-  --ink: #3b2418;
-  --muted-ink: #8b6f5c;
-
   --navy: #243447;
-  --sky: #bde7ff;
-  --green: #9bd8a3;
-  --yellow: #ffe08a;
 
-  --surface-shadow:
-    0 8px 20px rgba(92, 45, 12, 0.14),
-    0 2px 4px rgba(92, 45, 12, 0.12);
-  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --ink: var(--navy);
+  --muted-ink: #6b5344;
+  --on-accent: #1b2838; /* texto sobre naranja: nunca blanco */
+  --accent-ink: var(--orange-700); /* rótulos naranjas sobre crema */
 
-  --radius-window: 18px;
-  --radius-card: 14px;
-  --radius-pill: 999px;
+  --line: rgba(36, 52, 71, 0.2);
+
+  /* Sombras cortas: máximo dos capas exteriores, una en los nodos */
+  --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --bevel-accent: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --shadow-window: 0 1px 0 rgba(36, 52, 71, 0.14), 0 3px 6px rgba(36, 52, 71, 0.14);
+  --shadow-tile: 0 2px 0 rgba(36, 52, 71, 0.16);
+  --shadow-tile-pressed: 0 1px 0 rgba(36, 52, 71, 0.16);
+  --shadow-node: 0 3px 0 rgba(36, 52, 71, 0.2);
+
+  /* Aro de selección y foco: el naranja claro solo no llega a 3:1 sobre crema */
+  --ring-color: var(--orange-400);
+  --ring-line: var(--navy);
+
+  --canvas-dot: rgba(133, 88, 47, 0.3);
 }
 
 .bg-surface {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 250, 242, 0.96));
-  box-shadow: var(--surface-shadow), var(--surface-highlight);
+  background: linear-gradient(180deg, #fffefb, #fbf4e9);
+  box-shadow: var(--bevel), var(--shadow-window);
 }
 
-.bg-accent {
-  background: linear-gradient(180deg, #ffad63 0%, #f97316 48%, #d9480f 100%);
-  color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    0 4px 0 #b9380a,
-    0 8px 16px rgba(156, 59, 8, 0.22);
+.bg-accent,
+.console-tile-accent {
+  background: linear-gradient(180deg, var(--orange-400), var(--orange-500));
+  color: var(--on-accent);
+  box-shadow: var(--bevel-accent), 0 2px 0 var(--orange-700);
 }
 
-.bg-accent:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 2px 0 #b9380a,
-    0 4px 10px rgba(156, 59, 8, 0.2);
+.console-tile-accent {
+  border: 1px solid var(--orange-700);
+}
+
+.console-tile {
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf8, #f6eddf);
+  border: 1px solid var(--line);
+  box-shadow: var(--bevel), var(--shadow-tile);
+}
+
+.console-tile,
+.console-tile-accent {
+  transition: transform 0.1s ease-out;
+}
+
+@media (hover: hover) {
+  .console-tile:hover:not(:disabled) {
+    background: linear-gradient(180deg, #ffffff, #fbf3e7);
+  }
+}
+
+/* La sombra se comprime de golpe: solo se anima transform */
+.console-tile:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--bevel), var(--shadow-tile-pressed);
+}
+
+.console-tile-accent:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--bevel-accent), 0 1px 0 var(--orange-700);
 }
 
 .text-ink {
@@ -55,93 +85,55 @@
 }
 
 .border-soft {
-  border-color: rgba(133, 88, 47, 0.18);
-}
-
-.console-tile {
-  border-radius: 16px;
-  background: linear-gradient(180deg, #fffdf8, #f3e7d3);
-  border: 1px solid rgba(133, 88, 47, 0.18);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 3px 6px rgba(95, 53, 23, 0.14);
-  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
-}
-
-.console-tile:hover {
-  filter: brightness(1.02);
-}
-
-.console-tile:active {
-  transform: translateY(2px) scale(0.97);
-  filter: brightness(0.96);
-}
-
-.console-tile-accent {
-  color: #ffffff;
-  background: linear-gradient(180deg, #ffad63, #f97316);
-  border: 1px solid #c84d0a;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 4px 0 #b83d08,
-    0 8px 14px rgba(185, 61, 8, 0.28);
-  transition: transform 0.14s ease, filter 0.14s ease;
-}
-
-.console-tile-accent:active {
-  transform: translateY(3px) scale(0.97);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 1px 0 #b83d08,
-    0 3px 6px rgba(185, 61, 8, 0.24);
+  border-color: var(--line);
 }
 
 .graph-canvas {
-  background:
-    radial-gradient(circle at 20% 15%, rgba(255, 196, 120, 0.18), transparent 28%),
-    linear-gradient(135deg, #fffaf2 0%, #f8efe2 100%);
+  background: radial-gradient(circle at 50% 35%, #fffdf8, #f8f0e3);
 }
 
-.canvas-dot-grid {
-  background-image: radial-gradient(rgba(174, 99, 32, 0.18) 1px, transparent 1px);
-  background-size: 20px 20px;
+/* Se aplica al <Background> de React Flow, que mueve la trama con el lienzo */
+.canvas-dot-grid circle {
+  fill: var(--canvas-dot);
 }
 
+/* Relieve y aro de los nodos: se conectan en la subtarea 3d */
 .person-node {
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.9),
-    0 5px 0 #d85a12,
-    0 10px 18px rgba(117, 60, 19, 0.18);
+  box-shadow: var(--bevel), var(--shadow-node);
 }
 
 .person-node.is-selected {
-  outline: 4px solid rgba(249, 115, 22, 0.28);
-  box-shadow:
-    0 0 0 5px rgba(249, 115, 22, 0.22),
-    0 8px 20px rgba(194, 65, 12, 0.3);
+  outline: 4px solid var(--ring-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ring-line);
 }
 
 @keyframes pop-in {
-  0% {
+  from {
     opacity: 0;
-    transform: scale(0.82) translateY(8px);
-  }
-  70% {
-    opacity: 1;
-    transform: scale(1.04) translateY(-2px);
-  }
-  100% {
-    transform: scale(1) translateY(0);
+    transform: scale(0.9);
   }
 }
 
 .node-created {
-  animation: pop-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  animation: pop-in 0.18s ease-out;
+}
+
+/* Foco de teclado: línea azul marino pegada al control y aro naranja por fuera.
+   El texto que se edita sobre el lienzo (.tb-edit) queda fuera: ahí manda el cursor. */
+:focus-visible:not(.tb-edit) {
+  outline: 3px solid var(--ring-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ring-line);
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
 }

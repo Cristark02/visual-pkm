@@ -2,6 +2,7 @@ import type { ReactFlowInstance } from 'reactflow';
 import type { NodeType } from '../types/store';
 import { useStore } from '../store/useStore';
 import { findFreeSpot } from './placement';
+import { cameraDuration } from './motion';
 
 let flow: ReactFlowInstance | null = null;
 
@@ -44,7 +45,7 @@ export function placeNode(type: NodeType): string | undefined {
   addNode(type, { x: Math.round(spot.x), y: Math.round(spot.y) });
 
   if (spot.moved && flow) {
-    flow.setCenter(spot.x, spot.y, { zoom: flow.getZoom(), duration: 600 });
+    flow.setCenter(spot.x, spot.y, { zoom: flow.getZoom(), duration: cameraDuration(600) });
   }
   return useStore.getState().nodes.at(-1)?.id;
 }

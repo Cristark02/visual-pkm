@@ -51,6 +51,9 @@ const edgeTypes = {
   parallel: ParallelEdge,
 };
 
+// Los grupos van translúcidos para no tapar en el minimapa a las personas que contienen
+const miniMapNodeColor = (n: RFNode) => (n.type === 'cluster' ? 'rgba(253, 186, 116, 0.35)' : '#f97316');
+
 
 const checkOverlap = (n1: RFNode, n2: RFNode) => {
   const w1 = n1.data?.visualDimensions?.width || 800;
@@ -637,7 +640,7 @@ export default function GraphCanvas() {
   }, [updateNodeData]);
 
   return (
-    <div ref={wrapRef} className="w-full h-full bg-[#f8fafc]">
+    <div ref={wrapRef} className="graph-canvas w-full h-full">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -674,9 +677,9 @@ export default function GraphCanvas() {
         className="touch-manipulation"
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="#cbd5e1" gap={20} size={2} />
-        <Controls className="bg-white/80 backdrop-blur border border-gray-200 shadow-lg rounded-xl overflow-hidden mb-16 sm:mb-0" />
-        <MiniMap zoomable pannable className="hidden sm:block" />
+        <Background className="canvas-dot-grid" gap={20} size={2} />
+        <Controls className="canvas-controls mb-16 sm:mb-0" />
+        <MiniMap zoomable pannable className="canvas-minimap hidden sm:block" nodeColor={miniMapNodeColor} maskColor="rgba(36, 52, 71, 0.12)" ariaLabel="Minimapa" />
       </ReactFlow>
     </div>
   );

@@ -18,8 +18,8 @@ export default defineConfig({
         name: 'Social-Link Mapeo Personal',
         short_name: 'SocialLink',
         description: 'Mapa relacional personal para registrar contactos y recuerdos offline.',
-        theme_color: '#f9fafb',
-        background_color: '#ffffff',
+        theme_color: '#fffaf2',
+        background_color: '#fffaf2',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

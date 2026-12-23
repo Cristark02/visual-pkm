@@ -5,6 +5,7 @@ import { Trash2, ImagePlus } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { useUI } from '../../store/useUI';
 import { entityRect } from '../../lib/viewport';
+import { cameraDuration } from '../../lib/motion';
 import TextStudio from './TextStudio';
 import type { ArrowStyle, NodeData } from '../../types/store';
 import { EDITOR_PALETTE, IMAGE_SHAPES_LIST, ARROW_DASHES, ARROW_HEAD_SHAPES, ARROW_HEADS } from '../editor/constants';
@@ -159,7 +160,7 @@ const Studio = () => {
         x: (pane.left + pane.right) / 2 - pane.left - (r.x + r.w / 2) * z,
         y: (top + bottom) / 2 - pane.top - (r.y + r.h / 2) * z,
         zoom: z,
-      }, { duration: 280 });
+      }, { duration: cameraDuration(280) });
     }, 320);
     return () => clearTimeout(t);
   }, [studioId, exists, kb, flow]);

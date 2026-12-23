@@ -86,7 +86,9 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 
 ## Fase 4: Rediseño Visual "Orange Console Desktop"
 
-> Bloque 3 de la cola: **Pendiente** (3a, 3b, 3c y 3d sin empezar). Normas, auditoría y plan en `docs/DISENO_DORFIC.md` (2026-12-23); solo documentación, sin cambios de código.
+> Bloque 3 de la cola: **Parcial**. Normas, auditoría y plan en `docs/DISENO_DORFIC.md`.
+> - **3a (tokens y lienzo): Hecho** (2026-12-23). `src/theme/tokens.css` y `src/index.css` rehechos (sombras cortas, texto marino sobre naranja, `:focus-visible` global, aro del modo Conectar sin `filter`, 44px táctiles en botones de nodos y panel). `src/components/GraphCanvas.tsx` aplica `.graph-canvas`, `.canvas-dot-grid`, `Controls` y `MiniMap` con la paleta. Nuevo `src/lib/motion.ts` (`cameraDuration`, con test) usado en `placeNode.ts`, `viewport.ts`, `Studio.tsx`, `Dock.tsx` y `SearchModal.tsx`. `index.html` en español y colores de la app instalada en `vite.config.ts`. Comprobado en Chrome sin ventana (1280px, 390px y movimiento reducido); falta un dispositivo real.
+> - **3b, 3c y 3d: Pendiente.** Quedan 20 `backdrop-blur`. Hasta entonces conviven el estilo nuevo y el antiguo (cabecera azul, textos marrones escritos a mano).
 
 ### Fase 4.1 (Tokens y superficies): creación de `src/theme/tokens.css` y migración desde `src/index.css` / `src/App.css`
 - **Estado:** Parcial
@@ -101,7 +103,7 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 ### Fase 4.3 (Lienzo y nodos): `canvas-dot-grid` y estilo de nodos en `src/components/GraphCanvas.tsx` y `src/components/nodes/`
 - **Estado:** Parcial
 - **Lo que ya está hecho:** Actualizados `IndividualNode.tsx`, `ClusterNode.tsx`, `TextAnnotationNode.tsx`, `ArrowAnnotationNode.tsx` y `ResizeHandles.tsx` a tonos cálidos y estados seleccionados naranjas, y definidas `.graph-canvas` y `.canvas-dot-grid` en `src/theme/tokens.css`.
-- **Lo que falta o quedó a medias:** `src/components/GraphCanvas.tsx` aún no aplica `.graph-canvas` / `.canvas-dot-grid` ni cambia el `<Background>` (mantiene `bg-[#f8fafc]` y `#cbd5e1` en líneas 630 y 667).
+- **Lo que falta o quedó a medias:** el lienzo ya está hecho (3a); faltan los nodos (3d).
 
 ---
 

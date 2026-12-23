@@ -5,6 +5,7 @@ import { useStore } from '../store/useStore';
 import { useUI } from '../store/useUI';
 import { searchEntities, type SearchResult } from '../lib/search';
 import { entityRect } from '../lib/viewport';
+import { cameraDuration } from '../lib/motion';
 
 export default function SearchModal() {
   const searchOpen = useUI(s => s.searchOpen);
@@ -49,7 +50,7 @@ export default function SearchModal() {
     if (rect) {
       flow.setCenter(rect.x + rect.w / 2, rect.y + rect.h / 2, {
         zoom: Math.max(flow.getZoom(), 0.9),
-        duration: 450,
+        duration: cameraDuration(450),
       });
     }
     setSearchOpen(false);
