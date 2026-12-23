@@ -233,6 +233,7 @@ const ParallelEdge = ({
           strokeWidth={20}
           className="react-flow__edge-interaction"
         />
+        <path d={path} className="edge-rim" strokeWidth={edgeStyle.strokeWidth + 8} data-export-ignore="true" />
         <path
           d={path}
           className={`edge-casing ${tone ? `is-${tone}` : ''}`}

@@ -28,7 +28,7 @@ import SelectionToolbar from './components/SelectionToolbar';
 import { exportToVectorPDF } from './lib/pdfExporter';
 
 const HEADER_BUTTON = 'console-tile tile-pill min-h-10 px-3.5 flex items-center gap-1.5 text-xs font-bold cursor-pointer';
-const HEADER_ICON_BUTTON = 'w-11 h-11 rounded-xl flex items-center justify-center active:not-disabled:translate-y-px disabled:opacity-35';
+const HEADER_ICON_BUTTON = 'header-key w-11 h-11 rounded-xl flex items-center justify-center active:not-disabled:translate-y-px disabled:opacity-35';
 const MENU_ITEM = 'w-full min-h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold active:bg-(--hover-strong)';
 
 /** Al cambiar de mapa se sueltan el archivo local y el de Drive: guardar no debe caer en los del anterior. */
@@ -221,7 +221,7 @@ function App() {
     return (
       <main className="h-dvh overflow-y-auto graph-canvas">
         <div className="min-h-full flex flex-col items-center justify-center p-4">
-          <div className="bg-surface p-6 sm:p-8 rounded-3xl max-w-lg w-full text-center">
+          <div className="start-card bg-surface p-6 sm:p-8 rounded-3xl max-w-lg w-full text-center">
             <div className="w-16 h-16 bg-accent rounded-2xl flex items-center justify-center mx-auto mb-4">
               <ExternalLink size={32} aria-hidden />
             </div>
@@ -387,7 +387,7 @@ function App() {
               <div className="w-9 h-9 bg-accent rounded-xl flex items-center justify-center shrink-0">
                 <ExternalLink size={16} aria-hidden />
               </div>
-              <div className="min-w-0">
+              <div className="app-title min-w-0">
                 <h1 className="font-bold text-base leading-tight truncate">Social-Link</h1>
                 <p className="text-xs text-muted font-semibold truncate">{nodes.length} nodos</p>
               </div>
@@ -436,7 +436,7 @@ function App() {
               <div className="w-9 h-9 bg-accent rounded-xl flex items-center justify-center shrink-0">
                 <ExternalLink size={16} aria-hidden />
               </div>
-              <div className="min-w-0">
+              <div className="app-title min-w-0">
                 <h1 className="font-bold text-base leading-tight">Social-Link</h1>
                 <p className="text-xs text-muted font-semibold truncate">Vault: {metadata.vaultOwner} • {nodes.length} nodos</p>
               </div>

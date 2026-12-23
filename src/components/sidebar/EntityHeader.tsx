@@ -8,10 +8,10 @@ interface EntityHeaderProps {
 
 export function EntityHeader({ title, subtitle, onClose }: EntityHeaderProps) {
   return (
-    <div className="flex items-center justify-between py-3 pl-4 sm:pl-5 pr-3 border-b border-soft shrink-0">
+    <div className="panel-header flex items-center justify-between py-3 pl-4 sm:pl-5 pr-3 border-b border-soft shrink-0">
       <div className="min-w-0 pr-2">
         {subtitle && (
-          <span className="block text-xs font-extrabold uppercase tracking-wider text-accent-ink">
+          <span className="panel-kind block text-xs font-extrabold uppercase tracking-wider text-accent-ink">
             {subtitle}
           </span>
         )}

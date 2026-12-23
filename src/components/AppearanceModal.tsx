@@ -12,8 +12,8 @@ const PREVIEW: Record<StyleId, { bar: CSSProperties; tile: CSSProperties }> = {
     tile: { background: '#2563eb', borderRadius: 6 },
   },
   dorfic: {
-    bar: { background: 'linear-gradient(#ffb830, #ff6b00)', borderBottom: '2px solid #ffffff' },
-    tile: { background: 'linear-gradient(#ffb830, #ff6b00)', border: '2px solid #ffffff', borderRadius: 8, boxShadow: '0 0 0 1px #d9480f' },
+    bar: { background: 'radial-gradient(circle at 0 100%, #ffb45c 12px, transparent 13px 18px, #ffa03c 19px 26px, transparent 27px), #ff6b00', borderBottom: '3px solid #ffffff' },
+    tile: { background: 'linear-gradient(#ffa850 45%, #ff6b00 46%)', border: '3px solid #ffffff', borderRadius: 12, boxShadow: '0 0 0 1.5px #c84a00, 0 4px 0 1.5px #c84a00' },
   },
   aero: {
     bar: { background: 'linear-gradient(#ffffff, #a9dcf2)', borderBottom: '1px solid #7cc4e4' },

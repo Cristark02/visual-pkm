@@ -2,29 +2,26 @@
 
 Reglas obligatorias para el bloque 3 y para cualquier cambio visual posterior. Las tres primeras secciones son las normas; después van las precisiones para aplicarlas, la auditoría del código actual y el plan.
 
-# Vigente desde el 2026-12-23: DORFIC luminoso + menú de Wii U
+# Dirección visual (vigente desde el 2026-12-24, solo para `data-style="dorfic"`)
 
-Rediseño pedido por el usuario. **Donde choque con las secciones de abajo, manda esta**; el resto (animar solo `transform`/`opacity`, foco, teclado, 44px, no depender solo del color, contenido del usuario intacto) sigue en vigor. Los valores están en `src/theme/styles/dorfic.css`; no escribir colores a mano en los componentes.
+Naranja vitamina, plástico brillante y gráfica de los 2000: la app parece un juguete o una consola, no una web recoloreada. Sustituye a la mezcla anterior con el menú de Wii U; el cristal y el desenfoque son de `aero`. **Donde choque con la auditoría de más abajo, que es histórica, manda esta sección.** Valores en `src/theme/styles/dorfic.css`; no escribir colores a mano en los componentes.
 
-- **Material:** marco blanco de 2px (`--frame`), anillo naranja fino por fuera (`--rim`), brillo interior (`--bevel`) y sombra cálida de hasta 12px. Reflejo curvo (`--gloss`) y gradiente de gel (`--gel`) en lo naranja.
-- **Clases:** `bg-surface` (paneles y barras sobre el lienzo), `app-header` (cabecera, sin desenfoque), `modal-window` y `modal-header`, `console-tile` / `console-tile-accent`, `tile-pill` (cápsula). Ya traen su borde: no añadir `border border-soft`.
-- **Texto:** marrón cálido `#3d2212`; el azul marino desaparece de la interfaz.
-- **Blanco sobre naranja:** permitido a petición del usuario, siempre en negrita y con `--on-accent-shadow`. No llega a AA: 2,86 sobre `#ff6b00` y 3,50 sobre `#e85d04` (mínimo 4,5; 3 en texto grande). No usarlo para texto secundario.
-- **Desenfoque:** `backdrop-filter: blur(12px)` solo en `bg-surface` y solo en escritorio. En `.touch-ui` y con `prefers-reduced-transparency` se anula y el fondo pasa a casi opaco. Atrapa a los hijos con `position: fixed`: por eso la cabecera no lo lleva.
-- **Nodos:** marco blanco de 2,5px dibujado por fuera (`box-shadow` o `Silhouette.tsx`), sin cambiar su tamaño. En táctil, sombra sin difuminar.
-- **Lienzo:** siempre luminoso; el naranja saturado nunca de fondo tras los nodos.
+**Anatomía de una pieza**, de dentro afuera: cara con brillo de borde nítido, marco blanco, contorno naranja oscuro y canto inferior macizo. Sin canto, una pieza parece plana.
 
-# Dirección visual — DORFIC auténtico (Wii U / Nintendo 3DS / macOS Aqua / Windows 7)
-- Referencias: baldosas físicas redondeadas y limpias de Nintendo Wii U y 3DS, con el acabado tangible de macOS Aqua / Windows 7.
-- Anti-slop / Anti-vaporwave (PROHIBIDO):
-  - Nada de gradientes morado/rosa/cian, brillos neón ni `box-shadow` difuminados de color grande.
-  - Nada de naranja flúor chillón en fondos grandes ni tarjetas planas tipo SaaS genérico.
-  - Nada de `backdrop-filter: blur()` generalizado ni efectos pesados de agua/burbujas.
-- Reglas físicas DORFIC (SÍ usar):
-  - **Paleta cerrada:** naranja DORFIC vivo solo para acentos, selección, foco y botones principales; superficies crema / blanco lechoso / gris cálido claro para ventanas y paneles; azul marino/carbón oscuro para texto y bordes finos.
-  - **Profundidad ligera:** gradiente vertical muy corto (arriba ligeramente más claro, abajo 5-8% más denso), bisel interior superior (`inset 0 1px 0` blanco semitransparente) y sombra inferior corta y nítida.
-  - **Respuesta táctil:** en `:active`, bajar `1px` (`transform: translateY(1px)`) y comprimir la sombra inferior.
-  - **Lienzo y nodos:** fondo radial cálido casi imperceptible + `canvas-dot-grid` ligero. Nodos como fichas físicas con aro de selección naranja brillante claro estilo cursor de Wii U / 3DS.
+| Pieza | Marco | Contorno | Canto |
+|---|---|---|---|
+| Barras, ventanas y paneles | 4px | 2px | 6px |
+| Botones | 2px | 1,5px | 4px; al pulsar bajan 3px y queda 1px |
+| Personas y fotos | 4px | 2px | 7px, del color de la ficha |
+| Grupos | 7px | 2px | 9px, del color del grupo |
+
+- **Barras y cabeceras:** plástico naranja (`--plastic`) con arcos concéntricos. Los botones que van encima son teclas blancas. El texto pequeño va en un hueco oscuro (`--slot`) o en una pegatina blanca.
+- **Tramas:** los arcos y los semitonos solo van en superficies fijas y en la esquina de cada grupo, nunca en cada persona. En las cabeceras van a la derecha, lejos del título.
+- **Personas:** el nombre va en una píldora montada sobre el canto. Un solo destello de borde nítido.
+- **Grupos:** bandejas con el título en una cápsula sobre el borde superior. El interior deja ver el grupo de debajo cuando se solapan: es la única superficie translúcida.
+- **Uniones:** línea de color dentro de un tubo blanco con contorno `--edge-rim`, que da el 3:1 a los colores claros. El grosor de color no cambia: es el del tipo de relación.
+- **Blanco sobre naranja:** rótulo pequeño, solo sobre `#cf4a00` (4,53) o más oscuro. Rótulo grande en negrita (desde 18,66px), sobre `#ee6000` (3,33) o más oscuro. Lo comprueba `src/theme/dorfic.test.ts`.
+- **Prohibido:** desenfoque, neón, gradientes morado/rosa/cian, sombras difuminadas grandes y tarjetas planas.
 
 # Rendimiento obligatorio (tablets/móviles de 7-8 años)
 - **Cero `backdrop-filter: blur()`** en barras, nodos, paneles o elementos que se muevan durante pan/zoom (ya detectado en `Sidebar.tsx` y `Toolbar.tsx`; usar fondos semitransparentes o sólidos ligeros).
@@ -43,8 +40,8 @@ Rediseño pedido por el usuario. **Donde choque con las secciones de abajo, mand
 
 - **`:active`:** la sombra comprimida cambia de golpe, sin transición. Solo se anima `transform`.
 - **Capas de sombra:** el bisel `inset` no difuminado no cuenta; las 1-2 capas son las exteriores. En nodos, una sola capa exterior.
-- **Texto sobre naranja:** azul marino, no blanco (ratios medidos abajo). Blanco solo desde `#c2410c` o más oscuro.
-- **Aro de selección y foco:** el naranja claro sobre crema no llega a 3:1 (`#fb923c`: 2,18), así que siempre va acompañado de una línea fina azul marino.
+- **Texto sobre naranja:** ver «Blanco sobre naranja» en la dirección visual.
+- **Aro de selección y foco:** el naranja claro sobre crema no llega a 3:1 (`#fb923c`: 2,18), así que siempre va acompañado de una línea marrón oscura (`--ring-line`).
 - **Puntos del lienzo:** los dibuja `<Background>` de React Flow, que sigue el pan/zoom. `.canvas-dot-grid` como fondo CSS se quedaría quieto al mover el lienzo; no se superponen dos tramas. La clase se aplica al propio `<Background>` y define solo el color de los puntos.
 - **Contenido del usuario:** la paleta cerrada rige la interfaz. No se tocan los colores que el usuario elige para sus nodos (`NODE_ACCENT_COLORS`), los de la taxonomía de relaciones ni los efectos de texto y flecha: cambiarlos alteraría mapas ya guardados. Tampoco los selectores de color arcoíris.
 

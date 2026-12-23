@@ -8,7 +8,7 @@ const SaveStatusBadge = ({ compact = false }: { compact?: boolean }) => {
   const error = useUI(s => s.saveError);
   if (status === 'idle') return null;
 
-  const base = `flex items-center font-semibold whitespace-nowrap ${compact ? 'flex-col justify-center text-[11px] leading-tight' : 'gap-1 text-xs'}`;
+  const base = `save-badge flex items-center font-semibold whitespace-nowrap ${compact ? 'flex-col justify-center text-[11px] leading-tight' : 'gap-1 text-xs'}`;
 
   if (status === 'error') {
     return (

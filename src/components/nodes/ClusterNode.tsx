@@ -7,6 +7,28 @@ import type { NodeData } from '../../types/store';
 import { useStore } from '../../store/useStore';
 import { useInteraction } from '../../store/useInteraction';
 
+const SVG_PATHS: Record<string, string> = {
+  circle: '<ellipse cx="50" cy="50" rx="48" ry="48" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
+  square: '<rect x="2" y="2" width="96" height="96" rx="8" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
+  star: '<polygon points="50,2 65,35 98,40 75,65 85,98 50,80 15,98 25,65 2,40 35,35" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
+  heart: '<polygon points="50,98 10,60 2,30 15,2 50,25 85,2 98,30 90,60" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
+  hexagon: '<polygon points="25,2 75,2 98,50 75,98 25,98 2,50" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
+  diamond: '<polygon points="50,2 98,50 50,98 2,50" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
+  triangle: '<polygon points="50,2 98,98 2,98" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
+  pentagon: '<polygon points="50,2 98,38 81,98 19,98 2,38" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
+  octagon: '<polygon points="30,2 70,2 98,30 98,70 70,98 30,98 2,70 2,30" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
+  shield: '<polygon points="2,2 98,2 98,75 50,98 2,75" vector-effect="non-scaling-stroke" style="pointer-events: all;" />'
+};
+
+/** El interior de cada forma como `clip-path`, para los adornos que no deben salirse de ella. */
+const SHAPE_CLIPS = Object.fromEntries(
+  Object.entries(SVG_PATHS).map(([shape, svg]) => {
+    const points = svg.match(/points="([^"]+)"/)?.[1];
+    if (points) return [shape, `polygon(${points.split(' ').map(pt => pt.split(',').map(v => `${v}%`).join(' ')).join(', ')})`];
+    return [shape, shape === 'circle' ? 'ellipse(48% 48%)' : 'inset(2% round 8%)'];
+  })
+);
+
 const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) => {
   const [isHovered, setIsHovered] = useState(false);
   const hoverTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -25,41 +47,30 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
   const updateNodeData = useStore(state => state.updateNodeData);
   const preview = useInteraction(state => (state.active?.nodeId === id ? state.active.patch : null));
   const shape = data.biographicalAttributes?.shape || 'square';
-  
-  const svgPaths: Record<string, string> = {
-    circle: '<ellipse cx="50" cy="50" rx="48" ry="48" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
-    square: '<rect x="2" y="2" width="96" height="96" rx="8" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
-    star: '<polygon points="50,2 65,35 98,40 75,65 85,98 50,80 15,98 25,65 2,40 35,35" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
-    heart: '<polygon points="50,98 10,60 2,30 15,2 50,25 85,2 98,30 90,60" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
-    hexagon: '<polygon points="25,2 75,2 98,50 75,98 25,98 2,50" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
-    diamond: '<polygon points="50,2 98,50 50,98 2,50" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
-    triangle: '<polygon points="50,2 98,98 2,98" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
-    pentagon: '<polygon points="50,2 98,38 81,98 19,98 2,38" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
-    octagon: '<polygon points="30,2 70,2 98,30 98,70 70,98 30,98 2,70 2,30" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
-    shield: '<polygon points="2,2 98,2 98,75 50,98 2,75" vector-effect="non-scaling-stroke" style="pointer-events: all;" />'
-  };
 
-  const svgInner = svgPaths[shape] || svgPaths.square;
+  const svgInner = SVG_PATHS[shape] || SVG_PATHS.square;
   // Objeto estable: si cambia su identidad React reescribe el innerHTML en cada render, lo que
   // recrea la forma entre mousedown y mouseup y hace que el navegador pierda el evento `click`.
   const innerHtml = useMemo(() => ({ __html: svgInner }), [svgInner]);
-  const ringHtml = useMemo(() => ({ __html: svgInner + svgInner }), [svgInner]);
+  // Tres copias de la forma: cada estética decide cuáles pinta (contorno o aro, línea y marco)
+  const layersHtml = useMemo(() => ({ __html: svgInner.repeat(3) }), [svgInner]);
 
   // Al redimensionar, el contenedor de React Flow no cambia hasta soltar: el grupo se dibuja
   // desplazado y con su nuevo tamaño respecto a él.
   const size = preview?.visualDimensions;
   const pos = preview?.visualPosition;
-  const previewStyle: React.CSSProperties | undefined = preview
-    ? {
+  const pieceStyle = {
+    '--piece': data.color,
+    ...(preview && {
         ...(size ? { width: size.width, height: size.height } : {}),
         ...(pos ? { transform: `translate(${pos.x - xPos}px, ${pos.y - yPos}px)` } : {}),
-      }
-    : undefined;
+    }),
+  } as React.CSSProperties;
 
   return (
     <div 
-      className="w-full h-full relative group pointer-events-none"
-      style={previewStyle}
+      className="piece w-full h-full relative group pointer-events-none"
+      style={pieceStyle}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -72,7 +83,7 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
           e.stopPropagation(); 
           updateNodeData(id, { isChainLinked: !data.isChainLinked }); 
         }}
-        className={`absolute top-2 right-2 z-50 p-2.5 rounded-(--radius-pill) transition-opacity nodrag nopan cursor-pointer border pointer-events-auto active:translate-y-px ${
+        className={`group-lock absolute top-2 right-2 z-50 p-2.5 rounded-(--radius-pill) transition-opacity nodrag nopan cursor-pointer border pointer-events-auto active:translate-y-px ${
           data.isChainLinked
             ? 'bg-(--selected) text-accent-ink border-(--accent-ink)'
             : 'bg-(--panel) text-muted border-(--field-line) hover:bg-(--hover)'
@@ -85,13 +96,20 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
       <ResizeHandles id={id} xPos={xPos} yPos={yPos} mode="free" visible={selected || isHovered} minW={150} minH={150} selfPreview />
       
       <div className="w-full h-full relative z-0 pointer-events-none">
-        {/* Banda del contorno o aro de selección. Va antes y sin <g>: el PDF lee el primer `svg g` del nodo */}
+        {/* Canto, y banda del contorno o aro de selección. Van antes y sin <g>: el PDF lee el primer `svg g` del nodo */}
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className={`cluster-side ${selected ? 'is-selected' : ''} absolute inset-0 w-full h-full overflow-visible`}
+          dangerouslySetInnerHTML={innerHtml}
+        />
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           aria-hidden="true"
           className={`absolute inset-0 w-full h-full overflow-visible ${selected ? 'cluster-ring' : 'cluster-relief'}`}
-          dangerouslySetInnerHTML={selected ? ringHtml : innerHtml}
+          dangerouslySetInnerHTML={layersHtml}
         />
         <svg 
           viewBox="0 0 100 100" 
@@ -109,9 +127,11 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
           />
         </svg>
 
+        <div aria-hidden="true" className="group-halftone" style={{ clipPath: SHAPE_CLIPS[shape] ?? SHAPE_CLIPS.square }} />
+
         <Handle type="target" position={Position.Top} className="opacity-0" />
         
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none z-20">
+        <div className="group-body absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none z-20">
           <h3
             className="group-title text-xl font-black uppercase tracking-widest select-none px-3 py-1"
             style={{ borderColor: data.color }}

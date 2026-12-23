@@ -1,25 +1,27 @@
-/* Valores de DORFIC (versión provisional, mezclada con el menú de Wii U; ver TEMAS.md, bloque 3).
-   Los nombres comunes a todas las estéticas están en ../tokens.css. Contraste: docs/DISENO_DORFIC.md */
+/* DORFIC: naranja vitamina, plástico brillante y gráfica de los 2000. Todo es opaco: el cristal es de `aero`.
+   Cada pieza tiene marco blanco, contorno naranja oscuro y un canto inferior que se hunde al pulsar.
+   Los nombres comunes a todas las estéticas están en ../tokens.css. Normas: docs/DISENO_DORFIC.md */
 [data-style="dorfic"] {
   /* Internos de esta estética: los componentes no los usan */
-  --orange-50: #fff6e8;
-  --orange-100: #ffe8c7;
-  --orange-300: #ffb830;
-  --orange-400: #ff9f1c;
+  --orange-50: #fff4e4;
+  --orange-100: #ffe6c4;
+  --orange-300: #ffb14d;
+  --orange-400: #ff951f;
   --orange-500: #ff6b00;
   --orange-600: #e85d04;
-  --orange-700: #d9480f;
+  --edge-orange: #c84a00; /* contorno y canto de barras, botones y ventanas */
+  --slot: #a83a00; /* hueco hundido en lo naranja: el blanco encima da 6,42 */
   --bark: #3d2212;
-  --rim: 0 0 0 1px rgba(232, 93, 4, 0.35);
-  --bevel: inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
-  --accent-rim: 0 0 0 1px var(--orange-700);
-  /* Reflejo curvo de cristal: capa de fondo, no pseudoelemento, para no exigir position ni overflow */
-  --gloss: radial-gradient(130% 50% at 50% 0%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.16) 97%, transparent);
-  /* El tramo claro acaba antes del centro: el rótulo blanco cae sobre el naranja intenso */
-  --gel: linear-gradient(180deg, var(--orange-300), var(--orange-400) 20%, var(--orange-500) 52%, var(--orange-600));
-  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 247, 235, 0.78));
-  --glass-solid: linear-gradient(180deg, #ffffff, #fff5e6);
-  --tile-drop: 0 4px 10px rgba(200, 80, 10, 0.3);
+  --rim: 0 0 0 2px var(--edge-orange);
+  --side: 0 6px 0 2px var(--edge-orange);
+  --ground: 0 12px 10px 0 rgba(120, 55, 10, 0.22);
+  --key-rim: 0 0 0 1.5px var(--edge-orange);
+  /* Plástico: brillo de borde nítido en el tercio superior. El blanco cae siempre sobre #ee6000 o más oscuro */
+  --plastic: linear-gradient(180deg, #ffa646, #ff8420 30%, #ee6000 31%, #e85d04);
+  --arcs-start: radial-gradient(circle at 0 110%, #ffb45c 0 60px, transparent 61px 84px, #ffa03c 85px 112px, transparent 113px 142px, #ff9430 143px 174px, transparent 175px 210px, #fb8420 211px 246px, transparent 247px);
+  --arcs-end: radial-gradient(circle at 100% 110%, #ffb45c 0 26px, transparent 27px 38px, #ffa03c 39px 50px, transparent 51px 60px, #ff9430 61px 70px, transparent 71px);
+  --halftone-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='99' height='99' fill='none' stroke='%23ffc48a' stroke-linecap='round'%3E%3Cpath stroke-width='8.5' d='M93.5 93.5h0'/%3E%3Cpath stroke-width='7.8' d='M93.5 82.5h0M82.5 93.5h0'/%3E%3Cpath stroke-width='7' d='M93.5 71.5h0M82.5 82.5h0M71.5 93.5h0'/%3E%3Cpath stroke-width='6.2' d='M93.5 60.5h0M82.5 71.5h0M71.5 82.5h0M60.5 93.5h0'/%3E%3Cpath stroke-width='5.3' d='M93.5 49.5h0M82.5 60.5h0M71.5 71.5h0M60.5 82.5h0M49.5 93.5h0'/%3E%3Cpath stroke-width='4.4' d='M93.5 38.5h0M82.5 49.5h0M71.5 60.5h0M60.5 71.5h0M49.5 82.5h0M38.5 93.5h0'/%3E%3Cpath stroke-width='3.5' d='M93.5 27.5h0M82.5 38.5h0M71.5 49.5h0M60.5 60.5h0M49.5 71.5h0M38.5 82.5h0M27.5 93.5h0'/%3E%3Cpath stroke-width='2.6' d='M93.5 16.5h0M82.5 27.5h0M71.5 38.5h0M60.5 49.5h0M49.5 60.5h0M38.5 71.5h0M27.5 82.5h0M16.5 93.5h0'/%3E%3Cpath stroke-width='1.8' d='M93.5 5.5h0M82.5 16.5h0M71.5 27.5h0M60.5 38.5h0M49.5 49.5h0M38.5 60.5h0M27.5 71.5h0M16.5 82.5h0M5.5 93.5h0'/%3E%3C/svg%3E");
+  --halftone-orange: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='99' height='99' fill='none' stroke='%23ffb566' stroke-linecap='round'%3E%3Cpath stroke-width='8.5' d='M93.5 93.5h0'/%3E%3Cpath stroke-width='7.8' d='M93.5 82.5h0M82.5 93.5h0'/%3E%3Cpath stroke-width='7' d='M93.5 71.5h0M82.5 82.5h0M71.5 93.5h0'/%3E%3Cpath stroke-width='6.2' d='M93.5 60.5h0M82.5 71.5h0M71.5 82.5h0M60.5 93.5h0'/%3E%3Cpath stroke-width='5.3' d='M93.5 49.5h0M82.5 60.5h0M71.5 71.5h0M60.5 82.5h0M49.5 93.5h0'/%3E%3Cpath stroke-width='4.4' d='M93.5 38.5h0M82.5 49.5h0M71.5 60.5h0M60.5 71.5h0M49.5 82.5h0M38.5 93.5h0'/%3E%3Cpath stroke-width='3.5' d='M93.5 27.5h0M82.5 38.5h0M71.5 49.5h0M60.5 60.5h0M49.5 71.5h0M38.5 82.5h0M27.5 93.5h0'/%3E%3Cpath stroke-width='2.6' d='M93.5 16.5h0M82.5 27.5h0M71.5 38.5h0M60.5 49.5h0M49.5 60.5h0M38.5 71.5h0M27.5 82.5h0M16.5 93.5h0'/%3E%3Cpath stroke-width='1.8' d='M93.5 5.5h0M82.5 16.5h0M71.5 27.5h0M60.5 38.5h0M49.5 49.5h0M38.5 60.5h0M27.5 71.5h0M16.5 82.5h0M5.5 93.5h0'/%3E%3C/svg%3E");
 
   /* Superficies */
   --canvas: #fff8ee;
@@ -30,7 +32,7 @@
   --hover: var(--orange-50);
   --hover-strong: var(--orange-100);
   --selected: var(--orange-100);
-  --scrim: rgba(61, 34, 18, 0.5);
+  --scrim: rgba(61, 34, 18, 0.6);
   --toast-bg: var(--bark);
   --toast-accent: var(--orange-300);
   --scrollbar: #dc9a5e;
@@ -38,16 +40,16 @@
   /* Texto */
   --ink: #3d2212;
   --muted-ink: #6b4a35;
-  --accent-ink: #b23a08; /* rótulos naranjas sobre fondo claro */
+  --accent-ink: #a83a00; /* rótulos naranjas sobre fondo claro */
   --danger-ink: #b91c1c; /* errores y acciones que descartan, siempre con icono o texto */
 
   /* Acento */
   --accent: var(--orange-500);
-  --on-accent: #ffffff; /* siempre con --on-accent-shadow */
-  --on-accent-shadow: 0 1px 1px rgba(160, 55, 0, 0.45), 0 0 1px rgba(160, 55, 0, 0.5);
+  --on-accent: #ffffff;
+  --on-accent-shadow: 0 1.5px 0 rgba(120, 40, 0, 0.55);
 
   /* Bordes */
-  --line: rgba(232, 93, 4, 0.24);
+  --line: #f3d3ab;
   --field-line: #94653f; /* borde de campos: 3:1 o más sobre claro */
   --frame: #ffffff;
   /* Aro de selección y foco: el naranja solo no llega a 3:1 sobre claro */
@@ -56,89 +58,498 @@
 
   /* Forma */
   --radius-pill: 9999px;
-  --radius-bar: 28px;
-  --radius-toolbar: 30px;
+  --radius-bar: 26px;
+  --radius-toolbar: 32px;
   --radius-button: 16px;
-  --radius-controls: 14px;
-  --radius-header: 22px 22px 0 0;
-  --border-w: 2px;
+  --radius-controls: 16px;
+  --radius-header: 20px 20px 0 0;
+  --border-w: 4px;
 
   /* Material */
-  --surface-bg: var(--glass);
-  --surface-blur: blur(12px);
-  --surface-shadow: var(--bevel), var(--rim), 0 4px 12px rgba(232, 93, 4, 0.18);
-  --bar-bg: var(--glass);
+  --surface-bg: linear-gradient(180deg, #ffffff, #fff6e9);
+  --surface-blur: none;
+  --surface-shadow: var(--rim), var(--side), var(--ground);
+  --bar-bg: var(--arcs-start), var(--plastic);
   --bar-shadow: var(--surface-shadow);
-  --modal-bg: var(--glass-solid);
+  --modal-bg: var(--surface-bg);
   --modal-shadow: var(--surface-shadow);
-  --header-bg: var(--gloss), var(--gel);
+  /* Los adornos van a la derecha: el título blanco, a la izquierda, cae sobre naranja liso */
+  --header-bg: var(--halftone-white) right bottom / 76px no-repeat, var(--arcs-end), var(--plastic);
   --header-ink: var(--on-accent);
-  --header-shadow: 0 1px 0 rgba(232, 93, 4, 0.35);
-  --header-hover: rgba(255, 255, 255, 0.25);
-  --button-bg: linear-gradient(180deg, #ffffff 48%, #fff1dc);
-  --button-bg-hover: linear-gradient(180deg, #ffffff 30%, #ffe3b8);
-  --button-shadow: var(--bevel), var(--rim), 0 2px 4px rgba(232, 93, 4, 0.2);
-  --button-shadow-pressed: var(--bevel), var(--rim), 0 1px 1px rgba(232, 93, 4, 0.2);
-  --accent-bg: var(--gloss), var(--gel);
-  --accent-bg-hover: var(--gloss), linear-gradient(180deg, #ffc44d, #ffa62b 20%, #ff7a14 52%, #f0660a);
-  --accent-shadow: var(--bevel), var(--accent-rim), 0 3px 6px rgba(217, 72, 15, 0.35);
-  --accent-shadow-pressed: var(--bevel), var(--accent-rim), 0 1px 1px rgba(217, 72, 15, 0.35);
-  --controls-shadow: var(--rim), 0 4px 12px rgba(232, 93, 4, 0.18);
+  --header-shadow: 0 2px 0 var(--edge-orange);
+  --header-hover: var(--orange-100);
+  --button-bg: linear-gradient(180deg, #ffffff 48%, #ffeedb 49%, #fff7ec);
+  --button-bg-hover: linear-gradient(180deg, #fffaf3 48%, #ffddb3 49%, #ffecd3);
+  --button-shadow: var(--key-rim), 0 4px 0 1.5px var(--edge-orange);
+  --button-shadow-pressed: var(--key-rim), 0 1px 0 1.5px var(--edge-orange);
+  /* El rótulo cae en la franja lisa: blanco sobre #cf4a00, 4,53 */
+  --accent-bg: linear-gradient(180deg, #ffc27a, #ff8a26 33%, #cf4a00 34%, #cf4a00 66%, #ff8a26);
+  --accent-bg-hover: linear-gradient(180deg, #ffd29a, #ff9a40 33%, #c44500 34%, #c44500 66%, #ff9a40);
+  --accent-shadow: 0 0 0 1.5px #8f3000, 0 4px 0 1.5px #8f3000;
+  --accent-shadow-pressed: 0 0 0 1.5px #8f3000, 0 1px 0 1.5px #8f3000;
+  --controls-shadow: var(--rim), 0 5px 0 2px var(--edge-orange);
 
-  /* Lienzo luminoso: el naranja solo asoma en las esquinas */
+  /* Lienzo blanco cálido, con arcos concéntricos muy tenues en dos esquinas */
   --canvas-bg:
-    radial-gradient(circle at 0% 0%, rgba(255, 165, 60, 0.14), transparent 30%),
-    radial-gradient(circle at 100% 0%, rgba(255, 165, 60, 0.14), transparent 30%),
-    radial-gradient(circle at 0% 100%, rgba(255, 165, 60, 0.14), transparent 30%),
-    radial-gradient(circle at 100% 100%, rgba(255, 165, 60, 0.14), transparent 30%),
-    linear-gradient(180deg, #fff8ee, #fffdf9);
-  --canvas-dot: rgba(255, 130, 20, 0.26);
-  --selection-bg: rgba(255, 159, 28, 0.14);
+    radial-gradient(circle at 0 100%, #ffefd8 0 130px, transparent 131px 170px, #fff0dc 171px 230px, transparent 231px 280px, #fff2e1 281px 350px, transparent 351px),
+    radial-gradient(circle at 100% 0, #ffefd8 0 150px, transparent 151px 195px, #fff0dc 196px 265px, transparent 266px 320px, #fff2e1 321px 400px, transparent 401px),
+    var(--canvas);
+  --canvas-dot: #f5d9b8;
+  --selection-bg: rgba(255, 149, 31, 0.16);
   --minimap-node: #f97316;
-  --minimap-group: rgba(253, 186, 116, 0.35); /* translúcido: no tapa a las personas que contiene */
-  --minimap-mask: rgba(232, 93, 4, 0.12);
+  --minimap-group: rgba(253, 186, 116, 0.35); /* no tapa a las personas que contiene */
+  --minimap-mask: rgba(232, 93, 4, 0.14);
   --handle-bg: #ffffff;
 
-  /* Personas */
-  --person-line: #fed7aa;
-  --person-line-selected: #f97316;
-  --person-shadow: 0 0 0 2.5px var(--frame), 0 0 0 3.5px rgba(232, 93, 4, 0.4), var(--tile-drop);
-  --person-shadow-selected: 0 0 0 2.5px var(--frame), 0 0 0 4.5px var(--ring-line);
-  --person-relief: rgba(200, 80, 10, 0.3);
-  --person-edge: #f6b27c;
-  --label-bg: linear-gradient(180deg, #ffffff 50%, #fff3e0);
-  --label-shadow: var(--rim), 0 2px 0 rgba(232, 93, 4, 0.16);
+  /* Personas. El contorno y el canto llevan el color de la ficha: se dan más abajo, en .node-tile */
+  --person-line: #ff8a26;
+  --person-line-selected: #ff6b00;
+  --person-shadow: none;
+  --person-shadow-selected: none;
+  --person-relief: var(--edge-orange);
+  --person-edge: var(--edge-orange);
+  --label-bg: #ffffff;
+  --label-shadow: none;
 
-  /* Grupos */
-  --group-fill: rgba(255, 237, 213, 0.28);
-  --group-fill-selected: rgba(254, 215, 170, 0.36);
-  --group-line: var(--orange-400);
-  --group-line-selected: #f97316;
-  --group-title-line: var(--orange-300);
+  /* Grupos. El interior deja ver el grupo que quede debajo al solaparse */
+  --group-fill: rgba(255, 226, 184, 0.5);
+  --group-fill-selected: rgba(255, 214, 158, 0.6);
+  --group-line: #ff8a26;
+  --group-line-selected: #ff6b00;
+  --group-title-line: var(--frame);
 
-  /* Uniones */
-  --edge-casing: none;
-  /* Contorno en pantalla de uniones, textos sin fondo y flechas muy claros u oscuros: aquí no se usa */
-  --contour-pale: transparent;
+  /* Uniones: línea de color, borde blanco y contorno, que es lo que da el 3:1 a los colores claros */
+  --edge-rim: #b0713f;
+  --edge-casing: #ffffff;
+  --contour-pale: #8a5a35;
   --contour-deep: transparent;
-  --edge-label-fill: currentcolor;
-  --edge-label-halo: 0 1px 3px #ffffff, 0 -1px 3px #ffffff, 1px 0 3px #ffffff, -1px 0 3px #ffffff;
-  --edge-guide: #f97316;
+  --edge-label-fill: oklch(from currentcolor min(l, 0.5) c h);
+  --edge-label-halo: none;
+  --edge-guide: #d9480f;
 
   --font-ui: "Nunito Sans", "Segoe UI Variable", system-ui, -apple-system, sans-serif;
 }
 
-/* En móvil y tablet el cristal es casi opaco y sin desenfoque: es lo que más frena el arrastre del lienzo */
+/* En móvil y tablet, sombras sin difuminar */
 [data-style="dorfic"].touch-ui {
-  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 246, 233, 0.95));
-  --surface-blur: none;
-  --tile-drop: 0 3px 0 rgba(200, 80, 10, 0.25);
+  --ground: 0 0 0 0 transparent;
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  [data-style="dorfic"],
-  [data-style="dorfic"].touch-ui {
-    --glass: var(--glass-solid);
-    --surface-blur: none;
+/* === Barras === */
+
+/* Los arcos los pinta el contenedor de toda la pantalla: así no se cortan bajo la cabecera */
+[data-style="dorfic"] .graph-canvas .graph-canvas {
+  background: transparent;
+}
+
+[data-style="dorfic"] .app-header {
+  margin-bottom: 14px;
+}
+
+/* Rótulo en un hueco hundido, como la pantalla de una consola */
+[data-style="dorfic"] .app-title {
+  padding: 3px 16px 4px;
+  border-radius: 14px;
+  background: var(--slot);
+  box-shadow: inset 0 3px 0 #7d2a00, 0 1.5px 0 #ffb469;
+  color: var(--on-accent);
+}
+
+[data-style="dorfic"] .app-title p {
+  color: var(--on-accent);
+}
+
+[data-style="dorfic"] .app-toolbar {
+  padding: 8px 14px 12px;
+  gap: 7px;
+  background: var(--arcs-end), var(--plastic);
+}
+
+[data-style="dorfic"] .app-toolbar > div {
+  gap: 7px;
+  border-color: #ffc182;
+}
+
+[data-style="dorfic"] .app-toolbar > div:first-child {
+  padding-right: 10px;
+}
+
+[data-style="dorfic"] .app-toolbar > div:last-child {
+  padding-left: 10px;
+}
+
+/* === Botones === */
+
+[data-style="dorfic"] :is(.console-tile, .console-tile-accent, .bg-accent) {
+  border-width: 2px;
+}
+
+[data-style="dorfic"] :is(.console-tile, .console-tile-accent, .header-key, .bar-button) {
+  transition: transform 0.06s ease-out;
+}
+
+/* Icono sobre rótulo: el texto queda más abajo y la franja lisa lo sigue */
+[data-style="dorfic"] .console-tile-accent.flex-col {
+  background: linear-gradient(180deg, #ffc27a, #ff8a26 27%, #cf4a00 28%, #cf4a00 84%, #ff8a26);
+  background-origin: border-box;
+}
+
+/* El canto se queda quieto y la tecla baja sobre él */
+[data-style="dorfic"] :is(.console-tile, .console-tile-accent):active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+/* Desactivado: tecla hundida, sin transparencia */
+[data-style="dorfic"] :is(.console-tile, .header-key):disabled {
+  opacity: 1;
+  color: #a07f66;
+  background: #ffe9d0;
+  transform: translateY(3px);
+  box-shadow: var(--button-shadow-pressed);
+}
+
+/* La insignia no se pulsa: sin canto */
+[data-style="dorfic"] .bg-accent {
+  background: linear-gradient(180deg, #ffc27a, #ff9a40 45%, #ff6b00 46%, #ff7d1c);
+  box-shadow: 0 0 0 1.5px #8f3000;
+}
+
+/* Teclas blancas para los botones sueltos de cabeceras y barras naranjas. Miden lo mismo que antes:
+   el borde transparente separa la tecla de su vecina */
+[data-style="dorfic"] :is(.header-key, .modal-header button, .panel-header button) {
+  border-radius: 9999px;
+  color: var(--ink);
+  background: var(--button-bg);
+  text-shadow: none;
+}
+
+[data-style="dorfic"] :is(.header-key, .modal-header button, .panel-header button):not(:focus-visible) {
+  box-shadow: var(--button-shadow);
+}
+
+[data-style="dorfic"] :is(.header-key, .modal-header button, .panel-header button):active:not(:disabled) {
+  transform: translateY(3px);
+  translate: none;
+  box-shadow: var(--button-shadow-pressed);
+}
+
+[data-style="dorfic"] .header-key {
+  margin: 0 3px 4px 4px;
+}
+
+[data-style="dorfic"].touch-ui .header-key {
+  margin: 0 2px 4px;
+}
+
+[data-style="dorfic"].touch-ui .app-title {
+  padding-inline: 10px;
+}
+
+[data-style="dorfic"] .app-toolbar .bar-button {
+  background: var(--button-bg);
+  border: 2px solid var(--frame);
+}
+
+[data-style="dorfic"] .app-toolbar .bar-button:not(:focus-visible) {
+  box-shadow: var(--button-shadow);
+}
+
+[data-style="dorfic"] .app-toolbar .bar-button:active,
+[data-style="dorfic"] .app-toolbar .bar-button.is-active {
+  translate: none;
+  transform: translateY(3px);
+}
+
+[data-style="dorfic"] .app-toolbar .bar-button.is-active {
+  background: var(--orange-100);
+  border-color: var(--accent-ink);
+}
+
+[data-style="dorfic"] .app-toolbar .bar-button:is(:active, .is-active):not(:focus-visible) {
+  box-shadow: var(--button-shadow-pressed);
+}
+
+[data-style="dorfic"].touch-ui .app-toolbar {
+  padding: 5px 9px 9px;
+  gap: 8px;
+}
+
+/* Estado del guardado: pegatina blanca sobre la barra naranja */
+[data-style="dorfic"] .save-badge {
+  margin-right: 4px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+[data-style="dorfic"].touch-ui .save-badge {
+  padding: 4px 6px;
+}
+
+/* === Ventanas y paneles === */
+
+[data-style="dorfic"] .modal-window {
+  margin-bottom: 20px;
+}
+
+[data-style="dorfic"] .modal-header {
+  border-bottom-width: 0;
+}
+
+[data-style="dorfic"] .modal-header input {
+  box-shadow: inset 0 3px 0 #f0dcc6;
+  border: 2px solid var(--edge-orange);
+}
+
+/* Cabecera naranja también en propiedades y filtros */
+[data-style="dorfic"] .panel-header {
+  padding: 12px 12px 14px 18px;
+  border-bottom: 0;
+  background: var(--header-bg);
+  box-shadow: var(--header-shadow);
+}
+
+[data-style="dorfic"] .panel-header h2 {
+  color: var(--on-accent);
+  font-size: 1.25rem;
+  line-height: 1.6rem;
+  text-shadow: var(--on-accent-shadow);
+}
+
+[data-style="dorfic"] .panel-header > div > svg {
+  color: var(--on-accent);
+}
+
+[data-style="dorfic"] .panel-kind {
+  width: fit-content;
+  margin-bottom: 3px;
+  padding: 1px 10px;
+  border-radius: 9999px;
+  background: #ffffff;
+}
+
+[data-style="dorfic"] .filter-panel > .panel-header {
+  margin: -16px -16px 0;
+  border-radius: var(--radius-header);
+}
+
+[data-style="dorfic"].touch-ui .filter-panel {
+  margin-bottom: 10px;
+}
+
+/* Panel lateral: una ventana más, separada del borde */
+[data-style="dorfic"] .bg-surface:has(> .sidebar-panel) {
+  height: calc(100% - 22px);
+  margin: 4px 14px 0 4px;
+  border-radius: 24px;
+}
+
+[data-style="dorfic"] .bg-surface > .sidebar-panel > .panel-header {
+  border-radius: var(--radius-header);
+}
+
+/* Campos hundidos. :where() para no ganar al aro de foco */
+[data-style="dorfic"] :where(.sidebar-panel, .filter-panel, .modal-window) :where(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])) {
+  box-shadow: inset 0 3px 0 #f5e3cf;
+}
+
+/* Portada: tapa naranja curva detrás de la insignia */
+[data-style="dorfic"] .start-card {
+  background:
+    var(--halftone-white) right 0 top -14px no-repeat,
+    radial-gradient(120% 92px at 50% 0, transparent 99%, #ffffff 100%) 0 0 / 100% 96px no-repeat,
+    var(--arcs-start) 0 0 / 100% 96px no-repeat,
+    var(--plastic) 0 0 / 100% 96px no-repeat,
+    #ffffff;
+}
+
+[data-style="dorfic"] .start-card > .bg-accent {
+  border-width: 4px;
+  box-shadow: var(--rim), var(--side);
+}
+
+/* === Personas === */
+
+/* El color elegido por el usuario llega en --piece y tiñe el contorno y el canto */
+[data-style="dorfic"] .piece {
+  --piece-edge: color-mix(in oklab, var(--piece, #e85d04) 78%, #3d1400);
+}
+
+[data-style="dorfic"] .node-tile {
+  box-shadow:
+    0 0 0 4px var(--frame),
+    0 0 0 6px var(--piece-edge, var(--edge-orange)),
+    0 7px 0 6px var(--piece-edge, var(--edge-orange)),
+    0 14px 8px 2px rgba(120, 55, 10, 0.2);
+}
+
+[data-style="dorfic"].touch-ui .node-tile {
+  box-shadow:
+    0 0 0 4px var(--frame),
+    0 0 0 6px var(--piece-edge, var(--edge-orange)),
+    0 7px 0 6px var(--piece-edge, var(--edge-orange));
+}
+
+/* Doble aro, oscuro y naranja, sin perder el canto */
+[data-style="dorfic"] .node-tile.is-selected {
+  outline-width: 5px;
+  outline-offset: 7px;
+  box-shadow:
+    0 0 0 4px var(--frame),
+    0 0 0 7px var(--ring-line),
+    0 7px 0 12px var(--piece-edge, var(--edge-orange));
+}
+
+/* Destello de borde nítido y sombra interior */
+[data-style="dorfic"] .person-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(95% 62% at 50% -12%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.2) 98%, transparent);
+}
+
+[data-style="dorfic"] .person-photo:not(.is-clipped)::after {
+  box-shadow: inset 0 -5px 0 rgba(60, 20, 0, 0.2);
+}
+
+[data-style="dorfic"] .silhouette-drop {
+  translate: 0 7px;
+}
+
+[data-style="dorfic"] :is(.silhouette-relief, .silhouette-edge) {
+  fill: var(--piece-edge, var(--edge-orange));
+  stroke: var(--piece-edge, var(--edge-orange));
+  stroke-width: 12px;
+}
+
+[data-style="dorfic"] .silhouette-frame {
+  stroke-width: 8px;
+}
+
+[data-style="dorfic"] .silhouette-line {
+  stroke-width: 14px;
+}
+
+[data-style="dorfic"] .silhouette-ring {
+  stroke-width: 24px;
+}
+
+/* Nombre en píldora, montada sobre el canto de la ficha */
+[data-style="dorfic"] .node-label {
+  padding: 2px 12px 3px;
+  border: 2px solid var(--piece-edge);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--piece-edge);
+}
+
+[data-style="dorfic"] .node-label span:first-child {
+  font-weight: 800;
+}
+
+/* === Grupos: bandeja === */
+
+[data-style="dorfic"] :is(.cluster-relief, .cluster-ring) {
+  stroke-linejoin: round;
+}
+
+[data-style="dorfic"] :is(.cluster-relief, .cluster-ring) > * {
+  display: inline;
+}
+
+/* Canto: la misma forma, 9px más abajo. Por dentro asoma arriba, como la pared de una bandeja */
+[data-style="dorfic"] .cluster-side {
+  display: block;
+  translate: 0 9px;
+  fill: none;
+  stroke: var(--piece-edge);
+  stroke-width: 18px;
+  stroke-linejoin: round;
+}
+
+[data-style="dorfic"] .cluster-side.is-selected {
+  stroke-width: 30px;
+}
+
+/* 1: contorno o aro naranja. 2: línea oscura. 3: marco blanco */
+[data-style="dorfic"] .cluster-relief > :not(:last-child) {
+  stroke: var(--piece-edge);
+  stroke-width: 18px;
+}
+
+[data-style="dorfic"] .cluster-ring > :first-child {
+  stroke: var(--ring-color);
+  stroke-width: 30px;
+}
+
+[data-style="dorfic"] .cluster-ring > :nth-child(2) {
+  stroke: var(--ring-line);
+  stroke-width: 20px;
+}
+
+[data-style="dorfic"] :is(.cluster-relief, .cluster-ring) > :last-child {
+  stroke: var(--frame);
+  stroke-width: 14px;
+}
+
+/* La zona que recibe clics sigue siendo la forma, no su canto */
+[data-style="dorfic"] .cluster-side > *,
+[data-style="dorfic"] :is(.cluster-relief, .cluster-ring) > :not(:last-child) {
+  pointer-events: none !important;
+}
+
+[data-style="dorfic"] .group-halftone {
+  background: var(--halftone-orange) right 5% bottom 5% / 130px no-repeat;
+}
+
+[data-style="dorfic"] .group-lock {
+  opacity: 1;
+  border: 2px solid var(--frame);
+  box-shadow: 0 0 0 1.5px var(--piece-edge), 0 4px 0 1.5px var(--piece-edge);
+}
+
+/* Título en cápsula sobre el borde de la bandeja: deja libre el centro */
+[data-style="dorfic"] .group-body {
+  justify-content: flex-start;
+  padding-top: 0;
+}
+
+[data-style="dorfic"] .group-title {
+  margin-top: -14px;
+  padding: 3px 20px 4px;
+  border: 3px solid var(--frame) !important;
+  background: linear-gradient(180deg, #ff9a40, #ff8420 30%, #ee6000 31%, #e85d04);
+  color: var(--on-accent);
+  text-shadow: var(--on-accent-shadow);
+  letter-spacing: 0.06em;
+  box-shadow: 0 0 0 2px var(--piece-edge), 0 5px 0 2px var(--piece-edge);
+}
+
+/* Con color propio, la cápsula lo usa con una luminosidad en la que se lee el blanco */
+@supports (color: oklch(from red l c h)) {
+  [data-style="dorfic"] .piece[style*="--piece"] .group-title {
+    background: oklch(from var(--piece) min(l, 0.55) c h);
   }
+}
+
+/* === Uniones === */
+
+[data-style="dorfic"] .edge-casing {
+  stroke: var(--edge-casing);
+  stroke-dasharray: none;
+}
+
+[data-style="dorfic"] :is(.edge-rim, .edge-casing) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-style="dorfic"] .edge-label {
+  padding: 1px 9px 2px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1.5px solid var(--edge-rim);
+  box-shadow: 0 2px 0 var(--edge-rim);
+  letter-spacing: 0.06em;
 }

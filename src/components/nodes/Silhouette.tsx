@@ -32,7 +32,7 @@ export default function Silhouette({ points, path, selected }: SilhouetteProps) 
   if (selected) return sheet(<>{layer('silhouette-ring')}{layer('silhouette-line')}{layer('silhouette-frame')}</>);
   return (
     <>
-      {sheet(layer('silhouette-relief'), 'translate-y-[4px]')}
+      {sheet(layer('silhouette-relief'), 'silhouette-drop translate-y-[4px]')}
       {sheet(<>{layer('silhouette-edge')}{layer('silhouette-frame')}</>)}
     </>
   );

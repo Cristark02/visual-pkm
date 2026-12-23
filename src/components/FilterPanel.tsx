@@ -92,14 +92,14 @@ const FilterPanel = ({ touch = false }: FilterPanelProps) => {
       aria-labelledby={`${ids}-titulo`}
       onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}
       {...(touch ? { 'data-bottom-ui': true } : {})}
-      className={`touch-area pop-in absolute bg-surface p-4 flex flex-col ${
+      className={`filter-panel touch-area pop-in absolute bg-surface p-4 flex flex-col ${
         touch
           ? 'inset-x-2 sm:left-auto sm:w-96 rounded-3xl z-[51] max-h-[min(34rem,calc(100%-6.5rem))]'
           : 'top-16 right-4 sm:right-6 w-84 max-w-[calc(100%-2rem)] rounded-3xl z-40 max-h-[min(32rem,calc(100%-5rem))]'
       }`}
       style={touch ? { bottom: 'calc(80px + max(8px, env(safe-area-inset-bottom)))' } : undefined}
     >
-      <div className="flex items-center justify-between pb-2 border-b border-soft shrink-0">
+      <div className="panel-header flex items-center justify-between pb-2 border-b border-soft shrink-0">
         <div className="flex items-center gap-2">
           <Filter size={18} className="text-accent-ink" aria-hidden />
           <h2 id={`${ids}-titulo`} className="font-extrabold text-base text-ink">Filtros y Tiempo</h2>

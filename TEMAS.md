@@ -10,7 +10,7 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 | 1B | Tokens por función: quitar los colores y formas escritos a mano | 1A | Hecho (falta comparar en pantalla) |
 | 2A | Anatomía `saas` con `light` y `dark` | 1B | Hecho |
 | 2B | Las 8 paletas de IDE | 2A | Hecho |
-| 3 | Anatomía `dorfic` | 1B | Pendiente |
+| 3 | Anatomía `dorfic` | 1B | Hecho |
 | 4 | Anatomía `aero` | 1B | Pendiente |
 | 5A | `win95`: barras, botones, campos y modales | 1B | Pendiente |
 | 5B | `win95`: personas, grupos, uniones y lienzo | 5A | Pendiente |
@@ -18,7 +18,7 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 
 Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
 
-**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 3.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
+**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 4.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
 
 ## Punto de partida
 
@@ -260,9 +260,9 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 
 ## Bloque 3: anatomía `dorfic`
 
-**Estado:** Pendiente (existe la versión provisional mezclada con Wii U)
+**Estado:** Hecho (2026-12-24)
 **Objetivo:** DORFIC reconocible: naranja vitamina, plástico brillante y gráfica de los 2000.
-**Archivos:** `styles/dorfic.css`, `docs/DISENO_DORFIC.md`; lo mínimo en componentes.
+**Archivos:** `styles/dorfic.css`, `dorfic.test.ts` (nuevo), `tokens.css`, `styles/saas.css` (solo un token), `docs/DISENO_DORFIC.md`; clases y capas en `ClusterNode.tsx`, `IndividualNode.tsx`, `Silhouette.tsx`, `ParallelEdge.tsx`, `App.tsx`, `EntityHeader.tsx`, `FilterPanel.tsx`, `SaveStatusBadge.tsx` y `AppearanceModal.tsx`.
 
 | Pieza | Aspecto |
 |---|---|
@@ -275,14 +275,28 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 | Selección | Doble aro, naranja y oscuro |
 | Lienzo | Blanco cálido, con arcos grandes muy tenues en las esquinas |
 
-- [ ] Separar lo que es cristal de Wii U (transparencias, desenfoque) y reservarlo para `aero`.
-- [ ] Arcos y semitonos con gradientes de CSS, solo en superficies fijas: nunca repetidos en cada persona.
-- [ ] Botones con canto: al pulsar se mueve con `transform` y la sombra cambia de golpe.
-- [ ] Fichas, bandejas, uniones y modales según la tabla.
-- [ ] Contraste: el blanco sobre naranja actual no llega a AA (2,86 y 3,50), aunque se aceptó expresamente. Mantenerlo solo en rótulos grandes en negrita o usar un naranja más oscuro detrás del texto.
-- [ ] Reescribir la dirección visual de `docs/DISENO_DORFIC.md`: hoy mezcla las dos estéticas.
+- [x] Separar lo que es cristal de Wii U (transparencias, desenfoque) y reservarlo para `aero`.
+- [x] Arcos y semitonos con gradientes de CSS, solo en superficies fijas: nunca repetidos en cada persona.
+- [x] Botones con canto: al pulsar se mueve con `transform` y la sombra cambia de golpe.
+- [x] Fichas, bandejas, uniones y modales según la tabla.
+- [x] Contraste: el blanco sobre naranja actual no llega a AA (2,86 y 3,50), aunque se aceptó expresamente. Mantenerlo solo en rótulos grandes en negrita o usar un naranja más oscuro detrás del texto.
+- [x] Reescribir la dirección visual de `docs/DISENO_DORFIC.md`: hoy mezcla las dos estéticas.
 
 **Terminado cuando:** no queda nada translúcido y se distingue de `aero` de un vistazo.
+
+**Decisiones**
+- El interior del grupo sigue siendo translúcido: opaco, taparía al grupo de debajo cuando dos se solapan. Todo lo demás es opaco, salvo los velos y el minimapa.
+- El título del grupo pasa al borde superior de la bandeja, solo en pantalla. En el PDF sigue en el centro.
+- El blanco sobre naranja ya cumple AA en rótulos pequeños (4,53 o más) y 3:1 en los grandes.
+- El grosor de las uniones no cambia, porque distingue tipos de relación: lo que engorda es el borde blanco.
+
+**Comprobado** en Chrome sin ventana, a 1280, 1000 y 360px (móvil emulado): el SVG del PDF es idéntico al anterior; `saas` en claro y en oscuro no cambia ni un píxel; se leen las 54 relaciones. Con 200 personas y 250 uniones, mover el lienzo cuesta lo mismo que antes (unos 21 ms por fotograma, sin GPU). Sin probar: un móvil o una tableta real y otros navegadores.
+
+**Para los bloques siguientes**
+- `--piece` llega en línea en `.piece` (persona y grupo) con el color elegido por el usuario; sin color, no existe.
+- Capas nuevas, sin pintar por defecto: `.cluster-side` (canto del grupo), `.group-halftone` (trama recortada a la forma) y `.edge-rim` (contorno exterior de la unión, token `--edge-rim`; `none` si no se usa). `.cluster-relief` y `.cluster-ring` llevan tres copias de la forma y la del medio está oculta.
+- Clases nuevas para redibujar: `app-title`, `header-key`, `save-badge`, `panel-header`, `panel-kind`, `filter-panel`, `start-card`, `group-body`, `group-lock`, `silhouette-drop`.
+- Para comparar capturas entre estéticas, ajustar la vista después de cambiar: el alto de la cabecera varía.
 
 ## Bloque 4: anatomía `aero`
 
@@ -395,3 +409,4 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 | 2026-12-24 | 1B | Contrato de tokens, valores en `styles/dorfic.css` y clases con nombre para nodos, uniones y barras. Sin comparación visual | el que añade esta línea |
 | 2026-12-24 | 2A | Estética `saas` con paletas clara y oscura, contornos solo de pantalla y test de paletas | el que añade esta línea |
 | 2026-12-24 | 2B | 8 paletas de IDE con contraste corregido y selector agrupado en claras y oscuras | el que añade esta línea |
+| 2026-12-24 | 3 | Anatomía `dorfic`: plástico opaco con marco blanco y canto, teclas que se hunden, fichas, bandejas y uniones en tubo. Test de contraste propio | el que añade esta línea |

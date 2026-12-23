@@ -116,7 +116,11 @@ const IndividualNode = ({ id, data, selected }: NodeProps<NodeData>) => {
   const genderIcon = getGenderIcon(gender);
 
   return (
-    <div className="flex flex-col items-center justify-center group cursor-pointer relative" onDoubleClick={handleDoubleClick}>
+    <div
+      className="piece flex flex-col items-center justify-center group cursor-pointer relative"
+      style={{ '--piece': nodeColor } as React.CSSProperties}
+      onDoubleClick={handleDoubleClick}
+    >
       {/* Central handles - Larger for fat fingers on mobile */}
       <Handle 
         type="source" 
@@ -143,7 +147,7 @@ const IndividualNode = ({ id, data, selected }: NodeProps<NodeData>) => {
         />
         {/* Foto o iniciales */}
         <div
-          className={`person-photo absolute inset-0 overflow-hidden ${gapClass}`}
+          className={`person-photo ${clipPath ? 'is-clipped' : ''} absolute inset-0 overflow-hidden ${gapClass}`}
           style={{
             backgroundColor: avatarUrl ? 'white' : bgColor,
             clipPath,

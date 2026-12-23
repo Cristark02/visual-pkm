@@ -207,6 +207,21 @@
   stroke-width: 7px;
 }
 
+/* De las tres copias de la forma (ClusterNode.tsx) aquí se usan la primera y la última; la del medio
+   y el canto (.cluster-side) quedan para las estéticas con más capas */
+.cluster-side,
+.cluster-relief > :not(:last-child),
+.cluster-ring > :nth-child(2) {
+  display: none;
+}
+
+/* Trama de la esquina del grupo: solo la pinta quien le dé fondo */
+.group-halftone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 /* Grupos sin color propio. Por CSS: el PDF lee los atributos, que no cambian */
 .group-shape.is-plain {
   fill: var(--group-fill);
@@ -238,6 +253,13 @@
 .cluster-ring > :last-child {
   stroke: var(--frame);
   stroke-width: 10px;
+}
+
+/* Contorno exterior de la unión, por debajo del trazo de contraste */
+.edge-rim {
+  fill: none;
+  stroke: var(--edge-rim);
+  pointer-events: none;
 }
 
 /* Trazo de contraste bajo la línea de la unión, para lienzos en los que su color no destaca */
