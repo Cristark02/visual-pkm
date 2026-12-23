@@ -32,7 +32,7 @@ Una recta numérica de números enteros que cuenta la vida del usuario:
 La cronología no añade líneas al grafo actual. Al pulsar una persona en ella, se ofrece ver la ruta más corta desde el nodo `0`, por ejemplo: `Tú → Carlos → Diego → Lola`.
 
 ## Por decidir antes de implementar
-- Cómo se elige el nodo `0`: hoy el documento no marca a ninguna persona como principal.
+- Cómo se elige el nodo `0`: la primera persona de un mapa se crea con el nombre "Tú", pero es solo un nombre editable; el documento no guarda quién es la principal.
 - Qué mide cada entero: el orden de los hitos, los años respecto al nacimiento u otra escala.
 - Cómo se ordena una época sin año ("instituto") entre fechas exactas.
 - Dónde se guardan los hitos en `state.json` y cómo los trata `normalizeDocument` en mapas antiguos.

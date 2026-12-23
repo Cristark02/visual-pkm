@@ -88,17 +88,22 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 
 > Bloque 3 de la cola: **Parcial**. Normas, auditoría y plan en `docs/DISENO_DORFIC.md`.
 > - **3a (tokens y lienzo): Hecho** (2026-12-23). `src/theme/tokens.css` y `src/index.css` rehechos (sombras cortas, texto marino sobre naranja, `:focus-visible` global, aro del modo Conectar sin `filter`, 44px táctiles en botones de nodos y panel). `src/components/GraphCanvas.tsx` aplica `.graph-canvas`, `.canvas-dot-grid`, `Controls` y `MiniMap` con la paleta. Nuevo `src/lib/motion.ts` (`cameraDuration`, con test) usado en `placeNode.ts`, `viewport.ts`, `Studio.tsx`, `Dock.tsx` y `SearchModal.tsx`. `index.html` en español y colores de la app instalada en `vite.config.ts`. Comprobado en Chrome sin ventana (1280px, 390px y movimiento reducido); falta un dispositivo real.
-> - **3b, 3c y 3d: Pendiente.** Quedan 20 `backdrop-blur`. Hasta entonces conviven el estilo nuevo y el antiguo (cabecera azul, textos marrones escritos a mano).
+> - **3b (`App.tsx`, cabeceras y modales): Hecho** (2026-12-23).
+>   - Nuevo `src/components/Modal.tsx` (con test), sobre `<dialog>`: foco atrapado y devuelto, `Escape` y cierre al pulsar el velo. Lo usan el modal de cierre, `SearchModal.tsx` y `GoogleDriveModal.tsx` (este sigue sin montar: bloque 5).
+>   - `src/App.tsx`: pantalla inicial, cabeceras y menú móvil con la paleta y sin blur; "Subir Social-Link" accesible con teclado; errores con `role="alert"`; la pantalla inicial ya se puede desplazar en pantallas bajas; tocar fuera cierra el menú móvil. Retirados los botones "Persona" y "Grupo" de la cabecera de escritorio, que no llegaban a mostrarse a ningún ancho.
+>   - `SaveStatusBadge.tsx`: texto visible también en móvil. `useKeyboardShortcuts.ts`: con el modal de Drive abierto solo responde `Escape`. `tokens.css`: `--danger-ink`, `--scrim` y clases de texto.
+>   - Comprobado en Chrome sin ventana (1280, 820, 390 y 360px); falta un dispositivo real y un lector de pantalla.
+> - **3c y 3d: Pendiente.** Quedan 15 `backdrop-blur`. Hasta entonces conviven el estilo nuevo y el antiguo en barras, panel y nodos.
 
 ### Fase 4.1 (Tokens y superficies): creación de `src/theme/tokens.css` y migración desde `src/index.css` / `src/App.css`
 - **Estado:** Parcial
 - **Lo que ya está hecho:** Creado `src/theme/tokens.css` con la paleta naranja/crema/azul oscuro, sombras, radios y clases `.bg-surface`, `.bg-accent`, `.console-tile`, `.console-tile-accent`, `.graph-canvas`, `.canvas-dot-grid`, `.person-node`, `@keyframes pop-in` y `@media (prefers-reduced-motion: reduce)`. Importado en `src/index.css` migrando handles y halos a naranja y eliminando reglas contradictorias.
-- **Lo que falta o quedó a medias:** `src/App.css` conserva estilos por defecto de la plantilla inicial de Vite (pendiente de limpiar/eliminar si no se usa) y aún quedan colores hardcodeados en `src/App.tsx`.
+- **Lo que falta o quedó a medias:** `src/App.css` conserva estilos por defecto de la plantilla inicial de Vite (pendiente de limpiar/eliminar si no se usa) (subtarea 3d).
 
 ### Fase 4.2 (Ventanas y paneles): rediseño de `src/components/Toolbar.tsx`, `src/components/touch/Dock.tsx` y `src/components/Sidebar.tsx`
 - **Estado:** Parcial
 - **Lo que ya está hecho:** Rediseñados con estética Orange Console `src/components/Toolbar.tsx`, `src/components/touch/Dock.tsx`, `src/components/touch/PropertiesSheet.tsx`, `src/components/FilterPanel.tsx`, `src/components/Sidebar.tsx` y sus subcomponentes en `src/components/sidebar/`.
-- **Lo que falta o quedó a medias:** `src/App.tsx` no ha sido rediseñado todavía (la cabecera de escritorio estilo ventana, la cabecera móvil, el modal de cierre y la pantalla inicial mantienen los colores previos azul/índigo/gris).
+- **Lo que falta o quedó a medias:** `src/App.tsx` ya está hecho (3b); falta el repaso de barras, panel y filtros (3c).
 
 ### Fase 4.3 (Lienzo y nodos): `canvas-dot-grid` y estilo de nodos en `src/components/GraphCanvas.tsx` y `src/components/nodes/`
 - **Estado:** Parcial
@@ -193,3 +198,8 @@ Cambios incluidos en el commit anterior (`75991e9` — `wip: progreso parcial de
 - `src/theme/tokens.css`: tokens CSS y clases de superficie del diseño "Orange Console Desktop".
 
 *(Commit previo en la rama antes de `75991e9`: `16f74b1` — paridad de escritorio con editor táctil en `ArrowAnnotationNode.tsx`, `ImageAnnotationNode.tsx`, `TextAnnotationNode.tsx`, `TextStudio.tsx` y `textFonts.ts`.)*
+
+---
+
+## Fase 6: Modo Cronología
+- **Estado:** Pendiente (bloque 6 de la cola). Solo está guardada la idea en `docs/IDEA_CRONOLOGIA.md`; no hay código.

@@ -6,6 +6,7 @@ import { useUI } from '../store/useUI';
 import { searchEntities, type SearchResult } from '../lib/search';
 import { entityRect } from '../lib/viewport';
 import { cameraDuration } from '../lib/motion';
+import Modal from './Modal';
 
 export default function SearchModal() {
   const searchOpen = useUI(s => s.searchOpen);
@@ -18,11 +19,7 @@ export default function SearchModal() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (searchOpen) {
-      setQuery('');
-      const t = window.setTimeout(() => inputRef.current?.focus(), 40);
-      return () => window.clearTimeout(t);
-    }
+    if (searchOpen) setQuery('');
   }, [searchOpen]);
 
   const results = useMemo<SearchResult[]>(() => {
@@ -57,71 +54,66 @@ export default function SearchModal() {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[80] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#2b180e]/35 backdrop-blur-xs"
-      onClick={() => setSearchOpen(false)}
-    >
-      <div
-        className="w-full max-w-lg bg-surface rounded-2xl border border-soft shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
-        onClick={e => e.stopPropagation()}
-      >
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-[rgba(133,88,47,0.14)]">
-          <Search size={18} className="text-orange-500 shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Escape') setSearchOpen(false);
-              if (e.key === 'Enter' && results.length > 0) {
-                focusEntity(results[0].id, results[0].kind);
-              }
-            }}
-            placeholder="Buscar personas, grupos, notas, contexto o vínculos..."
-            className="flex-1 bg-transparent text-sm font-medium text-[#3b2418] placeholder-[#8b6f5c] outline-none"
-          />
-          <button
-            type="button"
-            onClick={() => setSearchOpen(false)}
-            aria-label="Cerrar búsqueda"
-            className="p-1.5 text-[#8b6f5c] hover:text-orange-600 rounded-lg cursor-pointer"
-          >
-            <X size={16} />
-          </button>
-        </div>
+    <Modal onClose={() => setSearchOpen(false)} label="Buscar en el mapa" initialFocus={inputRef} align="top" className="max-w-lg">
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-soft">
+        <Search size={18} className="text-accent-ink shrink-0" aria-hidden />
+        <input
+          ref={inputRef}
+          type="text"
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && results.length > 0) {
+              focusEntity(results[0].id, results[0].kind);
+            }
+          }}
+          aria-label="Buscar personas, grupos, notas, contexto o vínculos"
+          placeholder="Buscar personas, grupos, notas..."
+          className="flex-1 min-w-0 min-h-11 px-2 rounded-lg bg-transparent text-sm font-medium text-ink placeholder:text-(--muted-ink)"
+        />
+        <button
+          type="button"
+          onClick={() => setSearchOpen(false)}
+          aria-label="Cerrar búsqueda"
+          className="w-11 h-11 shrink-0 flex items-center justify-center text-ink hover:bg-orange-100 rounded-xl cursor-pointer"
+        >
+          <X size={18} />
+        </button>
+      </div>
 
-        <div className="max-h-80 overflow-y-auto p-2 space-y-1">
-          {results.length === 0 ? (
-            <p className="text-xs text-[#8b6f5c] text-center py-6">
-              No se encontraron coincidencias para "{query}".
-            </p>
-          ) : (
-            results.map(r => (
-              <button
-                key={`${r.kind}:${r.id}`}
-                type="button"
-                onClick={() => focusEntity(r.id, r.kind)}
-                className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-orange-100/60 text-left transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-7 h-7 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
-                    {r.kind === 'edge' ? <Link2 size={14} /> : r.subtitle === 'Grupo' ? <Folder size={14} /> : r.subtitle === 'Persona' ? <User size={14} /> : <Type size={14} />}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold text-[#3b2418] truncate">{r.title}</div>
-                    <div className="text-[11px] text-[#8b6f5c] truncate">
-                      {r.subtitle}
-                      {r.matchSnippet ? ` · ${r.matchSnippet}` : ''}
-                    </div>
+      <p role="status" className="sr-only">
+        {query.trim() ? `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'}` : ''}
+      </p>
+      <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+        {results.length === 0 ? (
+          <p className="text-sm text-muted text-center py-6">
+            {query.trim() ? `No se encontraron coincidencias para "${query}".` : 'El mapa está vacío.'}
+          </p>
+        ) : (
+          results.map(r => (
+            <button
+              key={`${r.kind}:${r.id}`}
+              type="button"
+              onClick={() => focusEntity(r.id, r.kind)}
+              className="w-full min-h-11 flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-orange-100 text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-7 h-7 rounded-lg bg-orange-100 text-accent-ink flex items-center justify-center shrink-0">
+                  {r.kind === 'edge' ? <Link2 size={14} /> : r.subtitle === 'Grupo' ? <Folder size={14} /> : r.subtitle === 'Persona' ? <User size={14} /> : <Type size={14} />}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-ink truncate">{r.title}</div>
+                  <div className="text-xs text-muted truncate">
+                    {r.subtitle}
+                    {r.matchSnippet ? ` · ${r.matchSnippet}` : ''}
                   </div>
                 </div>
-                <ArrowUpRight size={14} className="text-orange-500 shrink-0" />
-              </button>
-            ))
-          )}
-        </div>
+              </div>
+              <ArrowUpRight size={14} className="text-accent-ink shrink-0" />
+            </button>
+          ))
+        )}
       </div>
-    </div>
+    </Modal>
   );
 }

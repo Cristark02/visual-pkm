@@ -18,7 +18,10 @@
   --on-accent: #1b2838; /* texto sobre naranja: nunca blanco */
   --accent-ink: var(--orange-700); /* rótulos naranjas sobre crema */
 
+  --danger-ink: #b91c1c; /* errores y acciones que descartan, siempre con icono o texto */
+
   --line: rgba(36, 52, 71, 0.2);
+  --scrim: rgba(36, 52, 71, 0.55);
 
   /* Sombras cortas: máximo dos capas exteriores, una en los nodos */
   --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.85);
@@ -84,8 +87,24 @@
   color: var(--ink);
 }
 
+.text-muted {
+  color: var(--muted-ink);
+}
+
+.text-accent-ink {
+  color: var(--accent-ink);
+}
+
+.text-danger {
+  color: var(--danger-ink);
+}
+
 .border-soft {
   border-color: var(--line);
+}
+
+.bg-scrim {
+  background: var(--scrim);
 }
 
 .graph-canvas {
@@ -115,6 +134,7 @@
   }
 }
 
+.pop-in,
 .node-created {
   animation: pop-in 0.18s ease-out;
 }

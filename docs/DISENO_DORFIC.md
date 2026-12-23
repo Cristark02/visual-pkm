@@ -154,11 +154,11 @@ Archivos: `tokens.css`, `index.css`, `GraphCanvas.tsx`, `index.html`, `vite.conf
 - [x] Aplicar `.graph-canvas` y `<Background>` cálido; `Controls` y `MiniMap` sin blur y con la paleta.
 - [x] `lang="es"` y colores de la app instalada.
 
-## 3b — `App.tsx`, cabeceras y modales
-Archivos: `App.tsx`, `SaveStatusBadge.tsx`, `SearchModal.tsx`, `GoogleDriveModal.tsx` (solo estilo y accesibilidad; montarlo es el bloque 5) y `useKeyboardShortcuts.ts`.
-- [ ] Pantalla inicial, cabecera de escritorio y móvil y menú a la paleta DORFIC, sin blur.
-- [ ] Marco de modal compartido: `role="dialog"`, `aria-modal`, `Escape`, foco atrapado y devuelto.
-- [ ] Subida de ZIP accesible con teclado; error con `role="alert"`.
+## 3b — `App.tsx`, cabeceras y modales (Hecho, 2026-12-23)
+Archivos: `App.tsx`, `SaveStatusBadge.tsx`, `SearchModal.tsx`, `GoogleDriveModal.tsx` (solo estilo y accesibilidad; montarlo es el bloque 5), `useKeyboardShortcuts.ts`, `tokens.css` y el nuevo `Modal.tsx`.
+- [x] Pantalla inicial, cabecera de escritorio y móvil y menú a la paleta DORFIC, sin blur.
+- [x] Marco de modal compartido (`Modal.tsx`, sobre `<dialog>`): `role="dialog"`, `aria-modal`, `Escape`, foco atrapado y devuelto. Todo modal nuevo debe usarlo.
+- [x] Subida de ZIP accesible con teclado; error con `role="alert"`.
 
 ## 3c — Toolbar, SelectionToolbar, Dock, Sidebar y filtros
 Archivos: `Toolbar.tsx`, `SelectionToolbar.tsx`, `Dock.tsx`, `Sidebar.tsx` y `sidebar/*`, `FilterPanel.tsx`, `PropertiesSheet.tsx`, `Studio.tsx`.
@@ -167,6 +167,7 @@ Archivos: `Toolbar.tsx`, `SelectionToolbar.tsx`, `Dock.tsx`, `Sidebar.tsx` y `si
 - [ ] `FilterPanel`: áreas táctiles, etiquetas asociadas, `Escape` y filtro activo indicado con número o texto en `Toolbar` y `Dock`.
 - [ ] `PropertiesSheet`: abrir y cerrar solo con `transform`; el cambio de altura, sin animar.
 - [ ] Sustituir `#8b6f5c` y `orange-600` en texto por tokens.
+- [ ] `Dock` a 360px de ancho: el botón "Editar" tapa el rótulo del elemento seleccionado.
 - [ ] Los botones de zoom de React Flow anuncian sus nombres en inglés ("zoom in"...): traducirlos.
 
 ## 3d — Nodos y limpieza
