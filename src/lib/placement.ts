@@ -7,12 +7,29 @@ const GAP = 24;
 const RING_STEP = 110;
 const MAX_RINGS = 14;
 
+/** Centro real del nodo en coordenadas de flujo teniendo en cuenta tamaño y rotación. */
+export function nodeCenter(n: NodeModel): { x: number; y: number } {
+  const pos = n.data.visualPosition || { x: 0, y: 0 };
+  if (n.type === 'individual') {
+    const w = n.data.visualDimensions?.width ?? PERSON_SIZE;
+    const h = n.data.visualDimensions?.height ?? PERSON_SIZE;
+    return { x: pos.x + w / 2, y: pos.y + h / 2 };
+  }
+  if (n.type === 'arrowAnnotation') {
+    const s = n.data.arrowStyle || {};
+    const len = s.length ?? 160;
+    const a = ((s.angle ?? 0) * Math.PI) / 180;
+    return { x: pos.x + (Math.cos(a) * len) / 2, y: pos.y + 12 + (Math.sin(a) * len) / 2 };
+  }
+  const dims = n.data.visualDimensions || { width: n.type === 'cluster' ? 800 : 200, height: n.type === 'cluster' ? 800 : 200 };
+  return { x: pos.x + dims.width / 2, y: pos.y + dims.height / 2 };
+}
+
 /** Caja aproximada (coordenadas de flujo) que ocupa un nodo que no es grupo. */
 export function nodeRect(n: NodeModel): Rect | null {
   if (n.type === 'cluster') return null;
   const pos = n.data.visualPosition || { x: 0, y: 0 };
   if (n.type === 'individual') {
-    // 80x80 + nombre colgando debajo
     return { x: pos.x - 20, y: pos.y, w: PERSON_SIZE + 40, h: PERSON_SIZE + 40 };
   }
   if (n.type === 'arrowAnnotation') {
@@ -25,6 +42,17 @@ export function nodeRect(n: NodeModel): Rect | null {
     return { x: Math.min(pos.x, ex) - pad, y: Math.min(pos.y, ey) - pad, w: Math.abs(ex - pos.x) + pad * 2, h: Math.abs(ey - pos.y) + pad * 2 };
   }
   const dims = n.data.visualDimensions || { width: 200, height: n.type === 'textAnnotation' ? 60 : 200 };
+  const rot = n.data.rotation;
+  if (rot) {
+    const cx = pos.x + dims.width / 2;
+    const cy = pos.y + dims.height / 2;
+    const rad = (rot * Math.PI) / 180;
+    const c = Math.abs(Math.cos(rad));
+    const s = Math.abs(Math.sin(rad));
+    const rw = dims.width * c + dims.height * s;
+    const rh = dims.width * s + dims.height * c;
+    return { x: cx - rw / 2, y: cy - rh / 2, w: rw, h: rh };
+  }
   return { x: pos.x, y: pos.y, w: dims.width, h: dims.height };
 }
 
@@ -56,9 +84,9 @@ export function findFreeSpot(
     const s = byId.get(e.sourceNodeId);
     const t = byId.get(e.targetNodeId);
     if (!s || !t) return;
-    const sp = s.data.visualPosition || { x: 0, y: 0 };
-    const tp = t.data.visualPosition || { x: 0, y: 0 };
-    segments.push([sp.x + PERSON_SIZE / 2, sp.y + PERSON_SIZE / 2, tp.x + PERSON_SIZE / 2, tp.y + PERSON_SIZE / 2]);
+    const sc = nodeCenter(s);
+    const tc = nodeCenter(t);
+    segments.push([sc.x, sc.y, tc.x, tc.y]);
   });
 
   const isFree = (cx: number, cy: number) => {

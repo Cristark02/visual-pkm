@@ -97,9 +97,9 @@ const IndividualNode = ({ id, data, selected }: NodeProps<NodeData>) => {
   const borderRadiusStyle = computedShape === 'circle' ? '9999px' : computedShape === 'square' ? '1rem' : undefined;
 
   const nodeColor = data.color;
-  const borderColor = nodeColor || (selected ? '#818cf8' : '#e5e7eb');
-  const textColor = nodeColor || '#374151';
-  const gapClass = (selected || nodeColor) ? 'm-[4px]' : 'm-[2px]';
+  const borderColor = nodeColor || (selected ? '#f97316' : '#fed7aa');
+  const textColor = nodeColor || '#3b2418';
+  const gapClass = (selected || nodeColor) ? 'm-[4px]' : 'm-[3px]';
 
   const gender = data.biographicalAttributes?.gender;
   const getGenderIcon = (g?: string) => {
@@ -133,7 +133,14 @@ const IndividualNode = ({ id, data, selected }: NodeProps<NodeData>) => {
         <span className="text-[12px] font-bold">+</span>
       </div>
 
-      <div className={`w-20 h-20 flex items-center justify-center transition-all duration-300 relative z-10 ${selected ? 'scale-110' : 'hover:scale-105'}`} style={{ filter: selected ? 'drop-shadow(0 8px 10px rgba(15,23,42,0.22))' : 'drop-shadow(0 3px 4px rgba(15,23,42,0.16))' }}>
+      <div
+        className={`w-20 h-20 flex items-center justify-center transition-all duration-300 relative z-10 ${selected ? 'scale-110' : 'hover:scale-105'}`}
+        style={{
+          filter: selected
+            ? 'drop-shadow(0 0 8px rgba(249,115,22,0.55)) drop-shadow(0 8px 10px rgba(117,60,19,0.24))'
+            : 'drop-shadow(0 4px 5px rgba(117,60,19,0.18))',
+        }}
+      >
         {/* Outer Wrapper for the Colored Border */}
         <div 
           className="absolute inset-0 w-full h-full"
@@ -164,7 +171,9 @@ const IndividualNode = ({ id, data, selected }: NodeProps<NodeData>) => {
       </div>
 
       <div 
-        className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl shadow-sm border border-gray-100 z-30 flex flex-col items-center transition-colors duration-300"
+        className={`absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-surface px-3 py-1 rounded-xl border transition-colors duration-300 z-30 flex flex-col items-center ${
+          selected ? 'border-orange-400 ring-2 ring-orange-300/60' : 'border-orange-200/70'
+        }`}
       >
         <div className="flex items-center gap-1" style={{ color: textColor }}>
           {isEditing ? (

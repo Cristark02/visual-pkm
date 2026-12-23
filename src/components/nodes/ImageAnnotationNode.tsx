@@ -5,12 +5,14 @@ import { useUI } from '../../store/useUI';
 import { Image, Upload, Trash2, Crop, Check, Shapes } from 'lucide-react';
 import type { NodeData, ImageShape, ImageStyle } from '../../types/store';
 import { useStore } from '../../store/useStore';
+import { useInteraction } from '../../store/useInteraction';
 import { useUIMode } from '../../lib/useMedia';
 import { STAR_CLIP, HEART_PATH } from '../../lib/imageShapes';
+import { compressImageFile } from '../../lib/imageCompression';
+import { IMAGE_SHAPES_LIST } from '../editor/constants';
 
 /** Orden del ciclo al hacer clic sobre una imagen ya seleccionada. */
-const IMAGE_SHAPES: ImageShape[] = ['square', 'rounded', 'circle', 'star', 'heart'];
-
+const IMAGE_SHAPES: ImageShape[] = IMAGE_SHAPES_LIST.map(s => s.id);
 const SHAPE_LABEL: Record<ImageShape, string> = {
   square: 'Cuadrado',
   rounded: 'Cuadrado redondeado',
@@ -37,19 +39,20 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
   const [cropMode, setCropMode] = useState(false);
   // Con el editor táctil abierto, arrastrar la foto la encuadra directamente
   const studioOpen = useUI(st => st.studioId === id);
+  const preview = useInteraction(s => (s.active?.nodeId === id ? s.active.patch : null));
   const crop = cropMode || studioOpen;
   const panRef = useRef<null | { x: number; y: number; ox: number; oy: number }>(null);
 
   const imageUrl = data.mediaReferences?.primaryAvatarPath;
-  const w = data.visualDimensions?.width || 200;
-  const h = data.visualDimensions?.height || 200;
+  const w = preview?.visualDimensions?.width ?? data.visualDimensions?.width ?? 200;
+  const h = preview?.visualDimensions?.height ?? data.visualDimensions?.height ?? 200;
 
   const style: ImageStyle = data.imageStyle || {};
   const shape: ImageShape = style.shape || 'rounded';
   const zoom = style.zoom ?? 1;
   const offsetX = style.offsetX ?? 0;
   const offsetY = style.offsetY ?? 0;
-  const rotation = data.rotation || 0;
+  const rotation = preview?.rotation ?? data.rotation ?? 0;
   const clipId = `heart-clip-${id}`;
   const keepAspect = shape === 'circle' || shape === 'star' || shape === 'heart';
 
@@ -62,18 +65,18 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
     patchStyle({ shape: next });
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result as string;
+    try {
+      const dataUrl = await compressImageFile(file);
       updateNodeData(id, {
         mediaReferences: { primaryAvatarPath: dataUrl },
         imageStyle: { ...style, zoom: 1, offsetX: 0, offsetY: 0 }
       });
-    };
-    reader.readAsDataURL(file);
+    } catch (err: any) {
+      useUI.getState().showToast(err?.message || 'Error al cargar la imagen', false);
+    }
   };
 
   // --- Recorte no destructivo: arrastrar para encuadrar, deslizador para zoom ---

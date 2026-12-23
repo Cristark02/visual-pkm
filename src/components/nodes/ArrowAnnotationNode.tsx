@@ -4,36 +4,29 @@ import { useReactFlow } from 'reactflow';
 import { Trash2, Minus, ArrowRight, ArrowLeftRight } from 'lucide-react';
 import type { NodeData, ArrowStyle } from '../../types/store';
 import { useStore } from '../../store/useStore';
+import { useInteraction } from '../../store/useInteraction';
 import { useUIMode } from '../../lib/useMedia';
 import { arrowLayers } from '../../lib/arrowGeometry';
+import { ARROW_DASHES, ARROW_HEAD_SHAPES } from '../editor/constants';
 
 /** Altura fija del contenedor del nodo; el dibujo vive centrado en ella. */
 const ARROW_BOX_H = 24;
 const MIN_LEN = 30;
 
-const DASHES: { id: NonNullable<ArrowStyle['dash']>; label: string }[] = [
-  { id: 'solid', label: 'Continua' },
-  { id: 'dashed', label: 'Rayas' },
-  { id: 'dotted', label: 'Puntos' },
-];
-
-export const HEAD_SHAPES: { id: NonNullable<ArrowStyle['headShape']>; label: string; icon: string }[] = [
-  { id: 'triangle', label: 'Triángulo', icon: '▶' },
-  { id: 'round', label: 'Redonda', icon: '●' },
-  { id: 'diamond', label: 'Rombo', icon: '◆' },
-  { id: 'open', label: 'Abierta', icon: '>' },
-];
-
 /**
  * Flecha libre (sticker): no se conecta a ningún nodo. Es 100 % personalizable:
- * longitud y orientación (arrastrando sus extremos), grosor, tipo de trazo,
- * cabezas y color.
+ * longitud y orientación (arrastrando sus extremos), curvatura (arrastrando el punto medio),
+ * grosor independiente cola/cabeza, tipo de trazo, cabezas y color.
  */
 const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) => {
   const flow = useReactFlow();
-  const dragging = useRef<null | { end: 'tip' | 'tail'; fixedX: number; fixedY: number }>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const dragging = useRef<null | { end: 'tip' | 'tail'; fixedX: number; fixedY: number; lastUpdate: Partial<NodeData> | null }>(null);
+  const bending = useRef<{ active: boolean; lastUpdate: Partial<NodeData> | null }>({ active: false, lastUpdate: null });
+  const preview = useInteraction(s => (s.active?.nodeId === id ? s.active.patch : null));
 
-  const st: ArrowStyle = data.arrowStyle || {};
+  const baseSt: ArrowStyle = data.arrowStyle || {};
+  const st: ArrowStyle = { ...baseSt, ...(preview?.arrowStyle || {}) };
   const length = Math.max(MIN_LEN, st.length ?? 160);
   const angle = st.angle ?? 0;
   const t = Math.min(40, Math.max(1, st.thickness ?? 4));
@@ -46,14 +39,14 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
 
   const touchUI = useUIMode() !== 'desktop';
   const patchStyle = (patch: Partial<ArrowStyle>, history = true) => {
-    const next = { ...st, ...patch };
+    const next = { ...baseSt, ...patch };
     useStore.getState().updateNodeData(id, {
       arrowStyle: next,
       visualDimensions: { width: Math.round(next.length ?? length), height: ARROW_BOX_H },
     }, { history });
   };
 
-  // --- Arrastre de extremos ---
+  // --- Arrastre de extremos (transaccional: preview a 60fps, commit al soltar) ---
   const down = (end: 'tip' | 'tail') => (e: React.PointerEvent<SVGCircleElement>) => {
     e.stopPropagation();
     e.preventDefault();
@@ -65,8 +58,9 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
       end,
       fixedX: end === 'tip' ? tailX : tailX + Math.cos(rad) * length,
       fixedY: end === 'tip' ? tailY : tailY + Math.sin(rad) * length,
+      lastUpdate: null,
     };
-    useStore.getState().pushSnapshot();
+    useInteraction.getState().beginInteraction(id);
   };
 
   const move = (e: React.PointerEvent<SVGCircleElement>) => {
@@ -74,57 +68,77 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
     if (!d) return;
     e.stopPropagation();
     const p = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
-    // vector desde el extremo fijo hacia el que se arrastra
     const vx = d.end === 'tip' ? p.x - d.fixedX : d.fixedX - p.x;
     const vy = d.end === 'tip' ? p.y - d.fixedY : d.fixedY - p.y;
     const newLen = Math.max(MIN_LEN, Math.round(Math.hypot(vx, vy)));
     let deg = (Math.atan2(vy, vx) * 180) / Math.PI;
     const snapped = Math.round(deg / 15) * 15;
-    if (Math.abs(deg - snapped) < 4) deg = snapped; // imán a múltiplos de 15°
+    if (Math.abs(deg - snapped) < 4) deg = snapped;
     deg = Math.round(deg);
 
-    const update: Record<string, unknown> = {
-      arrowStyle: { ...st, length: newLen, angle: deg },
+    const update: Partial<NodeData> = {
+      arrowStyle: { ...baseSt, length: newLen, angle: deg },
       visualDimensions: { width: newLen, height: ARROW_BOX_H },
     };
     if (d.end === 'tail') {
-      update.visualPosition = { x: Math.round(p.x), y: Math.round(p.y - cy) };
+      const vp = { x: Math.round(p.x), y: Math.round(p.y - cy) };
+      update.visualPosition = vp;
+      const rfNode = rootRef.current?.closest('.react-flow__node') as HTMLElement | null;
+      if (rfNode) {
+        rfNode.style.transform = `translate(${vp.x}px, ${vp.y}px)`;
+      }
     }
-    useStore.getState().updateNodeData(id, update, { history: false });
+    d.lastUpdate = update;
+    useInteraction.getState().previewInteraction(id, update);
   };
 
   const up = (e: React.PointerEvent<SVGCircleElement>) => {
+    const d = dragging.current;
     dragging.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
+    useInteraction.getState().commitOrClear();
+    if (d?.lastUpdate) {
+      useStore.getState().pushSnapshot();
+      useStore.getState().updateNodeData(id, d.lastUpdate, { history: false });
+      useStore.setState({ hasUnsavedChanges: true });
+    }
   };
 
-  // --- Arrastre del punto medio (curvatura) ---
-  const bending = useRef(false);
+  // --- Arrastre del punto medio (curvatura, transaccional) ---
   const bendDown = (e: React.PointerEvent<SVGCircleElement>) => {
     e.stopPropagation();
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    bending.current = true;
-    useStore.getState().pushSnapshot();
+    bending.current = { active: true, lastUpdate: null };
+    useInteraction.getState().beginInteraction(id);
   };
   const bendMove = (e: React.PointerEvent<SVGCircleElement>) => {
-    if (!bending.current) return;
+    if (!bending.current.active) return;
     e.stopPropagation();
     const p = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
     const rad = (angle * Math.PI) / 180;
     const vx = p.x - xPos, vy = p.y - (yPos + cy);
-    // coordenada perpendicular a la flecha, en su marco local
     let ly = -vx * Math.sin(rad) + vy * Math.cos(rad);
-    if (Math.abs(ly) < 8) ly = 0; // imán a recta
-    useStore.getState().updateNodeData(id, { arrowStyle: { ...st, bend: Math.round(ly) } }, { history: false });
+    if (Math.abs(ly) < 8) ly = 0;
+    const update: Partial<NodeData> = { arrowStyle: { ...baseSt, bend: Math.round(ly) } };
+    bending.current.lastUpdate = update;
+    useInteraction.getState().previewInteraction(id, update);
   };
   const bendUp = (e: React.PointerEvent<SVGCircleElement>) => {
-    bending.current = false;
+    const upd = bending.current.lastUpdate;
+    bending.current = { active: false, lastUpdate: null };
     e.currentTarget.releasePointerCapture?.(e.pointerId);
+    useInteraction.getState().commitOrClear();
+    if (upd) {
+      useStore.getState().pushSnapshot();
+      useStore.getState().updateNodeData(id, upd, { history: false });
+      useStore.setState({ hasUnsavedChanges: true });
+    }
   };
 
   return (
     <div
+      ref={rootRef}
       className="relative select-none"
       style={{ width: length, height: ARROW_BOX_H }}
     >
@@ -143,8 +157,8 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
             <input
               type="range" min={1} max={40} step={1}
               value={t}
-              onChange={e => patchStyle({ thickness: parseInt(e.target.value) })}
-              className="w-16 accent-indigo-400"
+              onChange={e => patchStyle({ thickness: parseInt(e.target.value), headThickness: baseSt.headThickness ?? t })}
+              className="w-16 accent-orange-400"
             />
           </label>
           <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-gray-300" title="Grosor en la cabeza">
@@ -152,8 +166,8 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
             <input
               type="range" min={1} max={40} step={1}
               value={t1}
-              onChange={e => patchStyle({ headThickness: parseInt(e.target.value) })}
-              className="w-16 accent-indigo-400"
+              onChange={e => patchStyle({ headThickness: parseInt(e.target.value), thickness: baseSt.thickness ?? 4 })}
+              className="w-16 accent-orange-400"
             />
           </label>
           <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-gray-300" title="Curvatura">
@@ -162,7 +176,7 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
               type="range" min={-300} max={300} step={1}
               value={Math.round(st.bend ?? 0)}
               onChange={e => patchStyle({ bend: parseInt(e.target.value) })}
-              className="w-16 accent-indigo-400"
+              className="w-16 accent-orange-400"
             />
           </label>
           <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-gray-300" title="Largo">
@@ -171,11 +185,11 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
               type="range" min={30} max={800} step={5}
               value={Math.round(length)}
               onChange={e => patchStyle({ length: parseInt(e.target.value) })}
-              className="w-16 accent-indigo-400"
+              className="w-16 accent-orange-400"
             />
           </label>
           <div className="flex items-center gap-0.5 border-l border-white/20 pl-2">
-            {DASHES.map(d => (
+            {ARROW_DASHES.map(d => (
               <button
                 key={d.id}
                 type="button"
@@ -192,7 +206,7 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
             <button type="button" title="Dos cabezas" onClick={() => patchStyle({ head: 'both' })} className={`p-1 rounded-lg ${head === 'both' ? 'bg-white/25' : 'hover:bg-white/10'}`}><ArrowLeftRight size={14} /></button>
           </div>
           <div className="flex items-center gap-0.5 border-l border-white/20 pl-2">
-            {HEAD_SHAPES.map(h => (
+            {ARROW_HEAD_SHAPES.map(h => (
               <button key={h.id} type="button" title={h.label} onClick={() => patchStyle({ headShape: h.id })}
                 className={`px-1.5 py-0.5 rounded-lg text-xs font-bold ${(st.headShape || 'triangle') === h.id ? 'bg-white/25' : 'hover:bg-white/10'}`}>{h.icon}</button>
             ))}
@@ -246,21 +260,21 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
           <>
             <circle
               cx={length} cy={cy} r={9}
-              fill="#ffffff" stroke="#4f46e5" strokeWidth={2.5}
+              fill="#ffffff" stroke="#f97316" strokeWidth={2.5}
               className="nodrag nopan arrow-handle"
               style={{ pointerEvents: 'all', touchAction: 'none' }}
               onPointerDown={down('tip')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
             />
             <circle
               cx={geo.mid[0]} cy={geo.mid[1]} r={9}
-              fill="#4f46e5" stroke="#ffffff" strokeWidth={2.5}
+              fill="#f97316" stroke="#ffffff" strokeWidth={2.5}
               className="nodrag nopan arrow-handle"
               style={{ pointerEvents: 'all', touchAction: 'none' }}
               onPointerDown={bendDown} onPointerMove={bendMove} onPointerUp={bendUp} onPointerCancel={bendUp}
             />
             <circle
               cx={0} cy={cy} r={9}
-              fill="#ffffff" stroke="#4f46e5" strokeWidth={2.5}
+              fill="#ffffff" stroke="#f97316" strokeWidth={2.5}
               className="nodrag nopan arrow-handle"
               style={{ pointerEvents: 'all', touchAction: 'none' }}
               onPointerDown={down('tail')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}

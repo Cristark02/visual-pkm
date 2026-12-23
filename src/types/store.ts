@@ -54,7 +54,6 @@ export interface NodeData {
   };
   biographicalAttributes?: {
     gender?: string;
-    birthDate?: string;
     [key: string]: string | undefined;
   };
   visualPosition?: { x: number, y: number };

@@ -6,6 +6,7 @@ import { useUI } from '../../store/useUI';
 import { TEXT_FONTS, TEXT_EFFECTS } from '../../lib/textFonts';
 import TextBlock, { focusEnd } from '../TextBlock';
 import type { NodeData } from '../../types/store';
+import { EDITOR_PALETTE } from '../editor/constants';
 
 /**
  * Editor de texto a pantalla completa, con el tacto de las historias de Instagram:
@@ -14,7 +15,7 @@ import type { NodeData } from '../../types/store';
  *  - fila de opciones y barra de herramientas justo encima del teclado.
  * El texto se guarda en vivo; "Listo" solo cierra. Luego se coloca, escala y gira en el lienzo.
  */
-const PALETTE = ['#ffffff', '#000000', '#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#6366f1', '#a855f7', '#ec4899'];
+const PALETTE = EDITOR_PALETTE;
 const EFFECTS = TEXT_EFFECTS;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 

@@ -5,9 +5,11 @@ import { AlignLeft, AlignCenter, AlignRight, Trash2, PaintBucket, Square, Rectan
 import type { NodeData } from '../../types/store';
 import { useStore } from '../../store/useStore';
 import { useUI } from '../../store/useUI';
+import { useInteraction } from '../../store/useInteraction';
 import { useUIMode } from '../../lib/useMedia';
 import { TEXT_FONTS, TEXT_EFFECTS } from '../../lib/textFonts';
 import TextBlock, { focusEnd } from '../TextBlock';
+import { EDITOR_PALETTE } from '../editor/constants';
 
 const ALIGNS = [
   { id: 'left', icon: AlignLeft, title: 'Alinear a la izquierda' },
@@ -15,7 +17,7 @@ const ALIGNS = [
   { id: 'right', icon: AlignRight, title: 'Alinear a la derecha' },
 ] as const;
 
-const QUICK_COLORS = ['#ffffff', '#000000', '#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899'];
+const QUICK_COLORS = EDITOR_PALETTE.slice(0, 7);
 
 /** Tiempo de gracia para que el ratón viaje del texto a su barra sin que esta desaparezca. */
 const HOVER_GRACE_MS = 450;
@@ -29,8 +31,9 @@ const TextAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeDa
   const boxRef = useRef<HTMLDivElement>(null);
   const touchUI = useUIMode() !== 'desktop';
   const studioOpen = useUI(st => st.studioId === id);
+  const preview = useInteraction(s => (s.active?.nodeId === id ? s.active.patch : null));
 
-  const styleConfig = data.styleConfig || {};
+  const styleConfig = { ...(data.styleConfig || {}), ...(preview?.styleConfig || {}) };
   const text = data.description ?? '';
   const fontFamily = styleConfig.fontFamily || 'sans';
   const highlightStyle = styleConfig.highlightStyle || 'pill';
@@ -81,7 +84,7 @@ const TextAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeDa
 
   const showToolbar = !touchUI && (selected || hovered || isEditing);
   const isEmpty = text.trim() === '' && !editing;
-  const rotation = data.rotation || 0;
+  const rotation = preview?.rotation ?? data.rotation ?? 0;
 
   const btn = (active: boolean) =>
     `p-1 rounded-lg transition-colors ${active ? 'bg-white/25' : 'hover:bg-white/15'}`;
@@ -224,7 +227,7 @@ const TextAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeDa
               <input
                 type="range" min={10} max={160} step={1} value={Math.round(fontSize)}
                 onChange={(e) => patch({ fontSize: parseInt(e.target.value) })}
-                className="w-20 accent-indigo-400"
+                className="w-20 accent-orange-400"
               />
             </label>
 
@@ -245,7 +248,7 @@ const TextAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeDa
       <ResizeHandles id={id} xPos={xPos} yPos={yPos} mode="font" fontSize={fontSize} rotation={rotation} rotatable visible={selected && !studioOpen && !isEditing} />
       <div
         style={{
-          outline: selected && !studioOpen ? '1.5px solid rgba(99,102,241,0.75)' : (isEmpty && hovered ? '2px dashed rgba(99,102,241,0.5)' : undefined),
+          outline: selected && !studioOpen ? '1.5px solid rgba(249,115,22,0.85)' : (isEmpty && hovered ? '2px dashed rgba(249,115,22,0.55)' : undefined),
           outlineOffset: 1,
           borderRadius: 6,
         }}

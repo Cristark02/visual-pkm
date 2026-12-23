@@ -48,7 +48,7 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Botón de Enlace (Lock/Link) - SIEMPRE VISIBLE PERO TRANSLÚCIDO SI NO ESTÁ SELECCIONADO */}
+      {/* Botón de Enlace (Lock/Link) */}
       <button 
         onClick={(e) => { 
           e.stopPropagation(); 
@@ -56,9 +56,9 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
         }}
         className={`absolute top-2 right-2 z-50 p-2.5 rounded-full transition-all nodrag nopan cursor-pointer backdrop-blur-sm border pointer-events-auto ${
           data.isChainLinked 
-            ? 'bg-indigo-100/90 text-indigo-700 border-indigo-300 shadow-md scale-105' 
-            : 'bg-white/50 text-gray-500 border-gray-200 hover:bg-white/90 shadow-sm'
-        } ${selected || isHovered ? 'opacity-100' : 'opacity-30'}`}
+            ? 'bg-orange-100/95 text-orange-700 border-orange-300 shadow-md scale-105' 
+            : 'bg-white/75 text-[#8b6f5c] border-orange-200/80 hover:bg-white shadow-sm'
+        } ${selected || isHovered ? 'opacity-100' : 'opacity-35'}`}
         title={data.isChainLinked ? "Arrastre en cadena ACTIVADO (solapamientos se mueven juntos)" : "Arrastre en cadena DESACTIVADO"}
       >
         {data.isChainLinked ? <Link2 size={24} /> : <Unlink size={24} />}
@@ -74,9 +74,9 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
         >
           <g 
             dangerouslySetInnerHTML={innerHtml} 
-            fill={data.color ? `${data.color}${selected ? '40' : '20'}` : (selected ? 'rgba(224, 231, 255, 0.4)' : 'rgba(238, 242, 255, 0.3)')}
-            stroke={data.color || (selected ? '#818cf8' : '#c7d2fe')}
-            strokeWidth={selected ? 4 : 2}
+            fill={data.color ? `${data.color}${selected ? '40' : '20'}` : (selected ? 'rgba(254, 215, 170, 0.36)' : 'rgba(255, 237, 213, 0.28)')}
+            stroke={data.color || (selected ? '#f97316' : '#fdba74')}
+            strokeWidth={selected ? 4 : 2.5}
             strokeDasharray={data.isChainLinked ? "none" : "8 8"}
             className="transition-all duration-300"
           />
@@ -86,15 +86,15 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
         
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none z-20">
           <h3 
-            className="text-xl font-black uppercase tracking-widest transition-colors select-none"
-            style={{ color: data.color || '#312e81', opacity: data.color ? 0.6 : 0.3 }}
+            className="text-xl font-black uppercase tracking-widest transition-colors select-none px-3 py-1 rounded-full bg-white/50 backdrop-blur-[2px]"
+            style={{ color: data.color || '#9a3412', opacity: data.color ? 0.85 : 0.72 }}
           >
             {data.semanticLabel || 'Grupo'}
           </h3>
           {data.description && (
             <p 
               className="text-sm font-bold mt-2 max-w-[80%] line-clamp-2 transition-colors select-none"
-              style={{ color: data.color || '#3730a3', opacity: data.color ? 0.7 : 0.4 }}
+              style={{ color: data.color || '#7c2d12', opacity: data.color ? 0.75 : 0.55 }}
             >
               {data.description}
             </p>

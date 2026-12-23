@@ -15,6 +15,10 @@ export interface ArrowGeometry {
   centerPath: string;
   /** Cuerpo afilado (polígono relleno), de grosor variable cola → cabeza. */
   bodyPath: string;
+  /** Trazos discontinuos con grosor variable cola → cabeza. */
+  dashedBodyPath: string;
+  /** Puntos redondos con tamaño variable cola → cabeza. */
+  dottedBodyPath: string;
   /** Trazo central recortado donde empiezan las cabezas (para rayas/puntos). */
   trimmedPath: string;
   heads: ArrowPart[];
@@ -35,7 +39,7 @@ const headHalfW = (t: number) => Math.max(headLen(t) * 0.62, t / 2 + 2);
 export function arrowGeometry(st: ArrowStyle, cy: number): ArrowGeometry {
   const L = Math.max(30, st.length ?? 160);
   const t0 = clamp(st.thickness ?? 4, 1, 40);
-  const t1 = clamp(st.headThickness ?? t0, 1, 40);
+  const t1 = clamp(st.headThickness ?? 4, 1, 40);
   const bend = clamp(st.bend ?? 0, -L * 1.5, L * 1.5);
   const head = st.head || 'end';
 
@@ -89,6 +93,52 @@ export function arrowGeometry(st: ArrowStyle, cy: number): ArrowGeometry {
   const bodyPath = `M${left.map(f).join('L')}L${right.reverse().map(f).join('L')}Z`;
   const trimmedPath = `M${body.map(b => f(b.p)).join('L')}`;
 
+  // Puntos con tamaño variable cola -> cabeza
+  const dots: string[] = [];
+  let sDot = s0;
+  while (sDot <= s1) {
+    const wAt = t0 + (t1 - t0) * (sDot / total);
+    const r = Math.max(1, wAt / 2);
+    const pt = pointAtS(sDot);
+    dots.push(`M${(pt[0] - r).toFixed(2)},${pt[1].toFixed(2)}A${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(pt[0] + r).toFixed(2)},${pt[1].toFixed(2)}A${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(pt[0] - r).toFixed(2)},${pt[1].toFixed(2)}Z`);
+    const spacing = Math.max(7, wAt * 1.5 + 4);
+    sDot += spacing;
+  }
+  const dottedBodyPath = dots.join(' ');
+
+  // Trazos discontinuos con grosor variable cola -> cabeza
+  const dashes: string[] = [];
+  let sDash = s0;
+  while (sDash < s1) {
+    const wAt = t0 + (t1 - t0) * (sDash / total);
+    const dashLen = Math.max(10, wAt * 2.2 + 8);
+    const sDashEnd = Math.min(s1, sDash + dashLen);
+    if (sDashEnd - sDash < 3) break;
+
+    const subN = 6;
+    const dLeft: Pt[] = [];
+    const dRight: Pt[] = [];
+    for (let k = 0; k <= subN; k++) {
+      const sSub = sDash + ((sDashEnd - sDash) * k) / subN;
+      const ptSub = pointAtS(sSub);
+      const wSub = t0 + (t1 - t0) * (sSub / total);
+      const sPrev = Math.max(s0, sSub - 1);
+      const sNext = Math.min(s1, sSub + 1);
+      const pPrev = pointAtS(sPrev);
+      const pNext = pointAtS(sNext);
+      const dx = pNext[0] - pPrev[0], dy = pNext[1] - pPrev[1];
+      const d = Math.hypot(dx, dy) || 1;
+      const nx = -dy / d, ny = dx / d;
+      dLeft.push([ptSub[0] + nx * wSub / 2, ptSub[1] + ny * wSub / 2]);
+      dRight.push([ptSub[0] - nx * wSub / 2, ptSub[1] - ny * wSub / 2]);
+    }
+    dashes.push(`M${dLeft.map(f).join('L')}L${dRight.reverse().map(f).join('L')}Z`);
+
+    const gap = Math.max(6, wAt * 1.2 + 5);
+    sDash = sDashEnd + gap;
+  }
+  const dashedBodyPath = dashes.join(' ');
+
   const heads: ArrowPart[] = [];
   const mkHead = (tip: Pt, base: Pt, t: number) => {
     const dx = tip[0] - base[0], dy = tip[1] - base[1];
@@ -120,7 +170,7 @@ export function arrowGeometry(st: ArrowStyle, cy: number): ArrowGeometry {
   return {
     length: L, bend, control: C, mid: at(0.5),
     centerPath: `M${f(P0)}Q${f(C)} ${f(P2)}`,
-    bodyPath, trimmedPath, heads,
+    bodyPath, dashedBodyPath, dottedBodyPath, trimmedPath, heads,
     avgThickness: (t0 + t1) / 2,
     bbox: { minX: Math.min(...allX) - m, maxX: Math.max(...allX) + m, minY: Math.min(...allY) - m, maxY: Math.max(...allY) + m },
   };
@@ -150,11 +200,13 @@ export function arrowLayers(st: ArrowStyle, cy: number): { geo: ArrowGeometry; l
   const OUT = 'rgba(0,0,0,0)';
   const DARK = '#1f2937';
   const parts: { d: string; filled: boolean; sw: number; dash?: string; cap?: 'round' | 'butt' }[] = [];
-  if (dash === 'solid') parts.push({ d: geo.bodyPath, filled: true, sw: 0 });
-  else parts.push({
-    d: geo.trimmedPath, filled: false, sw: avg,
-    dash: dash === 'dashed' ? `${avg * 3} ${avg * 2}` : `0.1 ${avg * 2.2}`, cap: dash === 'dotted' ? 'round' : 'butt',
-  });
+  if (dash === 'solid') {
+    parts.push({ d: geo.bodyPath, filled: true, sw: 0 });
+  } else if (dash === 'dotted') {
+    if (geo.dottedBodyPath) parts.push({ d: geo.dottedBodyPath, filled: true, sw: 0 });
+  } else if (dash === 'dashed') {
+    if (geo.dashedBodyPath) parts.push({ d: geo.dashedBodyPath, filled: true, sw: 0 });
+  }
   geo.heads.forEach(h => parts.push(h));
 
   const layers: ArrowLayer[] = [];

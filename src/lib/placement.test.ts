@@ -26,6 +26,17 @@ describe('findFreeSpot', () => {
     expect(r.moved).toBe(true);
   });
 
+  it('esquiva una arista que cruza el centro usando centros reales de nodos grandes', () => {
+    const nodes: NodeModel[] = [
+      { id: 'c1', type: 'cluster', data: { visualPosition: { x: -600, y: 100 }, visualDimensions: { width: 200, height: 200 } } },
+      { id: 'c2', type: 'cluster', data: { visualPosition: { x: 400, y: 100 }, visualDimensions: { width: 200, height: 200 } } },
+    ];
+    const edges: EdgeModel[] = [{ id: 'e2', sourceNodeId: 'c1', targetNodeId: 'c2', semanticRelationshipType: 'Amigo' }];
+    // El centro real de c1 y c2 está en y = 200 (no en 140 como sería con 80x80)
+    const r = findFreeSpot({ x: 0, y: 200 }, nodes, edges);
+    expect(r.moved).toBe(true);
+  });
+
   it('esquiva un grupo (forma circular) que contiene el centro', () => {
     const cluster: NodeModel = {
       id: 'c', type: 'cluster',

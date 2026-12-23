@@ -38,3 +38,18 @@ export async function resolveLocalMedia(relativePath: string): Promise<string | 
     return null;
   }
 }
+
+/**
+ * Libera todas las URLs de blobs en memoria y limpia el caché.
+ * Debe invocarse al cerrar o cambiar de documento/workspace.
+ */
+export function clearMediaCache(): void {
+  for (const url of blobCache.values()) {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      // Ignorar errores al revocar
+    }
+  }
+  blobCache.clear();
+}

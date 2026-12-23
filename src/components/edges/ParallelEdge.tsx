@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { BaseEdge, EdgeLabelRenderer, useReactFlow, useStore as useRFStore } from 'reactflow';
 import type { EdgeProps } from 'reactflow';
 import { getTaxonomyRelation, getSmartLabel } from '../../config/taxonomy';
@@ -54,7 +54,8 @@ const ParallelEdge = ({
   // Puntos de control de la Bézier cúbica, en el marco de la cuerda: posición = S + cuerda·t + normal·d.
   // Son libres (t y d sin límites), de modo que la curva se puede doblar a placer.
   // Si el usuario aún no los ha movido, se derivan de la curvatura heredada para no cambiar el dibujo.
-  const userCtrl: ControlPoints | undefined = data?.controlPoints;
+  const [previewCtrl, setPreviewCtrl] = useState<ControlPoints | null>(null);
+  const userCtrl: ControlPoints | undefined = previewCtrl ?? data?.controlPoints;
   const legacyOffset = isZigZag
     ? offsetDistance + userCurvature
     : (offsetIndex === 0 ? 0 : offsetDistance * 2) + userCurvature;
@@ -147,27 +148,27 @@ const ParallelEdge = ({
 
   const isDuplicateLabel = data?.isDuplicateLabel || false;
 
+  const isExpired = data?.isExpired || false;
   const isHighlight = filterState === 'highlight';
   const edgeStyle = {
     ...style,
     stroke: taxRule.color,
     strokeWidth: taxRule.width + (isHighlight ? 1.5 : 0),
-    strokeDasharray: taxRule.dashed ? '6 6' : 'none',
+    strokeDasharray: taxRule.dashed || isExpired ? '6 6' : 'none',
   };
-  const groupOpacity = filterState === 'dim' ? 0.12 : 1;
+  const groupOpacity = filterState === 'dim' ? 0.12 : isExpired ? 0.55 : 1;
 
-  // --- Arrastre de los manejadores de la curva (ratón y táctil) ---
-  // Se escucha en `window` en vez de usar pointer capture: al actualizar la curva React
-  // puede recrear el elemento del manejador, y la captura se perdería a mitad del gesto.
+  // --- Arrastre transaccional de los manejadores de la curva (60fps locales, commit al soltar) ---
   const onHandleDown = (index: 0 | 1) => (e: React.PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
     e.preventDefault();
-    // Geometría congelada al empezar: no depende de re-renders durante el arrastre
     const g = { sx: sourceX, sy: sourceY, dx, dy, nx, ny, len2: dx * dx + dy * dy, ctrl: [{ ...ctrl[0] }, { ...ctrl[1] }] as ControlPoints };
-    useStore.getState().pushSnapshot();
+    let rafId = 0;
+    let pendingEv: PointerEvent | null = null;
+    let lastCtrl: ControlPoints | null = null;
 
-    const onMove = (ev: PointerEvent) => {
-      if (g.len2 === 0) return;
+    const computeNext = (ev: PointerEvent): ControlPoints | null => {
+      if (g.len2 === 0) return null;
       const p = flow.screenToFlowPosition({ x: ev.clientX, y: ev.clientY });
       const rx = p.x - g.sx;
       const ry = p.y - g.sy;
@@ -177,14 +178,40 @@ const ParallelEdge = ({
         d: Math.round((rx * g.nx + ry * g.ny) * 10) / 10,
       };
       g.ctrl = next;
-      const edge = useStore.getState().edges.find(x => x.id === id);
-      if (!edge) return;
-      useStore.getState().updateEdgeData(id, { data: { ...edge.data, controlPoints: next } }, { history: false });
+      return next;
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      pendingEv = ev;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (!pendingEv) return;
+        const next = computeNext(pendingEv);
+        if (next) {
+          lastCtrl = next;
+          setPreviewCtrl(next);
+        }
+      });
     };
     const onUp = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (pendingEv) {
+        lastCtrl = computeNext(pendingEv) ?? lastCtrl;
+        pendingEv = null;
+      }
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
+      setPreviewCtrl(null);
+      if (lastCtrl) {
+        const edge = useStore.getState().edges.find(x => x.id === id);
+        if (!edge) return;
+        useStore.getState().updateEdgeData(id, { data: { ...edge.data, controlPoints: lastCtrl } });
+      }
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
@@ -214,8 +241,8 @@ const ParallelEdge = ({
         <>
           {/* Líneas guía de la Bézier: extremo → manejador */}
           <g data-export-ignore="true" style={{ pointerEvents: 'none' }}>
-            <line x1={sourceX} y1={sourceY} x2={c1.x} y2={c1.y} stroke="#4f46e5" strokeOpacity={0.55} strokeWidth={1.5 * k} strokeDasharray={`${4 * k} ${4 * k}`} />
-            <line x1={targetX} y1={targetY} x2={c2.x} y2={c2.y} stroke="#4f46e5" strokeOpacity={0.55} strokeWidth={1.5 * k} strokeDasharray={`${4 * k} ${4 * k}`} />
+            <line x1={sourceX} y1={sourceY} x2={c1.x} y2={c1.y} stroke="#f97316" strokeOpacity={0.6} strokeWidth={1.5 * k} strokeDasharray={`${4 * k} ${4 * k}`} />
+            <line x1={targetX} y1={targetY} x2={c2.x} y2={c2.y} stroke="#f97316" strokeOpacity={0.6} strokeWidth={1.5 * k} strokeDasharray={`${4 * k} ${4 * k}`} />
           </g>
           <EdgeLabelRenderer>
             {/* Dos manejadores libres, HTML por encima de la etiqueta para poder agarrarlos siempre */}
@@ -239,7 +266,7 @@ const ParallelEdge = ({
                   zIndex: 1100,
                 }}
               >
-                <div style={{ width: 16, height: 16, borderRadius: '50%', background: '#fff', border: '3px solid #4f46e5', boxShadow: '0 1px 4px rgba(0,0,0,0.35)' }} />
+                <div style={{ width: 16, height: 16, borderRadius: '50%', background: '#fff', border: '3px solid #f97316', boxShadow: '0 1px 4px rgba(0,0,0,0.35)' }} />
               </div>
             ))}
           </EdgeLabelRenderer>

@@ -1,6 +1,7 @@
 import { memo } from 'react';
-import { UserPlus, FolderPlus, Undo2, Redo2, Filter, Type, Image, MoveUpRight } from 'lucide-react';
+import { UserPlus, FolderPlus, Undo2, Redo2, Filter, Type, Image, MoveUpRight, Search } from 'lucide-react';
 import { useStore } from '../store/useStore';
+import { useUI } from '../store/useUI';
 import { placeNode } from '../lib/placeNode';
 import type { NodeType } from '../types/store';
 
@@ -10,24 +11,40 @@ interface ToolbarProps {
 }
 
 const Toolbar = ({ onToggleFilter, isFilterOpen }: ToolbarProps) => {
-  const { undo, redo, past, future, activeFilterCategories } = useStore();
-  const filterActive = activeFilterCategories !== null;
+  const undo = useStore(s => s.undo);
+  const redo = useStore(s => s.redo);
+  const pastCount = useStore(s => s.past.length);
+  const futureCount = useStore(s => s.future.length);
+  const activeFilterCategories = useStore(s => s.activeFilterCategories);
+  const setSearchOpen = useUI(s => s.setSearchOpen);
+  const adv = useUI(s => s.advancedFilters);
+
+  const filterActive =
+    activeFilterCategories !== null ||
+    adv.gender !== '' ||
+    adv.clusterId !== '' ||
+    adv.nodeType !== '' ||
+    adv.onlyWithoutPhoto ||
+    adv.onlyIsolated ||
+    adv.onlyWithBirthDate ||
+    adv.temporalMode !== 'all';
 
   const handleAddNode = (type: NodeType) => placeNode(type);
 
   return (
-    <div className="absolute bottom-6 sm:bottom-8 left-1/2 transform -translate-x-1/2 bg-white/95 backdrop-blur-md px-2 py-1.5 rounded-2xl shadow-xl border border-gray-100 flex items-center gap-1 sm:gap-1.5 z-30 transition-all max-w-[95vw] overflow-x-auto">
+    <div className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 bg-surface backdrop-blur-md px-2.5 py-2 rounded-3xl border border-soft flex items-center gap-1.5 z-30 transition-all max-w-[95vw] overflow-x-auto">
       {/* Undo / Redo */}
-      <div className="flex items-center gap-0.5 pr-1 border-r border-gray-200">
+      <div className="flex items-center gap-1 pr-1.5 border-r border-[rgba(133,88,47,0.16)]">
         <button
           type="button"
           onClick={undo}
-          disabled={past.length === 0}
+          disabled={pastCount === 0}
           title="Deshacer (Ctrl+Z)"
+          aria-label="Deshacer"
           className={`p-2 rounded-xl transition-all ${
-            past.length > 0 
-              ? 'text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer active:scale-90' 
-              : 'text-gray-300 cursor-not-allowed'
+            pastCount > 0
+              ? 'console-tile text-[#3b2418] cursor-pointer'
+              : 'text-[#8b6f5c]/40 cursor-not-allowed'
           }`}
         >
           <Undo2 size={16} />
@@ -35,97 +52,107 @@ const Toolbar = ({ onToggleFilter, isFilterOpen }: ToolbarProps) => {
         <button
           type="button"
           onClick={redo}
-          disabled={future.length === 0}
+          disabled={futureCount === 0}
           title="Rehacer (Ctrl+Y)"
+          aria-label="Rehacer"
           className={`p-2 rounded-xl transition-all ${
-            future.length > 0 
-              ? 'text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer active:scale-90' 
-              : 'text-gray-300 cursor-not-allowed'
+            futureCount > 0
+              ? 'console-tile text-[#3b2418] cursor-pointer'
+              : 'text-[#8b6f5c]/40 cursor-not-allowed'
           }`}
         >
           <Redo2 size={16} />
         </button>
       </div>
 
-      {/* Add Persona */}
-      <button 
+      {/* Add Persona (botón principal naranja consola) */}
+      <button
         type="button"
         onClick={() => handleAddNode('individual')}
-        className="flex items-center gap-1.5 px-3 py-2 hover:bg-blue-50 rounded-xl text-xs sm:text-sm font-bold text-gray-700 hover:text-blue-600 transition-all cursor-pointer whitespace-nowrap active:scale-95"
+        className="console-tile-accent flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold cursor-pointer whitespace-nowrap"
       >
-        <UserPlus size={16} className="text-blue-500" />
+        <UserPlus size={16} />
         <span className="hidden sm:inline">Añadir Persona</span>
         <span className="sm:hidden">Persona</span>
       </button>
 
       {/* Add Grupo */}
-      <button 
+      <button
         type="button"
         onClick={() => handleAddNode('cluster')}
-        className="flex items-center gap-1.5 px-3 py-2 hover:bg-purple-50 rounded-xl text-xs sm:text-sm font-bold text-gray-700 hover:text-purple-600 transition-all cursor-pointer whitespace-nowrap active:scale-95"
+        className="console-tile flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-[#3b2418] cursor-pointer whitespace-nowrap"
       >
-        <FolderPlus size={16} className="text-purple-500" />
-        <span className="hidden sm:inline">Añadir Grupo</span>
+        <FolderPlus size={16} className="text-orange-600" />
+        <span className="hidden sm:inline">Grupo</span>
         <span className="sm:hidden">Grupo</span>
       </button>
 
       {/* Add Texto (Stories) */}
-      <button 
+      <button
         type="button"
         onClick={() => handleAddNode('textAnnotation')}
-        className="flex items-center gap-1.5 px-2.5 py-2 hover:bg-pink-50 rounded-xl text-xs sm:text-sm font-bold text-gray-700 hover:text-pink-600 transition-all cursor-pointer whitespace-nowrap active:scale-95"
-        title="Añadir Texto flotante (Estilo Historias)"
+        className="console-tile flex items-center gap-1.5 px-2.5 py-2 text-xs sm:text-sm font-bold text-[#3b2418] cursor-pointer whitespace-nowrap"
+        title="Añadir Texto flotante"
       >
-        <Type size={16} className="text-pink-500" />
+        <Type size={16} className="text-rose-500" />
         <span className="hidden sm:inline">Texto</span>
       </button>
 
       {/* Add Sticker / Foto */}
-      <button 
+      <button
         type="button"
         onClick={() => handleAddNode('imageAnnotation')}
-        className="flex items-center gap-1.5 px-2.5 py-2 hover:bg-emerald-50 rounded-xl text-xs sm:text-sm font-bold text-gray-700 hover:text-emerald-600 transition-all cursor-pointer whitespace-nowrap active:scale-95"
+        className="console-tile flex items-center gap-1.5 px-2.5 py-2 text-xs sm:text-sm font-bold text-[#3b2418] cursor-pointer whitespace-nowrap"
         title="Añadir Imagen / Sticker flotante"
       >
-        <Image size={16} className="text-emerald-500" />
+        <Image size={16} className="text-emerald-600" />
         <span className="hidden sm:inline">Sticker</span>
       </button>
 
-      {/* Add Flecha libre (sticker) */}
-      <button 
+      {/* Add Flecha libre */}
+      <button
         type="button"
         onClick={() => handleAddNode('arrowAnnotation')}
-        className="flex items-center gap-1.5 px-2.5 py-2 hover:bg-amber-50 rounded-xl text-xs sm:text-sm font-bold text-gray-700 hover:text-amber-600 transition-all cursor-pointer whitespace-nowrap active:scale-95"
-        title="Añadir flecha libre (no se conecta a nodos)"
+        className="console-tile flex items-center gap-1.5 px-2.5 py-2 text-xs sm:text-sm font-bold text-[#3b2418] cursor-pointer whitespace-nowrap"
+        title="Añadir flecha libre"
       >
-        <MoveUpRight size={16} className="text-amber-500" />
+        <MoveUpRight size={16} className="text-amber-600" />
         <span className="hidden sm:inline">Flecha</span>
       </button>
 
-      {/* Filtros Toggle */}
-      {onToggleFilter && (
-        <div className="pl-1 border-l border-gray-200">
+      {/* Buscar + Filtros */}
+      <div className="flex items-center gap-1 pl-1.5 border-l border-[rgba(133,88,47,0.16)]">
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          title="Buscar (Ctrl+K)"
+          aria-label="Buscar en el mapa"
+          className="console-tile p-2 text-[#3b2418] cursor-pointer"
+        >
+          <Search size={15} />
+        </button>
+
+        {onToggleFilter && (
           <button
             type="button"
             onClick={onToggleFilter}
-            title="Filtrar por tipo de relación"
-            className={`flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            title="Filtros y modo temporal"
+            className={`flex items-center gap-1 px-3 py-2 rounded-2xl text-xs font-extrabold transition-all cursor-pointer ${
               isFilterOpen || filterActive
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-gray-700 hover:bg-gray-100'
+                ? 'console-tile-accent'
+                : 'console-tile text-[#3b2418]'
             }`}
           >
             <Filter size={15} />
             <span className="hidden sm:inline">Filtros</span>
-            {filterActive && (
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
+            {filterActive && !isFilterOpen && (
+              <span className="w-2 h-2 rounded-full bg-amber-300" />
             )}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };
 
 export default memo(Toolbar);
-

@@ -5,7 +5,7 @@ import Dock from './components/touch/Dock';
 import PropertiesSheet from './components/touch/PropertiesSheet';
 import Studio from './components/touch/Studio';
 import { useStore } from './store/useStore';
-import { openDocument, currentFileHandle, parseDocument } from './lib/fsManager';
+import { openDocument, currentFileHandle, parseDocument, resetFileHandles } from './lib/fsManager';
 import { FileJson, AlertCircle, Download, Plus, Info, ExternalLink, UploadCloud, UserPlus, FolderPlus, Undo2, Redo2, MoreVertical, LogOut } from 'lucide-react';
 import type { VisualPkmDocument } from './types/store';
 import { ReactFlowProvider } from 'reactflow';
@@ -77,9 +77,11 @@ function App() {
     if (!selectedEntityId) setSheet('closed');
   }, [selectedEntityId, setSheet]);
 
+  const hasUnsavedChanges = useStore(s => s.hasUnsavedChanges);
+
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (nodes.length > 0) {
+      if (hasUnsavedChanges) {
         e.preventDefault();
         e.returnValue = ''; 
       }
@@ -87,10 +89,11 @@ function App() {
     
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [nodes.length]);
+  }, [hasUnsavedChanges]);
 
   const handleCreateNew = () => {
     setError(null);
+    resetFileHandles();
     const newDoc: VisualPkmDocument = {
       documentVersion: "1.0.0",
       metadata: {
@@ -112,32 +115,46 @@ function App() {
   const forceClose = () => {
     setShowCloseModal(false);
     clearDocument();
+    resetFileHandles();
   };
 
-  // Hot Reloading Logic
+  // Hot Reloading Logic seguro (sin solapamiento de polling ni pérdida de cambios locales)
   useEffect(() => {
     if (!metadata || !currentFileHandle) return;
 
     let lastModified = 0;
+    let disposed = false;
+    let timeoutId: any = null;
     
     const checkFile = async () => {
+      if (disposed) return;
       try {
         const file = await currentFileHandle.getFile();
         if (lastModified !== 0 && file.lastModified > lastModified) {
-          console.log('Detectado cambio externo, recargando en caliente...');
-          const text = await file.text();
-          const doc = parseDocument(text);
-          loadDocument(doc);
+          const unsaved = useStore.getState().hasUnsavedChanges;
+          if (unsaved) {
+            console.warn('Detectado cambio externo en state.json pero hay cambios locales sin guardar. Conservando versión local.');
+          } else {
+            console.log('Detectado cambio externo, recargando en caliente...');
+            const text = await file.text();
+            const doc = parseDocument(text);
+            loadDocument(doc);
+          }
         }
         lastModified = file.lastModified;
       } catch (err) {
         console.error('Error durante polling de hot reload:', err);
       }
+      if (!disposed) {
+        timeoutId = setTimeout(checkFile, 3000);
+      }
     };
 
     checkFile();
-    const interval = setInterval(checkFile, 3000);
-    return () => clearInterval(interval);
+    return () => {
+      disposed = true;
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   }, [metadata, loadDocument]);
 
   if (!metadata) {
@@ -288,6 +305,7 @@ function App() {
     const dateStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
     
     saveAs(content, `Social-Link de ${principalName} ${dateStr}.zip`);
+    useStore.getState().markSaved();
   };
 
   return (

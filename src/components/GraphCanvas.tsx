@@ -49,24 +49,6 @@ const edgeTypes = {
   parallel: ParallelEdge,
 };
 
-const determineShape = (nodeId: string, edges: any[]) => {
-  const relatedEdges = edges.filter(e => e.sourceNodeId === nodeId || e.targetNodeId === nodeId);
-  let isPartner = false;
-  let isMentor = false;
-  let isFamily = false;
-
-  for (const edge of relatedEdges) {
-    const type = edge.semanticRelationshipType?.toLowerCase() || '';
-    if (type.includes('pareja') || type.includes('cónyuge')) isPartner = true;
-    if (type.includes('mentor') || type.includes('profesor')) isMentor = true;
-    if (type.includes('padre') || type.includes('madre') || type.includes('hijo')) isFamily = true;
-  }
-
-  if (isPartner) return 'heart';
-  if (isMentor) return 'star';
-  if (isFamily) return 'square';
-  return 'circle';
-};
 
 const checkOverlap = (n1: RFNode, n2: RFNode) => {
   const w1 = n1.data?.visualDimensions?.width || 800;
@@ -92,7 +74,12 @@ const isInside = (individual: RFNode, cluster: RFNode) =>
   });
 
 export default function GraphCanvas() {
-  const { nodes: storeNodes, edges: storeEdges, setSelectedEntity, addEdge: addStoreEdge, updateNodeData, activeFilterCategories } = useStore();
+  const storeNodes = useStore(s => s.nodes);
+  const storeEdges = useStore(s => s.edges);
+  const setSelectedEntity = useStore(s => s.setSelectedEntity);
+  const addStoreEdge = useStore(s => s.addEdge);
+  const updateNodeData = useStore(s => s.updateNodeData);
+  const activeFilterCategories = useStore(s => s.activeFilterCategories);
   
   // --- Modo táctil ---
   const mode = useUIMode();
@@ -217,6 +204,32 @@ export default function GraphCanvas() {
   }, [allowedRelIds, storeEdges]);
 
   useEffect(() => {
+    const edgeTypesByNode = new Map<string, Set<string>>();
+    for (const edge of storeEdges) {
+      const type = (edge.semanticRelationshipType || '').toLowerCase();
+      if (!edgeTypesByNode.has(edge.sourceNodeId)) edgeTypesByNode.set(edge.sourceNodeId, new Set());
+      if (!edgeTypesByNode.has(edge.targetNodeId)) edgeTypesByNode.set(edge.targetNodeId, new Set());
+      edgeTypesByNode.get(edge.sourceNodeId)!.add(type);
+      edgeTypesByNode.get(edge.targetNodeId)!.add(type);
+    }
+
+    const getComputedShape = (nodeId: string) => {
+      const types = edgeTypesByNode.get(nodeId);
+      if (!types) return 'circle';
+      let isPartner = false;
+      let isMentor = false;
+      let isFamily = false;
+      for (const t of types) {
+        if (t.includes('pareja') || t.includes('cónyuge')) isPartner = true;
+        if (t.includes('mentor') || t.includes('profesor')) isMentor = true;
+        if (t.includes('padre') || t.includes('madre') || t.includes('hijo')) isFamily = true;
+      }
+      if (isPartner) return 'heart';
+      if (isMentor) return 'star';
+      if (isFamily) return 'square';
+      return 'circle';
+    };
+
     const selectedNow = useStore.getState().selectedEntityId;
     // Si acaba de crearse el nodo seleccionado, este pasa a ser la única selección
     const freshSelectionId = selectedNow && !nodesRef.current.some(cn => cn.id === selectedNow)
@@ -286,7 +299,7 @@ export default function GraphCanvas() {
         data: {
           ...n.data,
           visualDimensions: { width: w, height: h },
-          computedShape: isCluster ? undefined : determineShape(n.id, storeEdges)
+          computedShape: isCluster ? undefined : getComputedShape(n.id)
         },
         dragHandle: '.react-flow__node'
       };

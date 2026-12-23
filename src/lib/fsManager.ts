@@ -1,52 +1,124 @@
 import type { VisualPkmDocument } from '../types/store';
+import { normalizeDocument } from './documentMigration';
+import { clearMediaCache } from './mediaResolver';
+import { AppError } from './errors';
+import type { AppErrorCode } from './errors';
 
 /**
- * Handles File System API and Fallbacks.
+ * Handles File System Access API and fallbacks safely.
  */
 
-// We maintain a reference to the loaded file handle to save it later
-export let currentFileHandle: any = null;
-export let currentDirHandle: any = null;
+export type FileHandle = FileSystemFileHandle & {
+  queryPermission?: (desc: { mode: 'read' | 'readwrite' }) => Promise<PermissionState>;
+  requestPermission?: (desc: { mode: 'read' | 'readwrite' }) => Promise<PermissionState>;
+};
+export type DirectoryHandle = FileSystemDirectoryHandle;
+
+export let currentFileHandle: FileHandle | null = null;
+export let currentDirHandle: DirectoryHandle | null = null;
+export let lastSelfSaveAt = 0;
+
+export function resetFileHandles(): void {
+  currentFileHandle = null;
+  currentDirHandle = null;
+  lastSelfSaveAt = 0;
+  clearMediaCache();
+}
 
 /**
- * Parses raw string to VisualPkmDocument
+ * Parses raw string to VisualPkmDocument with migration/normalization.
  */
 export function parseDocument(raw: string): VisualPkmDocument {
   try {
     const data = JSON.parse(raw);
-    return data as VisualPkmDocument;
-  } catch (error) {
-    throw new Error('El archivo seleccionado no es un JSON válido');
+    return normalizeDocument(data);
+  } catch {
+    throw new AppError('INVALID_DOCUMENT', 'El archivo seleccionado no es un JSON válido.');
   }
 }
 
-/**
- * Saves document via File System Access API
- */
-export async function saveDocument(doc: VisualPkmDocument): Promise<void> {
-  if (currentFileHandle) {
-    try {
-      const writable = await currentFileHandle.createWritable();
-      await writable.write(JSON.stringify(doc, null, 2));
-      await writable.close();
-      console.log('Autoguardado exitoso');
-    } catch (e) {
-      console.error('Error durante el autoguardado:', e);
+export interface SaveResult {
+  ok: boolean;
+  error?: string;
+  code?: AppErrorCode;
+}
+
+async function ensureWritePermission(handle: FileHandle): Promise<boolean> {
+  try {
+    if (typeof handle.queryPermission === 'function') {
+      const state = await handle.queryPermission({ mode: 'readwrite' });
+      if (state === 'granted') return true;
+      if (typeof handle.requestPermission === 'function') {
+        const req = await handle.requestPermission({ mode: 'readwrite' });
+        return req === 'granted';
+      }
+      return false;
     }
-  } else {
-    // Modo fallback, no se puede autoguardar silenciosamente de la misma manera
-    console.warn('Autoguardado no disponible en modo fallback');
+    return true;
+  } catch {
+    return false;
   }
 }
 
 /**
- * Exports JSON data to a downloadable blob. (Mobile fallback)
+ * Saves document via File System Access API.
+ */
+export async function saveDocument(doc: VisualPkmDocument): Promise<SaveResult> {
+  const docToSave: VisualPkmDocument = {
+    ...doc,
+    metadata: {
+      ...doc.metadata,
+      lastModifiedTimestamp: new Date().toISOString(),
+    },
+  };
+
+  if (!currentFileHandle) {
+    return {
+      ok: false,
+      code: 'SAVE_FAILED',
+      error: 'Autoguardado no disponible en modo fallback',
+    };
+  }
+
+  try {
+    const hasPerm = await ensureWritePermission(currentFileHandle);
+    if (!hasPerm) {
+      return {
+        ok: false,
+        code: 'PERMISSION_DENIED',
+        error: 'Permiso de escritura denegado sobre el archivo.',
+      };
+    }
+
+    const writable = await currentFileHandle.createWritable();
+    await writable.write(JSON.stringify(docToSave, null, 2));
+    await writable.close();
+    lastSelfSaveAt = Date.now();
+    return { ok: true };
+  } catch (e: any) {
+    console.error('Error durante el autoguardado:', e);
+    if (e?.name === 'NotAllowedError') {
+      return { ok: false, code: 'PERMISSION_DENIED', error: 'Permiso de escritura necesario' };
+    }
+    return { ok: false, code: 'SAVE_FAILED', error: e?.message || 'No se pudo guardar' };
+  }
+}
+
+/**
+ * Exports JSON data to a downloadable blob (fallback).
  */
 export function exportDocumentBlob(doc: VisualPkmDocument, filename: string = 'state.json') {
-  const dataStr = JSON.stringify(doc, null, 2);
+  const docToSave: VisualPkmDocument = {
+    ...doc,
+    metadata: {
+      ...doc.metadata,
+      lastModifiedTimestamp: new Date().toISOString(),
+    },
+  };
+  const dataStr = JSON.stringify(docToSave, null, 2);
   const blob = new Blob([dataStr], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  
+
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
@@ -57,7 +129,8 @@ export function exportDocumentBlob(doc: VisualPkmDocument, filename: string = 's
 /**
  * Imports a JSON using File System Access API if supported, or fallback.
  */
-export async function openDocument(): Promise<{ doc: VisualPkmDocument, dirHandle?: FileSystemDirectoryHandle | null }> {
+export async function openDocument(): Promise<{ doc: VisualPkmDocument; dirHandle?: DirectoryHandle | null }> {
+  clearMediaCache();
   if ('showOpenFilePicker' in window) {
     try {
       const [fileHandle] = await (window as any).showOpenFilePicker({
@@ -68,20 +141,26 @@ export async function openDocument(): Promise<{ doc: VisualPkmDocument, dirHandl
           },
         ],
       });
-      
+      currentFileHandle = fileHandle as FileHandle;
+      currentDirHandle = null;
+
       const file = await fileHandle.getFile();
       const text = await file.text();
       const doc = parseDocument(text);
-      
+
       return { doc };
     } catch (error: any) {
-      if (error.name !== 'AbortError') {
-        throw error;
+      if (error?.name === 'AbortError') {
+        throw new AppError('CANCELLED', 'Cancelado');
       }
-      throw new Error('Cancelado');
+      if (error?.name === 'NotAllowedError') {
+        throw new AppError('PERMISSION_DENIED', 'Permiso denegado al abrir el archivo.');
+      }
+      throw error;
     }
   } else {
-    // Fallback: File Input
+    currentFileHandle = null;
+    currentDirHandle = null;
     return new Promise((resolve, reject) => {
       const input = document.createElement('input');
       input.type = 'file';
@@ -89,7 +168,7 @@ export async function openDocument(): Promise<{ doc: VisualPkmDocument, dirHandl
       input.onchange = (e: any) => {
         const file = e.target.files?.[0];
         if (!file) {
-          reject(new Error('Cancelado'));
+          reject(new AppError('CANCELLED', 'Cancelado'));
           return;
         }
         const reader = new FileReader();
@@ -109,26 +188,33 @@ export async function openDocument(): Promise<{ doc: VisualPkmDocument, dirHandl
 }
 
 /**
- * Selects a workspace directory
+ * Selects a workspace directory containing state.json.
  */
-export async function openWorkspace(): Promise<{ doc: VisualPkmDocument, dirHandle: FileSystemDirectoryHandle }> {
+export async function openWorkspace(): Promise<{ doc: VisualPkmDocument; dirHandle: DirectoryHandle }> {
+  clearMediaCache();
   if (!('showDirectoryPicker' in window)) {
-    throw new Error('File System Access API no está soportado en este navegador. Usa la importación de archivos estándar.');
+    throw new AppError(
+      'SAVE_FAILED',
+      'File System Access API no está soportado en este navegador. Usa la importación de archivos estándar.'
+    );
   }
 
   try {
-    const dirHandle = await (window as any).showDirectoryPicker();
+    const dirHandle = (await (window as any).showDirectoryPicker()) as DirectoryHandle;
     currentDirHandle = dirHandle;
-    
-    const fileHandle = await dirHandle.getFileHandle('state.json', { create: false });
+
+    const fileHandle = (await dirHandle.getFileHandle('state.json', { create: false })) as FileHandle;
     currentFileHandle = fileHandle;
     const file = await fileHandle.getFile();
     const text = await file.text();
     return { doc: parseDocument(text), dirHandle };
   } catch (error: any) {
-    if (error.name === 'AbortError') {
-      throw new Error('Cancelado');
+    if (error?.name === 'AbortError') {
+      throw new AppError('CANCELLED', 'Cancelado');
     }
-    throw new Error('No se encontró el archivo state.json en el directorio seleccionado.');
+    if (error?.name === 'NotAllowedError') {
+      throw new AppError('PERMISSION_DENIED', 'Permiso denegado para leer la carpeta.');
+    }
+    throw new AppError('FILE_NOT_FOUND', 'No se encontró el archivo state.json en el directorio seleccionado.');
   }
 }
