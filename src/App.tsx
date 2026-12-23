@@ -120,7 +120,8 @@ function App() {
 
   // Hot Reloading Logic seguro (sin solapamiento de polling ni pérdida de cambios locales)
   useEffect(() => {
-    if (!metadata || !currentFileHandle) return;
+    const fileHandle = currentFileHandle;
+    if (!metadata || !fileHandle) return;
 
     let lastModified = 0;
     let disposed = false;
@@ -129,7 +130,7 @@ function App() {
     const checkFile = async () => {
       if (disposed) return;
       try {
-        const file = await currentFileHandle.getFile();
+        const file = await fileHandle.getFile();
         if (lastModified !== 0 && file.lastModified > lastModified) {
           const unsaved = useStore.getState().hasUnsavedChanges;
           if (unsaved) {

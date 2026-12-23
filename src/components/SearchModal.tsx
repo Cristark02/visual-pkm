@@ -3,7 +3,7 @@ import { useReactFlow } from 'reactflow';
 import { Search, X, User, Folder, Type, Link2, ArrowUpRight } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { useUI } from '../store/useUI';
-import { searchEntities } from '../lib/search';
+import { searchEntities, type SearchResult } from '../lib/search';
 import { entityRect } from '../lib/viewport';
 
 export default function SearchModal() {
@@ -24,7 +24,7 @@ export default function SearchModal() {
     }
   }, [searchOpen]);
 
-  const results = useMemo(() => {
+  const results = useMemo<SearchResult[]>(() => {
     if (!query.trim()) {
       return nodes.slice(0, 12).map(n => ({
         id: n.id,

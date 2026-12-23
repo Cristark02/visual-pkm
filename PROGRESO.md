@@ -2,9 +2,9 @@
 
 Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcial de VisualPKm antes de pasar a claude code`).
 
-> **Nota de compilación actual (`npx tsc -b`):** exit code 2. Hay 2 archivos con errores de TypeScript pendientes de corregir antes de compilar:
-> - `src/App.tsx(132,28)`: `TS18047: 'currentFileHandle' is possibly 'null'`.
-> - `src/components/SearchModal.tsx(113,26)` y `(113,49)`: `TS2339: Property 'matchSnippet' does not exist on type '...'` (en la lista por defecto cuando `query` está vacío).
+> **Nota de compilación actual (`npx tsc -b`):** exit code 0. Corregidos los 2 errores de TypeScript que bloqueaban la compilación:
+> - `src/App.tsx`: `TS18047` corregido (el handle se captura en la constante `fileHandle` dentro del efecto de hot reload).
+> - `src/components/SearchModal.tsx`: `TS2339` corregido (`results` tipado como `SearchResult[]`).
 
 ---
 
@@ -27,7 +27,7 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
   - En `src/store/useStore.ts`: añadidos `hasUnsavedChanges` y `markSaved()`.
   - En `src/App.tsx`: `beforeunload` ahora comprueba `hasUnsavedChanges`, `handleCreateNew` y `forceClose` llaman a `resetFileHandles()`, `handleExportZIP` llama a `markSaved()`, y el hot reload usa `setTimeout` recursivo comprobando `hasUnsavedChanges` antes de recargar.
   - Creados `src/hooks/useAutosave.ts` (`useAutosaveDocument`) y `src/lib/recovery.ts` (`saveRecoverySnapshot`, `loadRecoverySnapshot`, `discardRecoverySnapshot`).
-- **Lo que falta o quedó a medias:** `src/App.tsx` tiene el error `TS18047` en la línea 132 (`currentFileHandle` posiblemente `null` dentro de `checkFile`), aún no invoca `useAutosaveDocument()`, no muestra el estado de guardado (`useUI.saveStatus`) en la cabecera, no comprueba `lastSelfSaveAt` en el polling del hot reload ni muestra en la pantalla inicial la opción de restaurar desde `loadRecoverySnapshot()`. `Sidebar.tsx` tras modularizarse tampoco llama a `saveDocument` directamente, quedando a la espera de conectar `useAutosaveDocument()` en `App.tsx`.
+- **Lo que falta o quedó a medias:** `src/App.tsx` aún no invoca `useAutosaveDocument()`, no muestra el estado de guardado (`useUI.saveStatus`) en la cabecera, no comprueba `lastSelfSaveAt` en el polling del hot reload ni muestra en la pantalla inicial la opción de restaurar desde `loadRecoverySnapshot()`. `Sidebar.tsx` tras modularizarse tampoco llama a `saveDocument` directamente, quedando a la espera de conectar `useAutosaveDocument()` en `App.tsx`.
 
 ### Fase 1.4 (Memoria Blobs): `clearMediaCache` / `URL.createObjectURL` en `src/lib/mediaResolver.ts` y `src/lib/useMedia.ts`
 - **Estado:** Hecho
@@ -112,7 +112,6 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
   - Multi-selección y agrupación: `copyNodes`, `pasteClipboard`, `duplicateNodes`, `alignNodes`, `distributeNodes`, `batchUpdateNodes`, `createClusterFromNodes` y `dissolveCluster` en `src/store/useStore.ts`; componente `src/components/SelectionToolbar.tsx` y acciones de miembros/disolver en `ClusterProperties.tsx`.
 - **Lo que falta o quedó a medias:**
   - Montar `<SearchModal />` y `<SelectionToolbar />` en `src/App.tsx`.
-  - Corregir el error `TS2339` (`matchSnippet`) en `src/components/SearchModal.tsx(113)`.
   - Conectar `useUI.advancedFilters` y `getEdgeTemporalState` en `src/components/GraphCanvas.tsx` (para filtrar el grafo por género, grupo, tipo, sin foto, sin relaciones, fecha y calcular `isExpired`).
   - Registrar en `src/App.tsx` los atajos de teclado `Ctrl/Cmd+K`, `Ctrl/Cmd+C`, `Ctrl/Cmd+V`, `Ctrl/Cmd+D` y `Escape`.
 
