@@ -100,7 +100,6 @@ const IndividualNode = ({ id, data, selected }: NodeProps<NodeData>) => {
   const borderRadius = computedShape === 'circle' ? '9999px' : computedShape === 'square' ? '1rem' : undefined;
 
   const nodeColor = data.color;
-  const borderColor = nodeColor || (selected ? '#f97316' : '#fed7aa');
   const gapClass = (selected || nodeColor) ? 'm-[4px]' : 'm-[3px]';
 
   const gender = data.biographicalAttributes?.gender;
@@ -131,20 +130,20 @@ const IndividualNode = ({ id, data, selected }: NodeProps<NodeData>) => {
       />
       
       {/* Visual crosshair hint on hover in the center */}
-      <div aria-hidden="true" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-scrim text-white flex items-center justify-center opacity-0 group-hover:opacity-100 connect-hint transition-opacity z-20 pointer-events-none">
+      <div aria-hidden="true" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-scrim text-(--on-dark) flex items-center justify-center opacity-0 group-hover:opacity-100 connect-hint transition-opacity z-20 pointer-events-none">
         <span className="text-[12px] font-bold">+</span>
       </div>
 
-      <div className={`w-20 h-20 relative z-10 transition-transform duration-150 active:translate-y-px ${selected ? 'scale-105' : 'hover:scale-105'}`}>
+      <div className={`person-node ${selected ? 'is-selected' : ''} w-20 h-20 relative z-10 transition-transform duration-150 active:translate-y-px ${selected ? 'scale-105' : 'hover:scale-105'}`}>
         {clipPath && <Silhouette points={SHAPE_POINTS[computedShape]} selected={selected} />}
         {/* Borde de color */}
         <div
-          className={`absolute inset-0 ${clipPath ? '' : `node-tile ${selected ? 'is-selected' : ''}`}`}
-          style={{ backgroundColor: borderColor, clipPath, borderRadius }}
+          className={`person-frame absolute inset-0 ${clipPath ? '' : `node-tile ${selected ? 'is-selected' : ''}`}`}
+          style={{ backgroundColor: nodeColor, clipPath, borderRadius }}
         />
         {/* Foto o iniciales */}
         <div
-          className={`absolute inset-0 overflow-hidden ${gapClass}`}
+          className={`person-photo absolute inset-0 overflow-hidden ${gapClass}`}
           style={{
             backgroundColor: avatarUrl ? 'white' : bgColor,
             clipPath,

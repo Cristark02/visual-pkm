@@ -72,10 +72,10 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
           e.stopPropagation(); 
           updateNodeData(id, { isChainLinked: !data.isChainLinked }); 
         }}
-        className={`absolute top-2 right-2 z-50 p-2.5 rounded-full transition-opacity nodrag nopan cursor-pointer border pointer-events-auto active:translate-y-px ${
+        className={`absolute top-2 right-2 z-50 p-2.5 rounded-(--radius-pill) transition-opacity nodrag nopan cursor-pointer border pointer-events-auto active:translate-y-px ${
           data.isChainLinked
-            ? 'bg-orange-100 text-accent-ink border-(--accent-ink)'
-            : 'bg-(--paper) text-muted border-(--field-line) hover:bg-orange-50'
+            ? 'bg-(--selected) text-accent-ink border-(--accent-ink)'
+            : 'bg-(--panel) text-muted border-(--field-line) hover:bg-(--hover)'
         } ${selected || isHovered ? 'opacity-100' : 'opacity-75'}`}
         title={data.isChainLinked ? "Arrastre en cadena ACTIVADO (solapamientos se mueven juntos)" : "Arrastre en cadena DESACTIVADO"}
       >
@@ -85,7 +85,7 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
       <ResizeHandles id={id} xPos={xPos} yPos={yPos} mode="free" visible={selected || isHovered} minW={150} minH={150} selfPreview />
       
       <div className="w-full h-full relative z-0 pointer-events-none">
-        {/* Banda blanca del contorno o aro de selección. Va antes y sin <g>: el PDF lee el primer `svg g` del nodo */}
+        {/* Banda del contorno o aro de selección. Va antes y sin <g>: el PDF lee el primer `svg g` del nodo */}
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
@@ -99,7 +99,8 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
           className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
         >
           <g 
-            className={data.color || selected ? undefined : 'cluster-stroke'}
+            // Los colores de los atributos son los del PDF; en pantalla, sin color propio, manda .is-plain
+            className={`group-shape ${data.color ? '' : 'is-plain'} ${selected ? 'is-selected' : ''}`}
             dangerouslySetInnerHTML={innerHtml} 
             fill={data.color ? `${data.color}${selected ? '40' : '20'}` : (selected ? 'rgba(254, 215, 170, 0.36)' : 'rgba(255, 237, 213, 0.28)')}
             stroke={data.color || (selected ? '#f97316' : '#fdba74')}
@@ -112,7 +113,7 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
         
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none z-20">
           <h3
-            className="text-xl font-black uppercase tracking-widest select-none px-3 py-1 rounded-full bg-(--paper) border-2 border-orange-300 text-ink"
+            className="group-title text-xl font-black uppercase tracking-widest select-none px-3 py-1"
             style={{ borderColor: data.color }}
           >
             {data.semanticLabel || 'Grupo'}

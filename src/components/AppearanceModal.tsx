@@ -26,7 +26,7 @@ const PREVIEW: Record<StyleId, { bar: CSSProperties; tile: CSSProperties }> = {
 };
 
 const OPTION =
-  'relative flex border-2 border-soft has-checked:border-(--accent-ink) bg-(--paper) has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--ring-color) has-focus-visible:ring-2 has-focus-visible:ring-(--ring-line)';
+  'relative flex border-2 border-soft has-checked:border-(--accent-ink) bg-(--panel) has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--ring-color) has-focus-visible:ring-2 has-focus-visible:ring-(--ring-line)';
 
 /** Selector de estética y, con `saas`, de paleta. El cambio se aplica al momento. */
 export default function AppearanceModal() {
@@ -52,7 +52,7 @@ export default function AppearanceModal() {
           type="button"
           onClick={close}
           aria-label="Cerrar"
-          className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/25 active:translate-y-px cursor-pointer"
+          className="w-11 h-11 flex items-center justify-center rounded-(--radius-pill) hover:bg-(--header-hover) active:translate-y-px cursor-pointer"
         >
           <X size={16} aria-hidden />
         </button>

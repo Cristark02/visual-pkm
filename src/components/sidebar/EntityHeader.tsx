@@ -23,7 +23,7 @@ export function EntityHeader({ title, subtitle, onClose }: EntityHeaderProps) {
         type="button"
         onClick={onClose}
         aria-label="Cerrar panel de propiedades"
-        className="w-11 h-11 shrink-0 flex items-center justify-center text-ink rounded-xl hover:bg-orange-100 active:translate-y-px cursor-pointer"
+        className="w-11 h-11 shrink-0 flex items-center justify-center text-ink rounded-xl hover:bg-(--hover-strong) active:translate-y-px cursor-pointer"
       >
         <X size={18} />
       </button>

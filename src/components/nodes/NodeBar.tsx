@@ -85,8 +85,8 @@ export function BarButton({ label, onClick, active, danger, className = '', styl
       title={label}
       aria-label={label}
       aria-pressed={active}
-      className={`min-w-8 h-8 px-1.5 shrink-0 rounded-lg border flex items-center justify-center gap-1 text-xs font-bold whitespace-nowrap cursor-pointer active:translate-y-px ${
-        active ? 'bg-orange-100 border-(--accent-ink)' : 'border-transparent hover:bg-orange-100'
+      className={`bar-button min-w-8 h-8 px-1.5 shrink-0 rounded-lg border flex items-center justify-center gap-1 text-xs font-bold whitespace-nowrap cursor-pointer active:translate-y-px ${
+        active ? 'is-active' : 'border-transparent hover:bg-(--hover-strong)'
       } ${danger ? 'text-danger' : ''} ${className}`}
       style={style}
     >

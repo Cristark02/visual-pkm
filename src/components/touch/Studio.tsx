@@ -52,11 +52,11 @@ const ArrowTabs = ({ ast, patchArrow }: { ast: ArrowStyle; patchArrow: (p: Parti
   const tabs: [ArrowTab, string][] = [['color', 'Color'], ['puntas', 'Puntas'], ['medidas', 'Medidas']];
   return (
     <>
-      <div className="flex gap-1 p-1 rounded-full bg-white/10 self-start" role="group" aria-label="Opciones de la flecha">
+      <div className="flex gap-1 p-1 rounded-(--radius-pill) bg-white/10 self-start" role="group" aria-label="Opciones de la flecha">
         {tabs.map(([id, label]) => (
           <button
             key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}
-            className={`min-h-[44px] px-4 rounded-full text-sm font-bold select-none ${tab === id ? 'bg-white text-ink' : 'text-white'}`}
+            className={`min-h-[44px] px-4 rounded-(--radius-pill) text-sm font-bold select-none ${tab === id ? 'bg-white text-(--studio-bg)' : 'text-white'}`}
           >{label}</button>
         ))}
       </div>
@@ -100,7 +100,7 @@ const Chip = ({ active, onClick, children, label, className = '' }: { active?: b
     onClick={onClick}
     aria-label={label}
     aria-pressed={active}
-    className={`shrink-0 min-h-[44px] px-3.5 rounded-full text-sm font-bold whitespace-nowrap select-none active:translate-y-px ${active ? 'bg-white text-ink' : 'bg-white/15 text-white'} ${className}`}
+    className={`shrink-0 min-h-[44px] px-3.5 rounded-(--radius-pill) text-sm font-bold whitespace-nowrap select-none active:translate-y-px ${active ? 'bg-white text-(--studio-bg)' : 'bg-white/15 text-white'} ${className}`}
   >
     {children}
   </button>
@@ -115,7 +115,7 @@ const Swatches = ({ value, onPick }: { value?: string; onPick: (c: string) => vo
         aria-label={`Color ${colorName(c)}`}
         aria-pressed={value?.toLowerCase() === c}
         onClick={() => onPick(c)}
-        className={`shrink-0 w-11 h-11 rounded-full active:translate-y-px ${value?.toLowerCase() === c ? 'border-4 border-white ring-2 ring-inset ring-(--bark)' : 'border-2 border-white/40'}`}
+        className={`shrink-0 w-11 h-11 rounded-full active:translate-y-px ${value?.toLowerCase() === c ? 'border-4 border-white ring-2 ring-inset ring-(--studio-bg)' : 'border-2 border-white/40'}`}
         style={{ backgroundColor: c }}
       />
     ))}
@@ -218,7 +218,7 @@ const Studio = () => {
   return (
     <div className="fixed inset-0 z-[70] pointer-events-none" data-studio>
       {/* Barra superior */}
-      <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 pointer-events-auto bg-(--bark)" style={{ paddingTop: 'max(8px, env(safe-area-inset-top))', paddingBottom: 6 }}>
+      <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 pointer-events-auto bg-(--studio-bg)" style={{ paddingTop: 'max(8px, env(safe-area-inset-top))', paddingBottom: 6 }}>
         <button type="button" onClick={remove} aria-label="Eliminar" className="min-w-[44px] min-h-[44px] flex items-center justify-start text-white active:translate-y-px">
           <Trash2 size={22} />
         </button>
@@ -240,7 +240,7 @@ const Studio = () => {
       <div
         ref={panelRef}
         data-bottom-ui
-        className="absolute left-0 right-0 pointer-events-auto bg-(--bark) text-white rounded-t-3xl px-3 pt-3 flex flex-col gap-2"
+        className="absolute left-0 right-0 pointer-events-auto bg-(--studio-bg) text-white rounded-t-3xl px-3 pt-3 flex flex-col gap-2"
         style={{ bottom: kb, paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
       >
 

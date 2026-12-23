@@ -239,7 +239,7 @@ const ImageAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="rounded-2xl border-2 border-dashed border-(--field-line) bg-(--paper) hover:bg-orange-50 flex flex-col items-center justify-center p-4 text-center cursor-pointer active:translate-y-px"
+          className="rounded-2xl border-2 border-dashed border-(--field-line) bg-(--panel) hover:bg-(--hover) flex flex-col items-center justify-center p-4 text-center cursor-pointer active:translate-y-px"
           style={{ width: `${w}px`, height: `${h}px` }}
         >
           <Image size={32} className="text-accent-ink mb-2" aria-hidden />

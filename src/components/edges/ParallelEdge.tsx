@@ -231,6 +231,7 @@ const ParallelEdge = ({
           strokeWidth={20}
           className="react-flow__edge-interaction"
         />
+        <path d={path} className="edge-casing" strokeWidth={edgeStyle.strokeWidth + 4} data-export-ignore="true" />
         <BaseEdge 
           path={path} 
           markerStart={markerStart}
@@ -242,8 +243,8 @@ const ParallelEdge = ({
         <>
           {/* Líneas guía de la Bézier: extremo → manejador */}
           <g data-export-ignore="true" style={{ pointerEvents: 'none' }}>
-            <line x1={sourceX} y1={sourceY} x2={c1.x} y2={c1.y} stroke="#f97316" strokeOpacity={0.6} strokeWidth={1.5 * k} strokeDasharray={`${4 * k} ${4 * k}`} />
-            <line x1={targetX} y1={targetY} x2={c2.x} y2={c2.y} stroke="#f97316" strokeOpacity={0.6} strokeWidth={1.5 * k} strokeDasharray={`${4 * k} ${4 * k}`} />
+            <line className="edge-guide" x1={sourceX} y1={sourceY} x2={c1.x} y2={c1.y} strokeWidth={1.5 * k} strokeDasharray={`${4 * k} ${4 * k}`} />
+            <line className="edge-guide" x1={targetX} y1={targetY} x2={c2.x} y2={c2.y} strokeWidth={1.5 * k} strokeDasharray={`${4 * k} ${4 * k}`} />
           </g>
           <EdgeLabelRenderer>
             {/* Dos manejadores libres, HTML por encima de la etiqueta para poder agarrarlos siempre */}
@@ -267,7 +268,7 @@ const ParallelEdge = ({
                   zIndex: 1100,
                 }}
               >
-                <div style={{ width: 16, height: 16, borderRadius: '50%', background: '#fff', border: '3px solid #f97316', boxShadow: '0 1px 4px rgba(0,0,0,0.35)' }} />
+                <div className="edge-handle" />
               </div>
             ))}
           </EdgeLabelRenderer>
@@ -283,10 +284,9 @@ const ParallelEdge = ({
               zIndex: 1000,
               opacity: groupOpacity,
               transition: 'opacity 0.25s ease',
-              color: taxRule.color,
-              textShadow: '0px 1px 3px rgba(255,255,255,1), 0px -1px 3px rgba(255,255,255,1), 1px 0px 3px rgba(255,255,255,1), -1px 0px 3px rgba(255,255,255,1)'
+              color: taxRule.color
             }}
-            className="nodrag nopan text-[10px] font-black uppercase tracking-widest whitespace-nowrap"
+            className="edge-label nodrag nopan text-[10px] font-black uppercase tracking-widest whitespace-nowrap"
           >
             {semanticType}
           </div>

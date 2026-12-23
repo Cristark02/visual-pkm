@@ -119,7 +119,7 @@ const TextStudio = ({ id }: { id: string }) => {
   const toolBtn = (active: boolean) =>
     `flex-1 min-h-[48px] rounded-xl flex items-center justify-center select-none active:translate-y-px ${active ? 'bg-white/25' : ''}`;
   const chip = (active: boolean) =>
-    `shrink-0 min-h-[44px] px-4 rounded-xl text-[15px] font-semibold whitespace-nowrap select-none active:translate-y-px border ${active ? 'bg-white text-ink border-white' : 'bg-transparent text-white border-white/45'}`;
+    `shrink-0 min-h-[44px] px-4 rounded-xl text-[15px] font-semibold whitespace-nowrap select-none active:translate-y-px border ${active ? 'bg-white text-(--studio-bg) border-white' : 'bg-transparent text-white border-white/45'}`;
 
   return (
     <div className="fixed inset-0 z-[70] bg-[#2b2b2b] text-white select-none" data-studio data-text-studio style={{ background: 'radial-gradient(120% 90% at 50% 20%, #4a4a48 0%, #2a2a2a 70%)' }}>

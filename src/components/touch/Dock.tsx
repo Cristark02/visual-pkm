@@ -156,7 +156,7 @@ const Dock = ({ mode }: DockProps) => {
         <button type="button" onClick={deleteSelected} className={ACTION_DANGER}>
           <Trash2 size={20} aria-hidden /> Eliminar
         </button>
-        <button type="button" onClick={() => { useStore.getState().setSelectedEntity(null, null); setSheet('closed'); }} aria-label="Quitar la selección" className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-ink active:bg-orange-100">
+        <button type="button" onClick={() => { useStore.getState().setSelectedEntity(null, null); setSheet('closed'); }} aria-label="Quitar la selección" className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-ink active:bg-(--hover-strong)">
           <X size={20} />
         </button>
       </div>
@@ -164,8 +164,8 @@ const Dock = ({ mode }: DockProps) => {
   }
 
   const dockItem = (active: boolean) =>
-    `flex-1 min-w-0 min-h-[56px] flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-bold text-ink select-none active:translate-y-px border ${
-      active ? 'bg-orange-100 border-(--accent-ink)' : 'border-transparent active:bg-orange-50'
+    `bar-button flex-1 min-w-0 min-h-[56px] flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-bold text-ink select-none active:translate-y-px border ${
+      active ? 'is-active' : 'border-transparent active:bg-(--hover)'
     }`;
 
   const toggleAdd = () => { setFilterOpen(false); setAddSheetOpen(!addSheetOpen); };
@@ -183,13 +183,13 @@ const Dock = ({ mode }: DockProps) => {
         {/* Aviso con Deshacer. El contenedor siempre está montado para que el lector de pantalla lo anuncie */}
         <div role="status" className={toast ? 'self-center max-w-full' : 'sr-only'}>
           {toast && (
-            <div className="pop-in pointer-events-auto bg-(--bark) text-white rounded-2xl pl-4 pr-1 py-1 min-h-[52px] flex items-center gap-2">
+            <div className="pop-in pointer-events-auto bg-(--toast-bg) text-(--on-dark) rounded-2xl pl-4 pr-1 py-1 min-h-[52px] flex items-center gap-2">
               <span className="text-sm font-semibold pr-3">{toast.message}</span>
               {toast.canUndo && (
                 <button
                   type="button"
                   onClick={() => { useStore.getState().undo(); hideToast(); }}
-                  className="min-h-[44px] px-3 rounded-xl text-sm font-bold text-orange-300 active:translate-y-px"
+                  className="min-h-[44px] px-3 rounded-xl text-sm font-bold text-(--toast-accent) active:translate-y-px"
                 >
                   Deshacer
                 </button>
@@ -238,7 +238,7 @@ const Dock = ({ mode }: DockProps) => {
         )}
 
         {/* Dock */}
-        <div role="toolbar" aria-label="Herramientas del mapa" className="pointer-events-auto bg-surface rounded-3xl p-1.5 flex items-stretch gap-1">
+        <div role="toolbar" aria-label="Herramientas del mapa" className="app-toolbar pointer-events-auto bg-surface rounded-3xl p-1.5 flex items-stretch gap-1">
           <button
             ref={addButtonRef}
             type="button"

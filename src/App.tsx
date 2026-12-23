@@ -29,7 +29,7 @@ import { exportToVectorPDF } from './lib/pdfExporter';
 
 const HEADER_BUTTON = 'console-tile tile-pill min-h-10 px-3.5 flex items-center gap-1.5 text-xs font-bold cursor-pointer';
 const HEADER_ICON_BUTTON = 'w-11 h-11 rounded-xl flex items-center justify-center active:not-disabled:translate-y-px disabled:opacity-35';
-const MENU_ITEM = 'w-full min-h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold active:bg-orange-100';
+const MENU_ITEM = 'w-full min-h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold active:bg-(--hover-strong)';
 
 /** Al cambiar de mapa se sueltan el archivo local y el de Drive: guardar no debe caer en los del anterior. */
 const unlinkFiles = () => {
@@ -229,7 +229,7 @@ function App() {
             <p className="text-muted mt-2 mb-8 text-sm">Cartografía Relacional & Gestión de Memoria (Offline PWA)</p>
 
             {recovery && (
-              <section aria-label="Copia de recuperación" className="mb-6 bg-orange-50 border-2 border-(--accent-ink) rounded-2xl p-4 text-left">
+              <section aria-label="Copia de recuperación" className="mb-6 bg-(--panel-tint) border-2 border-(--accent-ink) rounded-2xl p-4 text-left">
                 <p className="text-sm font-bold text-ink flex items-center gap-2">
                   <History size={18} className="shrink-0" aria-hidden /> Hay cambios sin guardar de una sesión anterior
                 </p>
@@ -302,7 +302,7 @@ function App() {
                 type="button"
                 onClick={() => setCloudModalOpen(true)}
                 aria-haspopup="dialog"
-                className="mx-auto min-h-11 px-4 rounded-xl flex items-center justify-center gap-2 text-sm text-ink font-bold hover:bg-orange-100 active:translate-y-px cursor-pointer"
+                className="mx-auto min-h-11 px-4 rounded-xl flex items-center justify-center gap-2 text-sm text-ink font-bold hover:bg-(--hover-strong) active:translate-y-px cursor-pointer"
               >
                 <Cloud size={18} className="text-accent-ink shrink-0" aria-hidden />
                 Abrir desde Google Drive
@@ -312,7 +312,7 @@ function App() {
                 type="button"
                 onClick={() => setAppearanceOpen(true)}
                 aria-haspopup="dialog"
-                className="-mt-3 mx-auto min-h-11 px-4 rounded-xl flex items-center justify-center gap-2 text-sm text-ink font-bold hover:bg-orange-100 active:translate-y-px cursor-pointer"
+                className="-mt-3 mx-auto min-h-11 px-4 rounded-xl flex items-center justify-center gap-2 text-sm text-ink font-bold hover:bg-(--hover-strong) active:translate-y-px cursor-pointer"
               >
                 <Palette size={18} className="text-accent-ink shrink-0" aria-hidden />
                 Cambiar estética
@@ -320,7 +320,7 @@ function App() {
             </div>
 
             {error && (
-              <div role="alert" className="mt-6 p-4 bg-(--paper) border border-(--danger-ink) text-danger rounded-2xl flex items-start gap-3 text-left">
+              <div role="alert" className="mt-6 p-4 bg-(--panel) border border-(--danger-ink) text-danger rounded-2xl flex items-start gap-3 text-left">
                 <AlertCircle size={20} className="shrink-0 mt-0.5" aria-hidden />
                 <p className="text-sm font-medium">{error}</p>
               </div>
@@ -382,7 +382,7 @@ function App() {
     <>
       <div className="h-dvh w-screen flex flex-col graph-canvas text-ink overflow-hidden">
         {touchUI ? (
-          <header className="glass-bar rounded-3xl mx-2 mb-2 pl-3 pr-1.5 py-1 flex items-center justify-between z-50 shrink-0 gap-2 relative" style={{ marginTop: 'max(8px, env(safe-area-inset-top))' }}>
+          <header className="app-header rounded-3xl mx-2 mb-2 pl-3 pr-1.5 py-1 flex items-center justify-between z-50 shrink-0 gap-2 relative" style={{ marginTop: 'max(8px, env(safe-area-inset-top))' }}>
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 bg-accent rounded-xl flex items-center justify-center shrink-0">
                 <ExternalLink size={16} aria-hidden />
@@ -431,7 +431,7 @@ function App() {
             )}
           </header>
         ) : (
-          <header className="glass-bar rounded-[28px] mx-3 mt-3 mb-2 pl-4 pr-3 py-2 flex items-center justify-between z-20 shrink-0 gap-2">
+          <header className="app-header rounded-(--radius-bar) mx-3 mt-3 mb-2 pl-4 pr-3 py-2 flex items-center justify-between z-20 shrink-0 gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 bg-accent rounded-xl flex items-center justify-center shrink-0">
                 <ExternalLink size={16} aria-hidden />
@@ -519,7 +519,7 @@ function App() {
             <button type="button" onClick={forceClose} className="console-tile tile-pill w-full min-h-12 flex items-center justify-center gap-2 text-danger font-bold cursor-pointer">
               <LogOut size={18} aria-hidden /> {hasUnsavedChanges ? 'Cerrar y descartar cambios' : 'Cerrar'}
             </button>
-            <button ref={cancelCloseRef} type="button" onClick={() => setShowCloseModal(false)} className="w-full min-h-12 font-bold rounded-full hover:bg-orange-100 cursor-pointer">
+            <button ref={cancelCloseRef} type="button" onClick={() => setShowCloseModal(false)} className="w-full min-h-12 font-bold rounded-(--radius-pill) hover:bg-(--hover-strong) cursor-pointer">
               Cancelar
             </button>
           </div>

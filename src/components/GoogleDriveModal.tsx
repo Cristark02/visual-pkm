@@ -139,7 +139,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
             title="Configurar OAuth Client ID"
             aria-label="Configurar credenciales de Google"
             aria-expanded={showSetup}
-            className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/25 active:translate-y-px cursor-pointer"
+            className="w-11 h-11 flex items-center justify-center rounded-(--radius-pill) hover:bg-(--header-hover) active:translate-y-px cursor-pointer"
           >
             <Settings2 size={16} />
           </button>
@@ -147,7 +147,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
             type="button"
             onClick={close}
             aria-label="Cerrar"
-            className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/25 active:translate-y-px cursor-pointer"
+            className="w-11 h-11 flex items-center justify-center rounded-(--radius-pill) hover:bg-(--header-hover) active:translate-y-px cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -157,7 +157,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
       <p className="text-xs text-muted">Solo accede a los archivos que elijas (drive.file)</p>
 
       {cloudSync.file && (
-        <div className="bg-orange-50 border border-soft rounded-xl px-3 py-2 text-xs flex items-center justify-between gap-2">
+        <div className="bg-(--panel-tint) border border-soft rounded-xl px-3 py-2 text-xs flex items-center justify-between gap-2">
           <div className="min-w-0">
             <span className="font-extrabold block truncate">{cloudSync.file.name}</span>
             <span className="text-muted">
@@ -175,7 +175,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
       )}
 
       {showSetup && (
-        <div className="bg-(--paper) border border-soft rounded-xl p-3 space-y-2.5 text-xs">
+        <div className="bg-(--panel) border border-soft rounded-xl p-3 space-y-2.5 text-xs">
           <p className="font-bold">Credenciales de Google Cloud (sin backend):</p>
           <input
             type="text"
@@ -183,7 +183,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
             onChange={e => setClientId(e.target.value)}
             aria-label="OAuth Client ID"
             placeholder="OAuth Client ID (...apps.googleusercontent.com)"
-            className="w-full min-h-11 px-3 bg-white border border-(--muted-ink) rounded-lg text-xs placeholder:text-(--muted-ink)"
+            className="w-full min-h-11 px-3 bg-(--panel-raised) border border-(--muted-ink) rounded-lg text-xs placeholder:text-(--muted-ink)"
           />
           <input
             type="text"
@@ -191,7 +191,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
             onChange={e => setApiKey(e.target.value)}
             aria-label="Google Picker API Key"
             placeholder="Google Picker API Key"
-            className="w-full min-h-11 px-3 bg-white border border-(--muted-ink) rounded-lg text-xs placeholder:text-(--muted-ink)"
+            className="w-full min-h-11 px-3 bg-(--panel-raised) border border-(--muted-ink) rounded-lg text-xs placeholder:text-(--muted-ink)"
           />
           <button
             type="button"
@@ -215,7 +215,7 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
         </button>
 
         {confirmImport && (
-          <div role="alert" className="bg-(--paper) border border-(--danger-ink) rounded-xl p-3 text-xs space-y-2">
+          <div role="alert" className="bg-(--panel) border border-(--danger-ink) rounded-xl p-3 text-xs space-y-2">
             <p className="font-bold flex items-center gap-2">
               <AlertCircle size={15} className="text-danger shrink-0" /> El mapa abierto tiene cambios sin guardar y se perderán al importar otro.
             </p>
@@ -256,13 +256,13 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
         <p role="status" className="text-xs font-bold text-muted text-center">Conectando con Google Drive…</p>
       )}
       {statusMsg && (
-        <div role="status" className="flex items-center gap-2 text-xs font-bold bg-(--paper) border border-soft rounded-xl p-2.5">
+        <div role="status" className="flex items-center gap-2 text-xs font-bold bg-(--panel) border border-soft rounded-xl p-2.5">
           <CheckCircle2 size={15} className="shrink-0" />
           <span>{statusMsg}</span>
         </div>
       )}
       {errMsg && (
-        <div role="alert" className="flex items-center gap-2 text-xs font-bold text-danger bg-(--paper) border border-(--danger-ink) rounded-xl p-2.5">
+        <div role="alert" className="flex items-center gap-2 text-xs font-bold text-danger bg-(--panel) border border-(--danger-ink) rounded-xl p-2.5">
           <AlertCircle size={15} className="shrink-0" />
           <span>{errMsg}</span>
         </div>

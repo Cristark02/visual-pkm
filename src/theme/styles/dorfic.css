@@ -1,0 +1,139 @@
+/* Valores de DORFIC (versión provisional, mezclada con el menú de Wii U; ver TEMAS.md, bloque 3).
+   Los nombres comunes a todas las estéticas están en ../tokens.css. Contraste: docs/DISENO_DORFIC.md */
+[data-style="dorfic"] {
+  /* Internos de esta estética: los componentes no los usan */
+  --orange-50: #fff6e8;
+  --orange-100: #ffe8c7;
+  --orange-300: #ffb830;
+  --orange-400: #ff9f1c;
+  --orange-500: #ff6b00;
+  --orange-600: #e85d04;
+  --orange-700: #d9480f;
+  --bark: #3d2212;
+  --rim: 0 0 0 1px rgba(232, 93, 4, 0.35);
+  --bevel: inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+  --accent-rim: 0 0 0 1px var(--orange-700);
+  /* Reflejo curvo de cristal: capa de fondo, no pseudoelemento, para no exigir position ni overflow */
+  --gloss: radial-gradient(130% 50% at 50% 0%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.16) 97%, transparent);
+  /* El tramo claro acaba antes del centro: el rótulo blanco cae sobre el naranja intenso */
+  --gel: linear-gradient(180deg, var(--orange-300), var(--orange-400) 20%, var(--orange-500) 52%, var(--orange-600));
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 247, 235, 0.78));
+  --glass-solid: linear-gradient(180deg, #ffffff, #fff5e6);
+  --tile-drop: 0 4px 10px rgba(200, 80, 10, 0.3);
+
+  /* Superficies */
+  --canvas: #fff8ee;
+  --panel: #fffdf9;
+  --panel-raised: #ffffff;
+  --panel-tint: var(--orange-50);
+  --panel-strong: var(--orange-100);
+  --hover: var(--orange-50);
+  --hover-strong: var(--orange-100);
+  --selected: var(--orange-100);
+  --scrim: rgba(61, 34, 18, 0.5);
+  --toast-bg: var(--bark);
+  --toast-accent: var(--orange-300);
+  --scrollbar: #dc9a5e;
+
+  /* Texto */
+  --ink: #3d2212;
+  --muted-ink: #6b4a35;
+  --accent-ink: #b23a08; /* rótulos naranjas sobre fondo claro */
+  --danger-ink: #b91c1c; /* errores y acciones que descartan, siempre con icono o texto */
+
+  /* Acento */
+  --accent: var(--orange-500);
+  --on-accent: #ffffff; /* siempre con --on-accent-shadow */
+  --on-accent-shadow: 0 1px 1px rgba(160, 55, 0, 0.45), 0 0 1px rgba(160, 55, 0, 0.5);
+
+  /* Bordes */
+  --line: rgba(232, 93, 4, 0.24);
+  --field-line: #94653f; /* borde de campos: 3:1 o más sobre claro */
+  --frame: #ffffff;
+  /* Aro de selección y foco: el naranja solo no llega a 3:1 sobre claro */
+  --ring-color: var(--orange-400);
+  --ring-line: var(--bark);
+
+  /* Forma */
+  --radius-pill: 9999px;
+  --radius-bar: 28px;
+  --radius-toolbar: 30px;
+  --radius-button: 16px;
+  --radius-controls: 14px;
+  --radius-header: 22px 22px 0 0;
+  --border-w: 2px;
+
+  /* Material */
+  --surface-bg: var(--glass);
+  --surface-blur: blur(12px);
+  --surface-shadow: var(--bevel), var(--rim), 0 4px 12px rgba(232, 93, 4, 0.18);
+  --bar-bg: var(--glass);
+  --bar-shadow: var(--surface-shadow);
+  --modal-bg: var(--glass-solid);
+  --modal-shadow: var(--surface-shadow);
+  --header-bg: var(--gloss), var(--gel);
+  --header-shadow: 0 1px 0 rgba(232, 93, 4, 0.35);
+  --header-hover: rgba(255, 255, 255, 0.25);
+  --button-bg: linear-gradient(180deg, #ffffff 48%, #fff1dc);
+  --button-bg-hover: linear-gradient(180deg, #ffffff 30%, #ffe3b8);
+  --button-shadow: var(--bevel), var(--rim), 0 2px 4px rgba(232, 93, 4, 0.2);
+  --button-shadow-pressed: var(--bevel), var(--rim), 0 1px 1px rgba(232, 93, 4, 0.2);
+  --accent-bg: var(--gloss), var(--gel);
+  --accent-bg-hover: var(--gloss), linear-gradient(180deg, #ffc44d, #ffa62b 20%, #ff7a14 52%, #f0660a);
+  --accent-shadow: var(--bevel), var(--accent-rim), 0 3px 6px rgba(217, 72, 15, 0.35);
+  --accent-shadow-pressed: var(--bevel), var(--accent-rim), 0 1px 1px rgba(217, 72, 15, 0.35);
+  --controls-shadow: var(--rim), 0 4px 12px rgba(232, 93, 4, 0.18);
+
+  /* Lienzo luminoso: el naranja solo asoma en las esquinas */
+  --canvas-bg:
+    radial-gradient(circle at 0% 0%, rgba(255, 165, 60, 0.14), transparent 30%),
+    radial-gradient(circle at 100% 0%, rgba(255, 165, 60, 0.14), transparent 30%),
+    radial-gradient(circle at 0% 100%, rgba(255, 165, 60, 0.14), transparent 30%),
+    radial-gradient(circle at 100% 100%, rgba(255, 165, 60, 0.14), transparent 30%),
+    linear-gradient(180deg, #fff8ee, #fffdf9);
+  --canvas-dot: rgba(255, 130, 20, 0.26);
+  --selection-bg: rgba(255, 159, 28, 0.14);
+  --minimap-node: #f97316;
+  --minimap-group: rgba(253, 186, 116, 0.35); /* translúcido: no tapa a las personas que contiene */
+  --minimap-mask: rgba(232, 93, 4, 0.12);
+  --handle-bg: #ffffff;
+
+  /* Personas */
+  --person-line: #fed7aa;
+  --person-line-selected: #f97316;
+  --person-shadow: 0 0 0 2.5px var(--frame), 0 0 0 3.5px rgba(232, 93, 4, 0.4), var(--tile-drop);
+  --person-shadow-selected: 0 0 0 2.5px var(--frame), 0 0 0 4.5px var(--ring-line);
+  --person-relief: rgba(200, 80, 10, 0.3);
+  --person-edge: #f6b27c;
+  --label-bg: linear-gradient(180deg, #ffffff 50%, #fff3e0);
+  --label-shadow: var(--rim), 0 2px 0 rgba(232, 93, 4, 0.16);
+
+  /* Grupos */
+  --group-fill: rgba(255, 237, 213, 0.28);
+  --group-fill-selected: rgba(254, 215, 170, 0.36);
+  --group-line: var(--orange-400);
+  --group-line-selected: #f97316;
+  --group-title-line: var(--orange-300);
+
+  /* Uniones */
+  --edge-casing: none;
+  --edge-label-halo: 0 1px 3px #ffffff, 0 -1px 3px #ffffff, 1px 0 3px #ffffff, -1px 0 3px #ffffff;
+  --edge-guide: #f97316;
+
+  --font-ui: "Nunito Sans", "Segoe UI Variable", system-ui, -apple-system, sans-serif;
+}
+
+/* En móvil y tablet el cristal es casi opaco y sin desenfoque: es lo que más frena el arrastre del lienzo */
+[data-style="dorfic"].touch-ui {
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 246, 233, 0.95));
+  --surface-blur: none;
+  --tile-drop: 0 3px 0 rgba(200, 80, 10, 0.25);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-style="dorfic"],
+  [data-style="dorfic"].touch-ui {
+    --glass: var(--glass-solid);
+    --surface-blur: none;
+  }
+}

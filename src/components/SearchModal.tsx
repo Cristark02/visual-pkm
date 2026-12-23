@@ -69,13 +69,13 @@ export default function SearchModal() {
           }}
           aria-label="Buscar personas, grupos, notas, contexto o vínculos"
           placeholder="Buscar personas, grupos, notas..."
-          className="flex-1 min-w-0 min-h-11 px-4 rounded-full bg-(--paper) text-sm font-medium text-ink placeholder:text-(--muted-ink)"
+          className="flex-1 min-w-0 min-h-11 px-4 rounded-(--radius-pill) bg-(--panel) text-sm font-medium text-ink placeholder:text-(--muted-ink)"
         />
         <button
           type="button"
           onClick={() => setSearchOpen(false)}
           aria-label="Cerrar búsqueda"
-          className="w-11 h-11 shrink-0 flex items-center justify-center hover:bg-white/25 active:translate-y-px rounded-full cursor-pointer"
+          className="w-11 h-11 shrink-0 flex items-center justify-center hover:bg-(--header-hover) active:translate-y-px rounded-(--radius-pill) cursor-pointer"
         >
           <X size={18} />
         </button>
@@ -95,10 +95,10 @@ export default function SearchModal() {
               key={`${r.kind}:${r.id}`}
               type="button"
               onClick={() => focusEntity(r.id, r.kind)}
-              className="w-full min-h-11 flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-orange-100 text-left cursor-pointer"
+              className="w-full min-h-11 flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-(--hover-strong) text-left cursor-pointer"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-orange-100 text-accent-ink flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-(--panel-strong) text-accent-ink flex items-center justify-center shrink-0">
                   {r.kind === 'edge' ? <Link2 size={14} /> : r.subtitle === 'Grupo' ? <Folder size={14} /> : r.subtitle === 'Persona' ? <User size={14} /> : <Type size={14} />}
                 </span>
                 <div className="min-w-0">

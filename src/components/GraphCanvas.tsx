@@ -53,8 +53,8 @@ const edgeTypes = {
   parallel: ParallelEdge,
 };
 
-// Los grupos van translúcidos para no tapar en el minimapa a las personas que contienen
-const miniMapNodeColor = (n: RFNode) => (n.type === 'cluster' ? 'rgba(253, 186, 116, 0.35)' : '#f97316');
+// Los colores del minimapa van por CSS (index.css): un atributo SVG no admite var()
+const miniMapNodeClass = (n: RFNode) => (n.type === 'cluster' ? 'is-group' : '');
 
 
 const checkOverlap = (n1: RFNode, n2: RFNode) => {
@@ -689,7 +689,7 @@ export default function GraphCanvas() {
       >
         <Background className="canvas-dot-grid" gap={20} size={2} />
         <CanvasControls className="canvas-controls mb-16 sm:mb-0" />
-        <MiniMap zoomable pannable className="canvas-minimap hidden sm:block" nodeColor={miniMapNodeColor} maskColor="rgba(232, 93, 4, 0.12)" ariaLabel="Minimapa" />
+        <MiniMap zoomable pannable className="canvas-minimap hidden sm:block" nodeClassName={miniMapNodeClass} ariaLabel="Minimapa" />
       </ReactFlow>
       <div id={NODE_BAR_SLOTS.top} className="absolute inset-x-2 top-2 z-30 flex justify-center pointer-events-none" />
     </div>

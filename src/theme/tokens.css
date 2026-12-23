@@ -1,127 +1,70 @@
-/* Tokens y superficies DORFIC + menú de Wii U. Normas y ratios de contraste: docs/DISENO_DORFIC.md */
+/* Clases comunes de la interfaz y el lienzo. Aquí no va ningún color de una estética: solo nombres por función.
+   Cada estética da valor a esos nombres en styles/<estética>.css; styles/dorfic.css sirve de lista completa. Plan: TEMAS.md */
 :root {
-  --orange-50: #fff6e8;
-  --orange-100: #ffe8c7;
-  --orange-200: #ffd596;
-  --orange-300: #ffb830;
-  --orange-400: #ff9f1c;
-  --orange-500: #ff6b00;
-  --orange-600: #e85d04;
-  --orange-700: #d9480f;
-
-  /* Las utilidades de Tailwind (bg-orange-100...) usan la misma escala */
-  --color-orange-50: var(--orange-50);
-  --color-orange-100: var(--orange-100);
-  --color-orange-300: var(--orange-300);
-
-  --cream: #fff8ee;
-  --paper: #fffdf9;
-  --bark: #3d2212; /* fondos oscuros: avisos y editor táctil */
-
-  --ink: #3d2212;
-  --muted-ink: #6b4a35;
-  --on-accent: #ffffff; /* siempre con --on-accent-shadow */
-  --on-accent-shadow: 0 1px 1px rgba(160, 55, 0, 0.45), 0 0 1px rgba(160, 55, 0, 0.5);
-  --swatch-ink: #1b2838; /* marca sobre un color elegido por el usuario */
-  --accent-ink: #b23a08; /* rótulos naranjas sobre fondo claro */
-
-  --danger-ink: #b91c1c; /* errores y acciones que descartan, siempre con icono o texto */
-
-  --line: rgba(232, 93, 4, 0.24);
-  --field-line: #94653f; /* borde de campos: 3:1 o más sobre claro */
-  --scrim: rgba(61, 34, 18, 0.5);
-
-  /* Material: marco blanco, anillo fino por fuera y brillo especular arriba */
-  --frame: #ffffff;
-  --rim: 0 0 0 1px rgba(232, 93, 4, 0.35);
-  --bevel: inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
-  --shadow-window: var(--rim), 0 4px 12px rgba(232, 93, 4, 0.18);
-  --shadow-tile: var(--rim), 0 2px 4px rgba(232, 93, 4, 0.2);
-  --shadow-tile-pressed: var(--rim), 0 1px 1px rgba(232, 93, 4, 0.2);
-  --shadow-accent: 0 0 0 1px var(--orange-700), 0 3px 6px rgba(217, 72, 15, 0.35);
-  --shadow-accent-pressed: 0 0 0 1px var(--orange-700), 0 1px 1px rgba(217, 72, 15, 0.35);
-  --shadow-node: 0 4px 10px rgba(200, 80, 10, 0.3);
-
-  /* Reflejo curvo de cristal: capa de fondo, no pseudoelemento, para no exigir position ni overflow */
-  --gloss: radial-gradient(130% 50% at 50% 0%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.16) 97%, transparent);
-  /* El tramo claro acaba antes del centro: el rótulo blanco cae sobre el naranja intenso */
-  --gel: linear-gradient(180deg, var(--orange-300), var(--orange-400) 20%, var(--orange-500) 52%, var(--orange-600));
-  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 247, 235, 0.78));
-  --glass-solid: linear-gradient(180deg, #ffffff, #fff5e6);
-  --glass-blur: blur(12px);
-
-  /* Aro de selección y foco: el naranja solo no llega a 3:1 sobre claro */
-  --ring-color: var(--orange-400);
-  --ring-line: var(--bark);
-
-  --canvas-dot: rgba(255, 130, 20, 0.26);
-}
-
-/* En móvil y tablet el cristal es casi opaco y sin desenfoque: es lo que más frena el arrastre del lienzo */
-.touch-ui {
-  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 246, 233, 0.95));
-  --glass-blur: none;
-  --shadow-node: 0 3px 0 rgba(200, 80, 10, 0.25);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  :root {
-    --glass: var(--glass-solid);
-    --glass-blur: none;
-  }
+  /* Iguales en todas las estéticas: van sobre colores elegidos por el usuario o en el editor táctil, siempre oscuro */
+  --swatch-ink: #1b2838;
+  --studio-bg: #3d2212;
+  --on-dark: #ffffff; /* texto sobre --scrim y --toast-bg */
 }
 
 .border-soft {
   border-color: var(--line);
 }
 
-/* Ventanas, paneles y barras sobre el lienzo. El desenfoque atrapa a los hijos con position: fixed */
+/* Ventanas, paneles y barras sobre el lienzo. El desenfoque atrapa a los hijos con position: fixed,
+   por eso la cabecera (.app-header) no lo lleva */
 .bg-surface,
-.glass-bar,
+.app-header,
 .modal-window {
-  background: var(--glass);
-  border: 2px solid var(--frame);
-  box-shadow: var(--bevel), var(--shadow-window);
+  background: var(--surface-bg);
+  border: var(--border-w) solid var(--frame);
+  box-shadow: var(--surface-shadow);
 }
 
 .bg-surface {
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  backdrop-filter: var(--surface-blur);
 }
 
-/* Opaca: dentro de <dialog> no llega el desenfoque y sobre el velo el cristal se vería gris */
+.app-header {
+  background: var(--bar-bg);
+  box-shadow: var(--bar-shadow);
+}
+
+/* Opaca: dentro de <dialog> no llega el desenfoque y sobre el velo un fondo translúcido se vería gris */
 .modal-window {
-  background: var(--glass-solid);
+  background: var(--modal-bg);
+  box-shadow: var(--modal-shadow);
 }
 
 .modal-header {
-  background: var(--gloss), var(--gel);
+  background: var(--header-bg);
   color: var(--on-accent);
   text-shadow: var(--on-accent-shadow);
-  border-bottom: 2px solid var(--frame);
-  border-radius: 22px 22px 0 0;
-  box-shadow: 0 1px 0 rgba(232, 93, 4, 0.35);
+  border-bottom: var(--border-w) solid var(--frame);
+  border-radius: var(--radius-header);
+  box-shadow: var(--header-shadow);
 }
 
 .bg-accent,
 .console-tile-accent {
-  background: var(--gloss), var(--gel);
+  background: var(--accent-bg);
   color: var(--on-accent);
   text-shadow: var(--on-accent-shadow);
-  border: 2px solid var(--frame);
+  border: var(--border-w) solid var(--frame);
   background-origin: border-box;
-  box-shadow: var(--bevel), var(--shadow-accent);
+  box-shadow: var(--accent-shadow);
 }
 
 .console-tile {
-  border-radius: 16px;
-  background: linear-gradient(180deg, #ffffff 48%, #fff1dc);
-  border: 2px solid var(--frame);
-  box-shadow: var(--bevel), var(--shadow-tile);
+  border-radius: var(--radius-button);
+  background: var(--button-bg);
+  border: var(--border-w) solid var(--frame);
+  box-shadow: var(--button-shadow);
 }
 
 .tile-pill {
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
 }
 
 .console-tile,
@@ -131,11 +74,11 @@
 
 @media (hover: hover) {
   .console-tile:hover:not(:disabled) {
-    background: linear-gradient(180deg, #ffffff 30%, #ffe3b8);
+    background: var(--button-bg-hover);
   }
 
   .console-tile-accent:hover:not(:disabled) {
-    background: var(--gloss), linear-gradient(180deg, #ffc44d, #ffa62b 20%, #ff7a14 52%, #f0660a);
+    background: var(--accent-bg-hover);
     background-origin: border-box;
   }
 }
@@ -143,12 +86,18 @@
 /* La sombra se comprime de golpe: solo se anima transform */
 .console-tile:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: var(--bevel), var(--shadow-tile-pressed);
+  box-shadow: var(--button-shadow-pressed);
 }
 
 .console-tile-accent:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: var(--bevel), var(--shadow-accent-pressed);
+  box-shadow: var(--accent-shadow-pressed);
+}
+
+/* Botones planos de las barras (BarButton, Dock) con la opción activa */
+.bar-button.is-active {
+  background: var(--selected);
+  border-color: var(--accent-ink);
 }
 
 .text-ink {
@@ -171,14 +120,8 @@
   background: var(--scrim);
 }
 
-/* Lienzo luminoso: el naranja solo asoma en las esquinas */
 .graph-canvas {
-  background:
-    radial-gradient(circle at 0% 0%, rgba(255, 165, 60, 0.14), transparent 30%),
-    radial-gradient(circle at 100% 0%, rgba(255, 165, 60, 0.14), transparent 30%),
-    radial-gradient(circle at 0% 100%, rgba(255, 165, 60, 0.14), transparent 30%),
-    radial-gradient(circle at 100% 100%, rgba(255, 165, 60, 0.14), transparent 30%),
-    linear-gradient(180deg, #fff8ee, #fffdf9);
+  background: var(--canvas-bg);
 }
 
 /* Se aplica al <Background> de React Flow, que mueve la trama con el lienzo */
@@ -186,15 +129,24 @@
   fill: var(--canvas-dot);
 }
 
-/* Fichas del lienzo: marco blanco de pegatina y aro de selección. Todo por fuera, sin cambiar el tamaño del nodo */
+/* Fichas del lienzo. Marco y aro van por fuera, sin cambiar el tamaño del nodo.
+   El color elegido por el usuario llega en línea y gana al de .person-frame */
+.person-frame {
+  background: var(--person-line);
+}
+
+.person-node.is-selected .person-frame {
+  background: var(--person-line-selected);
+}
+
 .node-tile {
-  box-shadow: 0 0 0 2.5px var(--frame), 0 0 0 3.5px rgba(232, 93, 4, 0.4), var(--shadow-node);
+  box-shadow: var(--person-shadow);
 }
 
 .node-tile.is-selected {
   outline: 4px solid var(--ring-color);
   outline-offset: 4px;
-  box-shadow: 0 0 0 2.5px var(--frame), 0 0 0 4.5px var(--ring-line);
+  box-shadow: var(--person-shadow-selected);
 }
 
 .text-ring {
@@ -204,21 +156,21 @@
 }
 
 .node-label {
-  background: linear-gradient(180deg, #ffffff 50%, #fff3e0);
+  background: var(--label-bg);
   border: 1px solid var(--frame);
-  box-shadow: var(--rim), 0 2px 0 rgba(232, 93, 4, 0.16);
+  box-shadow: var(--label-shadow);
 }
 
 /* Marco, relieve y aro para las formas recortadas (Silhouette.tsx) y los grupos, con trazos en vez de sombra */
 .silhouette-relief {
-  fill: rgba(200, 80, 10, 0.3);
-  stroke: rgba(200, 80, 10, 0.3);
+  fill: var(--person-relief);
+  stroke: var(--person-relief);
   stroke-width: 5px;
 }
 
 .silhouette-edge {
-  fill: #f6b27c;
-  stroke: #f6b27c;
+  fill: var(--person-edge);
+  stroke: var(--person-edge);
   stroke-width: 7px;
 }
 
@@ -248,16 +200,29 @@
   stroke-width: 9px;
 }
 
-/* Banda blanca continua bajo el trazo de color del grupo */
+/* Banda continua bajo el trazo de color del grupo */
 .cluster-relief {
   fill: none;
   stroke: var(--frame);
   stroke-width: 7px;
 }
 
-/* Trazo de los grupos sin color propio. Por CSS: el PDF lee el atributo, que no cambia */
-.cluster-stroke {
-  stroke: var(--orange-400);
+/* Grupos sin color propio. Por CSS: el PDF lee los atributos, que no cambian */
+.group-shape.is-plain {
+  fill: var(--group-fill);
+  stroke: var(--group-line);
+}
+
+.group-shape.is-plain.is-selected {
+  fill: var(--group-fill-selected);
+  stroke: var(--group-line-selected);
+}
+
+.group-title {
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--group-title-line);
+  border-radius: var(--radius-pill);
 }
 
 .cluster-ring {
@@ -275,6 +240,32 @@
   stroke-width: 10px;
 }
 
+/* Trazo de contraste bajo la línea de la unión, para lienzos en los que su color no destaca */
+.edge-casing {
+  fill: none;
+  stroke: var(--edge-casing);
+  pointer-events: none;
+}
+
+/* El color va en línea: es el de la relación y el PDF lo lee de ahí */
+.edge-label {
+  text-shadow: var(--edge-label-halo);
+}
+
+.edge-guide {
+  stroke: var(--edge-guide);
+  stroke-opacity: 0.6;
+}
+
+.edge-handle {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--handle-bg);
+  border: 3px solid var(--edge-guide);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
 @keyframes pop-in {
   from {
     opacity: 0;
@@ -286,7 +277,7 @@
   animation: pop-in 0.18s ease-out;
 }
 
-/* Foco de teclado: línea oscura pegada al control y aro naranja por fuera.
+/* Foco de teclado: línea oscura pegada al control y aro de color por fuera.
    El texto que se edita sobre el lienzo (.tb-edit) queda fuera: ahí manda el cursor. */
 :focus-visible:not(.tb-edit) {
   outline: 3px solid var(--ring-color);

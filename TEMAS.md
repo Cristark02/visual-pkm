@@ -7,7 +7,7 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 | Bloque | Contenido | Depende de | Estado |
 |---|---|---|---|
 | 1A | Motor `data-style` / `data-palette`, persistencia y selector | — | Hecho |
-| 1B | Tokens por función: quitar los colores y formas escritos a mano | 1A | Pendiente |
+| 1B | Tokens por función: quitar los colores y formas escritos a mano | 1A | Hecho (falta comparar en pantalla) |
 | 2A | Anatomía `saas` con `light` y `dark` | 1B | Pendiente |
 | 2B | Las 8 paletas de IDE | 2A | Pendiente |
 | 3 | Anatomía `dorfic` | 1B | Pendiente |
@@ -18,7 +18,7 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 
 Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
 
-**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 1B.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
+**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 2A.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
 
 ## Punto de partida
 
@@ -31,7 +31,7 @@ Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dep
 
 | Encargo | En el código |
 |---|---|
-| `TopBar` | Las dos `<header>` de `src/App.tsx` (táctil y escritorio), clase `.glass-bar` |
+| `TopBar` | Las dos `<header>` de `src/App.tsx` (táctil y escritorio), clase `.app-header` |
 | `BottomDock` | `src/components/Toolbar.tsx` (ratón) y `src/components/touch/Dock.tsx` (táctil) |
 | `PersonNode` | `src/components/nodes/IndividualNode.tsx` + `Silhouette.tsx` |
 | `GroupNode` | `src/components/nodes/ClusterNode.tsx` |
@@ -39,11 +39,11 @@ Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dep
 | Modales | `src/components/Modal.tsx` (marco común), `SearchModal.tsx`, `GoogleDriveModal.tsx` y el de cierre en `App.tsx` |
 
 **Lo que ya ayuda**
-- `src/theme/tokens.css` concentra los colores y el material.
-- Las superficies ya usan pocas clases comunes: `bg-surface`, `glass-bar`, `modal-window`, `modal-header`, `console-tile`, `console-tile-accent`, `tile-pill`, `bg-accent`, `node-tile`, `node-label`.
+- `src/theme/tokens.css` reúne las clases comunes y `src/theme/styles/dorfic.css`, los colores y el material.
+- Las superficies ya usan pocas clases comunes: `bg-surface`, `app-header`, `modal-window`, `modal-header`, `console-tile`, `console-tile-accent`, `tile-pill`, `bg-accent`, `node-tile`, `node-label`.
 - `src/theme/classes.ts` reúne campos y tarjetas.
 
-**Lo que estorba** (se resuelve en 1B)
+**Lo que estorbaba** (resuelto en 1B)
 - Los tokens tienen nombre de color (`--orange-100`, `--cream`), no de función. Muchos `.tsx` usan `bg-orange-50`, `bg-orange-100` o `border-orange-300` directamente.
 - Las esquinas son utilidades de Tailwind (`rounded-2xl`...). Las de la escala se cambian con sus variables `--radius-*`, pero `rounded-full` y `rounded-[30px]` no dependen de ellas.
 - Hay naranjas fijos en JavaScript: `miniMapNodeColor` y `maskColor` (`GraphCanvas.tsx`), guías y tiradores (`ParallelEdge.tsx`) y colores por defecto (`IndividualNode.tsx`, `ClusterNode.tsx`).
@@ -62,7 +62,7 @@ Los selectores siempre van combinados: `[data-style="saas"][data-palette="nord"]
 
 ```
 src/theme/
-  tokens.css        contrato de tokens y clases comunes
+  tokens.css        clases comunes, que solo usan nombres por función
   theme.ts          listas, validación, lectura/escritura y aplicación a <html>
   useTheme.ts       store pequeño de Zustand (estética y paleta)
   styles/           saas.css, dorfic.css, aero.css, win95.css
@@ -70,19 +70,21 @@ src/theme/
 src/components/AppearanceModal.tsx   selector, sobre Modal.tsx
 ```
 
-### Contrato de tokens (se fija en 1B)
+### Contrato de tokens
 
-Los componentes solo usan estos nombres; cada estética les da valor.
+Los componentes solo usan estos nombres; cada estética les da valor. La lista completa es la de `styles/dorfic.css`; aquí van los principales.
 
 | Grupo | Tokens |
 |---|---|
-| Superficies | `--canvas`, `--panel`, `--panel-raised`, `--hover`, `--selected` |
+| Superficies | `--canvas`, `--panel`, `--panel-raised`, `--panel-tint`, `--panel-strong`, `--hover`, `--hover-strong`, `--selected`, `--scrim`, `--toast-bg` |
 | Texto | `--ink`, `--muted-ink`, `--accent-ink`, `--danger-ink` |
 | Acento | `--accent`, `--on-accent` |
 | Bordes | `--line`, `--field-line`, `--frame`, `--ring-color`, `--ring-line` |
-| Forma | `--radius-*` de Tailwind, `--radius-pill`, `--border-w` |
-| Material | `--surface-bg`, `--bar-bg`, `--button-bg`, `--accent-bg`, `--header-bg` y sus sombras |
-| Lienzo | `--canvas-dot`, `--edge-casing`, `--edge-label-halo`, `--minimap-node`, `--minimap-mask` |
+| Forma | `--radius-*` de Tailwind, `--radius-pill`, `--radius-bar`, `--radius-toolbar`, `--radius-button`, `--radius-controls`, `--radius-header`, `--border-w` |
+| Material | `--surface-bg`, `--surface-blur`, `--bar-bg`, `--modal-bg`, `--button-bg`, `--accent-bg`, `--header-bg`, sus sombras y sus variantes `-hover` y `-pressed` |
+| Lienzo | `--canvas-bg`, `--canvas-dot`, `--selection-bg`, `--handle-bg`, `--minimap-node`, `--minimap-group`, `--minimap-mask` |
+| Nodos y uniones | `--person-*`, `--label-*`, `--group-*`, `--edge-casing`, `--edge-label-halo`, `--edge-guide` |
+| Fijos (en `tokens.css`) | `--swatch-ink`, `--studio-bg`, `--on-dark` |
 | Letra | `--font-ui` |
 
 ### Reglas
@@ -99,7 +101,7 @@ Los componentes solo usan estos nombres; cada estética les da valor.
 
 `src/lib/pdfExporter.ts` lee el DOM del lienzo. Para no romperlo:
 
-- **Grupos:** lee el primer `svg g` del nodo (atributos `fill`, `stroke`, `stroke-width`, `stroke-dasharray`) y el `h3`. No poner otro `<g>` antes ni quitar el `h3`. Los cambios de aspecto van por CSS, que gana al atributo sin modificarlo, como ya hace `.cluster-stroke`.
+- **Grupos:** lee el primer `svg g` del nodo (atributos `fill`, `stroke`, `stroke-width`, `stroke-dasharray`) y el `h3`. No poner otro `<g>` antes ni quitar el `h3`. Los cambios de aspecto van por CSS, que gana al atributo sin modificarlo, como ya hace `.group-shape.is-plain`.
 - **Uniones:** clona el SVG con sus estilos en línea. Una `var(--...)` en línea llegaría al PDF sin resolver: ahí se deja el color real. Lo que sea solo de pantalla lleva `data-export-ignore`.
 - **Nombres de relación:** lee `style.color` y el primer `translate(x, y)` de `style.transform`. No moverlos a una clase.
 - **Personas:** toma la primera `<img>` del nodo como foto. Los adornos no pueden ser una `<img>` anterior.
@@ -147,20 +149,28 @@ Otras:
 
 ## Bloque 1B: tokens por función
 
-**Estado:** Pendiente
+**Estado:** Hecho (2026-12-24), salvo la comparación en pantalla
 **Objetivo:** que una estética pueda cambiarlo todo desde su CSS. También sin cambios visibles.
 **Archivos:** `tokens.css`, `index.css`, `classes.ts`, `styles/dorfic.css` (nuevo) y los `.tsx` con colores o formas fijos.
 
-- [ ] Definir el contrato de tokens y mover los valores actuales a `styles/dorfic.css`.
-- [ ] Sustituir en `.tsx` y `classes.ts` los `bg-orange-*`, `border-orange-*` y `text-orange-*` por tokens de función.
-- [ ] Revisar los `bg-white` y `text-white`: se quedan los de Studio y los que van sobre un color elegido por el usuario.
-- [ ] Esquinas: `rounded-full` y `rounded-[...]` de botones y barras pasan a `--radius-pill` o a clases comunes. Los círculos de color siguen redondos.
-- [ ] Clases con nombre para lo que cada estética redibuja: persona, grupo, título de grupo, botón de barra (`dockItem`, `BarButton`), cabecera y nombre de relación.
-- [ ] `ParallelEdge.tsx`: halo del nombre, guías y tiradores por token. Añadir el trazo de contraste bajo la línea (`--edge-casing`, con `data-export-ignore`), transparente por ahora.
-- [ ] Minimapa por token.
-- [ ] Capturas de antes y después, a 1280px y 360px.
+- [x] Definir el contrato de tokens y mover los valores actuales a `styles/dorfic.css`.
+- [x] Sustituir en `.tsx` y `classes.ts` los `bg-orange-*`, `border-orange-*` y `text-orange-*` por tokens de función.
+- [x] Revisar los `bg-white` y `text-white`: se quedan los de Studio y los que van sobre un color elegido por el usuario.
+- [x] Esquinas: `rounded-full` y `rounded-[...]` de botones y barras pasan a `--radius-pill` o a clases comunes. Los círculos de color siguen redondos.
+- [x] Clases con nombre para lo que cada estética redibuja: persona, grupo, título de grupo, botón de barra (`dockItem`, `BarButton`), cabecera y nombre de relación.
+- [x] `ParallelEdge.tsx`: halo del nombre, guías y tiradores por token. Añadir el trazo de contraste bajo la línea (`--edge-casing`, con `data-export-ignore`), transparente por ahora.
+- [x] Minimapa por token.
+- [ ] Capturas de antes y después, a 1280px y 360px. **Sin hacer:** el script con Chrome se colgó y se canceló. Los valores se han trasladado uno a uno y pasan `tsc` y los tests, pero nadie ha visto el resultado en el navegador ni ha comparado el PDF.
 
 **Terminado cuando:** las capturas coinciden y no quedan utilidades `*-orange-*` en `src/`. Si no cabe en una sesión, cortar por carpetas: primero interfaz, después nodos y uniones.
+
+**Para los bloques siguientes**
+- Una estética nueva es un archivo `styles/<nombre>.css` con todos los nombres de `styles/dorfic.css` (menos los "internos") bajo `[data-style="<nombre>"]`, más su `@import` en `index.css`. Un nombre sin valor no avisa: ese color o sombra desaparece.
+- Los ajustes para táctil van en `[data-style="<nombre>"].touch-ui`. Los de `prefers-reduced-transparency` tienen que repetir ese selector o pierden en móvil.
+- Clases para redibujar piezas: `app-header`, `app-toolbar`, `modal-header`, `bar-button` (con `is-active`), `person-node`, `person-frame`, `person-photo`, `node-label`, `group-shape` (con `is-plain` si no tiene color propio), `group-title`, `edge-casing`, `edge-label`, `edge-handle`.
+- `--edge-casing` vale `none` en `dorfic`: el trazo ya está en cada unión, 4px más ancho que la línea, y no se pinta.
+- Siguen a mano a propósito: las miniaturas del selector, el fondo blanco tras las fotos, la paleta que elige el usuario, Studio y los atributos del grupo que lee el PDF.
+- `button.rounded-full` da los 44px táctiles a los círculos de color en `index.css`: no cambiar esa clase en ellos.
 
 ## Bloque 2A: anatomía `saas` (`light` y `dark`)
 
@@ -354,3 +364,4 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 |---|---|---|---|
 | 2026-12-23 | — | Plan inicial | `383eabd` |
 | 2026-12-23 | 1A | Motor, persistencia en `localStorage`, script en `index.html` y selector con tres accesos. Sin cambios de aspecto, salvo los botones nuevos | el que añade esta línea |
+| 2026-12-24 | 1B | Contrato de tokens, valores en `styles/dorfic.css` y clases con nombre para nodos, uniones y barras. Sin comparación visual | el que añade esta línea |

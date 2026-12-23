@@ -215,7 +215,7 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
             />
             <circle
               cx={geo.mid[0]} cy={geo.mid[1]} r={9}
-              fill="var(--paper)" stroke="var(--ring-line)" strokeWidth={2.5}
+              fill="var(--panel)" stroke="var(--ring-line)" strokeWidth={2.5}
               className="nodrag nopan arrow-handle"
               style={{ pointerEvents: 'all', touchAction: 'none' }}
               onPointerDown={bendDown} onPointerMove={bendMove} onPointerUp={bendUp} onPointerCancel={bendUp}

@@ -141,7 +141,7 @@ export function PersonProperties({ node }: PersonPropertiesProps) {
             Fecha de nacimiento
           </label>
           {calculatedAge !== null && (
-            <span className="text-xs font-extrabold text-ink bg-orange-100 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-extrabold text-ink bg-(--panel-strong) px-2 py-0.5 rounded-(--radius-pill)">
               {calculatedAge} años
             </span>
           )}

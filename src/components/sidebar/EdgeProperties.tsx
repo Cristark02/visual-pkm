@@ -75,7 +75,7 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
       )}
 
       {/* Curvatura en lienzo */}
-      <div className="bg-(--paper) border border-soft rounded-2xl p-4 flex items-center justify-between gap-3">
+      <div className="bg-(--panel) border border-soft rounded-2xl p-4 flex items-center justify-between gap-3">
         <p className="text-xs text-muted leading-snug">
           Arrastra los <span className="font-bold text-ink">dos puntos</span> de la línea en el lienzo para doblarla a tu gusto.
         </p>
@@ -163,7 +163,7 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
           />
         </div>
 
-        <div className="h-52 overflow-y-auto bg-(--paper) border border-soft rounded-xl touch-pan-y">
+        <div className="h-52 overflow-y-auto bg-(--panel) border border-soft rounded-xl touch-pan-y">
           {DEFAULT_TAXONOMY.map(cat => {
             const filtered = cat.relationships.filter(r =>
               r.id.toLowerCase().includes(searchTerm.toLowerCase())
@@ -172,7 +172,7 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
 
             return (
               <div key={cat.name} className="border-b border-soft last:border-0">
-                <div className="px-3 py-1.5 bg-orange-50 text-xs font-extrabold text-muted uppercase tracking-wider sticky top-0 z-10">
+                <div className="px-3 py-1.5 bg-(--panel-tint) text-xs font-extrabold text-muted uppercase tracking-wider sticky top-0 z-10">
                   {cat.name}
                 </div>
                 {filtered.map(rel => (
@@ -194,8 +194,8 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
                     }}
                     className={`w-full min-h-10 flex items-center px-3 text-left cursor-pointer text-sm text-ink scroll-mt-8 focus-inset ${
                       edge.semanticRelationshipType === rel.id
-                        ? 'bg-orange-100 font-bold'
-                        : 'hover:bg-orange-50'
+                        ? 'bg-(--selected) font-bold'
+                        : 'hover:bg-(--hover)'
                     }`}
                   >
                     <LinePreview id={rel.id} />

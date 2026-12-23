@@ -25,7 +25,7 @@ const ToolButton = ({ label, icon: Icon, onClick, danger = false }: { label: str
     onClick={onClick}
     title={label}
     aria-label={label}
-    className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center hover:bg-orange-100 active:bg-orange-100 active:translate-y-px cursor-pointer ${danger ? 'text-danger' : 'text-ink'}`}
+    className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center hover:bg-(--hover-strong) active:bg-(--hover-strong) active:translate-y-px cursor-pointer ${danger ? 'text-danger' : 'text-ink'}`}
   >
     <Icon size={18} />
   </button>
@@ -50,7 +50,7 @@ const SelectionToolbar = () => {
   return (
     <div className="absolute inset-x-2 top-2 z-30 flex justify-center pointer-events-none select-none">
       <div role="toolbar" aria-label="Acciones de la selección" className="selection-toolbar pointer-events-auto bg-surface rounded-3xl px-2 py-1.5 flex flex-wrap items-center justify-center gap-1 max-w-full">
-        <span role="status" className="text-xs font-extrabold text-ink px-2 py-1 bg-orange-100 rounded-lg whitespace-nowrap">
+        <span role="status" className="text-xs font-extrabold text-ink px-2 py-1 bg-(--panel-strong) rounded-lg whitespace-nowrap">
           {selectedIds.length} seleccionados
         </span>
 

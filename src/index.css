@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./theme/tokens.css";
+@import "./theme/styles/dorfic.css";
 
 html, body, #root {
   width: 100%;
@@ -7,12 +8,12 @@ html, body, #root {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: var(--cream);
+  background-color: var(--canvas);
   color: var(--ink);
-  font-family: "Nunito Sans", "Segoe UI Variable", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-ui);
 }
 
-* { scrollbar-width: thin; scrollbar-color: #dc9a5e transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
 
 .react-flow__edgelabel-renderer { z-index: 1000 !important; }
 
@@ -54,25 +55,28 @@ html, body { overscroll-behavior: none; }
 /* React Flow carga su hoja después de esta: .react-flow delante para ganarle en especificidad */
 .react-flow .canvas-controls,
 .react-flow .canvas-minimap {
-  border: 2px solid var(--frame);
-  border-radius: 14px;
+  border: var(--border-w) solid var(--frame);
+  border-radius: var(--radius-controls);
   overflow: hidden;
-  background: var(--paper);
-  box-shadow: var(--shadow-window);
+  background: var(--panel);
+  box-shadow: var(--controls-shadow);
 }
 .react-flow .canvas-controls .react-flow__controls-button {
   width: 22px; height: 22px;
-  background: var(--paper); border-bottom-color: var(--line); fill: var(--ink);
+  background: var(--panel); border-bottom-color: var(--line); fill: var(--ink);
 }
 .react-flow .canvas-controls .react-flow__controls-button:last-child { border-bottom: 0; }
-.react-flow .canvas-controls .react-flow__controls-button:hover { background: var(--orange-100); }
+.react-flow .canvas-controls .react-flow__controls-button:hover { background: var(--hover-strong); }
 /* El contenedor recorta lo que sobresale: aquí el foco va hacia dentro */
 .react-flow .canvas-controls .react-flow__controls-button:focus-visible {
   outline-offset: -5px; box-shadow: inset 0 0 0 2px var(--ring-line);
 }
+.react-flow .canvas-minimap .react-flow__minimap-node { fill: var(--minimap-node); }
+.react-flow .canvas-minimap .react-flow__minimap-node.is-group { fill: var(--minimap-group); }
+.react-flow .canvas-minimap .react-flow__minimap-mask { fill: var(--minimap-mask); }
 .react-flow .react-flow__selection,
 .react-flow .react-flow__nodesselection-rect {
-  background: rgba(255, 159, 28, 0.14);
+  background: var(--selection-bg);
   border: 1px dashed var(--ring-line);
 }
 
@@ -126,7 +130,7 @@ html, body { overscroll-behavior: none; }
 .studio-open .react-flow { background: #140f0c; }
 .studio-open .react-flow__minimap, .studio-open .react-flow__controls { display: none; }
 
-/* Tiradores de tamaño propios (ResizeHandles) con estética DORFIC */
+/* Tiradores de tamaño propios (ResizeHandles) */
 .rz-handle {
   position: absolute;
   width: calc(44px / var(--rf-zoom, 1));
@@ -137,8 +141,8 @@ html, body { overscroll-behavior: none; }
 }
 .rz-dot {
   width: calc(16px / var(--rf-zoom, 1)); height: calc(16px / var(--rf-zoom, 1));
-  border-radius: 50%; background: #fff; box-sizing: border-box;
-  border: calc(3px / var(--rf-zoom, 1)) solid var(--orange-500); box-shadow: 0 0 0 calc(1.5px / var(--rf-zoom, 1)) var(--ring-line);
+  border-radius: 50%; background: var(--handle-bg); box-sizing: border-box;
+  border: calc(3px / var(--rf-zoom, 1)) solid var(--accent); box-shadow: 0 0 0 calc(1.5px / var(--rf-zoom, 1)) var(--ring-line);
 }
 .touch-ui .rz-dot { width: calc(22px / var(--rf-zoom, 1)); height: calc(22px / var(--rf-zoom, 1)); }
 .touch-ui .rz-handle { width: calc(52px / var(--rf-zoom, 1)); height: calc(52px / var(--rf-zoom, 1)); }
@@ -152,7 +156,7 @@ html, body { overscroll-behavior: none; }
 .rz-rotate-btn {
   display: block; box-sizing: border-box;
   width: calc(34px / var(--rf-zoom, 1)); height: calc(34px / var(--rf-zoom, 1));
-  padding: calc(5px / var(--rf-zoom, 1)); border-radius: 50%; background: #fff;
+  padding: calc(5px / var(--rf-zoom, 1)); border-radius: 50%; background: var(--handle-bg);
   box-shadow: 0 0 0 calc(1.5px / var(--rf-zoom, 1)) var(--ring-line);
 }
 .touch-ui .rz-rotate-btn { width: calc(40px / var(--rf-zoom, 1)); height: calc(40px / var(--rf-zoom, 1)); padding: calc(6px / var(--rf-zoom, 1)); }

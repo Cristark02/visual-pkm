@@ -42,7 +42,7 @@ export function ClusterProperties({ node }: ClusterPropertiesProps) {
         className={FIELD}
       />
 
-      <label className="flex items-center gap-2 cursor-pointer min-h-11 px-2.5 py-2 rounded-xl border border-soft hover:bg-orange-50">
+      <label className="flex items-center gap-2 cursor-pointer min-h-11 px-2.5 py-2 rounded-xl border border-soft hover:bg-(--hover)">
         <input
           type="checkbox"
           checked={node.data.isChainLinked || false}
@@ -84,14 +84,14 @@ export function ClusterProperties({ node }: ClusterPropertiesProps) {
                     <div className="flex items-center gap-2 min-w-0">
                       <div
                         className="w-2.5 h-2.5 rounded-full shrink-0 border border-soft"
-                        style={{ backgroundColor: member.data.color || '#f97316' }}
+                        style={{ backgroundColor: member.data.color || 'var(--minimap-node)' }}
                       />
                       <span className="truncate">{mName}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRemoveMember(member)}
-                      className="min-h-8 px-2 text-xs font-bold text-ink rounded-lg hover:bg-orange-100 shrink-0 cursor-pointer"
+                      className="min-h-8 px-2 text-xs font-bold text-ink rounded-lg hover:bg-(--hover-strong) shrink-0 cursor-pointer"
                       aria-label={`Quitar a ${mName} del grupo`}
                     >
                       Quitar

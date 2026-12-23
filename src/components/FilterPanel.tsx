@@ -70,7 +70,7 @@ const FilterPanel = ({ touch = false }: FilterPanelProps) => {
       return {
         name: cat.name,
         count,
-        color: cat.relationships[0]?.color || '#f97316',
+        color: cat.relationships[0]?.color || 'var(--minimap-node)',
       };
     }),
     ...(unknownCount > 0
@@ -82,7 +82,7 @@ const FilterPanel = ({ touch = false }: FilterPanelProps) => {
 
   const tabClass = (active: boolean) =>
     `min-h-10 rounded-xl text-xs font-extrabold text-ink flex items-center justify-center gap-1.5 cursor-pointer border ${
-      active ? 'bg-(--paper) border-(--accent-ink)' : 'border-transparent hover:bg-orange-50'
+      active ? 'bg-(--panel) border-(--accent-ink)' : 'border-transparent hover:bg-(--hover)'
     }`;
   const rowHeight = touch ? 'min-h-12' : 'min-h-10';
 
@@ -108,13 +108,13 @@ const FilterPanel = ({ touch = false }: FilterPanelProps) => {
           type="button"
           onClick={close}
           aria-label="Cerrar filtros"
-          className="w-11 h-11 -my-1 -mr-2 flex items-center justify-center text-ink hover:bg-orange-100 rounded-xl active:translate-y-px cursor-pointer"
+          className="w-11 h-11 -my-1 -mr-2 flex items-center justify-center text-ink hover:bg-(--hover-strong) rounded-xl active:translate-y-px cursor-pointer"
         >
           <X size={18} />
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-1 p-1 bg-orange-100 rounded-2xl mt-3 shrink-0">
+      <div className="grid grid-cols-2 gap-1 p-1 bg-(--panel-strong) rounded-2xl mt-3 shrink-0">
         <button type="button" onClick={() => setTab('relations')} aria-pressed={tab === 'relations'} className={tabClass(tab === 'relations')}>
           Relaciones {filterOn ? `(${selected.length})` : ''}
         </button>
@@ -154,13 +154,13 @@ const FilterPanel = ({ touch = false }: FilterPanelProps) => {
                     onClick={() => toggleFilterCategory(cat.name)}
                     aria-pressed={isSelected}
                     className={`w-full ${rowHeight} flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl text-sm font-bold text-ink text-left cursor-pointer border ${
-                      isSelected ? 'bg-orange-100 border-(--accent-ink)' : 'border-transparent hover:bg-orange-50'
+                      isSelected ? 'bg-(--selected) border-(--accent-ink)' : 'border-transparent hover:bg-(--hover)'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <span
                         className={`w-5 h-5 shrink-0 rounded-md flex items-center justify-center border ${
-                          isSelected ? 'bg-(--accent-ink) border-(--accent-ink) text-white' : 'border-(--field-line) bg-(--paper)'
+                          isSelected ? 'bg-(--accent-ink) border-(--accent-ink) text-(--on-accent)' : 'border-(--field-line) bg-(--panel)'
                         }`}
                       >
                         {isSelected && <Check size={14} strokeWidth={3} aria-hidden />}
