@@ -22,6 +22,41 @@ export function filterRefDate(adv: AdvancedFilterCriteria): string | undefined {
   return adv.temporalMode === 'atDate' && adv.atDate ? adv.atDate : undefined;
 }
 
+const categoryOf = (e: EdgeModel) =>
+  CATEGORY_BY_REL.get((e.semanticRelationshipType || '').toLowerCase()) ?? OTHER_CATEGORY;
+
+/** Con todas las categorías marcadas no se filtra nada. */
+function isCategoryFilterOn(edges: EdgeModel[], categories: string[] | null): categories is string[] {
+  return categories !== null && !(
+    DEFAULT_TAXONOMY.every(cat => categories.includes(cat.name)) &&
+    (categories.includes(OTHER_CATEGORY) || !edges.some(e => categoryOf(e) === OTHER_CATEGORY))
+  );
+}
+
+/** Grupo por el que se filtra; si se ha borrado, el criterio deja de aplicarse. */
+function activeClusterId(nodes: NodeModel[], adv: AdvancedFilterCriteria): string {
+  return adv.clusterId && nodes.some(n => n.id === adv.clusterId && n.type === 'cluster') ? adv.clusterId : '';
+}
+
+/** Número de criterios avanzados en uso. */
+export function countAdvancedFilters(nodes: NodeModel[], adv: AdvancedFilterCriteria): number {
+  return [
+    adv.gender, activeClusterId(nodes, adv), adv.nodeType,
+    adv.onlyWithoutPhoto, adv.onlyIsolated, adv.onlyWithBirthDate,
+    adv.temporalMode !== 'all',
+  ].filter(Boolean).length;
+}
+
+/** Número de filtros en uso; las categorías de relación cuentan como uno. */
+export function countActiveFilters(
+  nodes: NodeModel[],
+  edges: EdgeModel[],
+  categories: string[] | null,
+  adv: AdvancedFilterCriteria
+): number {
+  return countAdvancedFilters(nodes, adv) + (isCategoryFilterOn(edges, categories) ? 1 : 0);
+}
+
 /**
  * Combina (Y lógico) el filtro por categorías con los filtros avanzados.
  * Los criterios personales (género, foto, fecha, relaciones) solo afectan a personas;
@@ -34,14 +69,7 @@ export function computeGraphFilters(
   adv: AdvancedFilterCriteria
 ): GraphFilterResult {
   const refDate = filterRefDate(adv);
-  const categoryOf = (e: EdgeModel) =>
-    CATEGORY_BY_REL.get((e.semanticRelationshipType || '').toLowerCase()) ?? OTHER_CATEGORY;
-
-  // Con todas las categorías marcadas no se filtra nada
-  const categoryFilterOn = categories !== null && !(
-    DEFAULT_TAXONOMY.every(cat => categories.includes(cat.name)) &&
-    (categories.includes(OTHER_CATEGORY) || !edges.some(e => categoryOf(e) === OTHER_CATEGORY))
-  );
+  const categoryFilterOn = isCategoryFilterOn(edges, categories);
   const edgeFilterOn = categoryFilterOn || adv.temporalMode !== 'all';
 
   const edgeMatches = (e: EdgeModel) => {
@@ -60,8 +88,7 @@ export function computeGraphFilters(
     connected.add(e.targetNodeId);
   }
 
-  // Si el grupo elegido se ha borrado, el criterio deja de aplicarse
-  const clusterId = nodes.some(n => n.id === adv.clusterId && n.type === 'cluster') ? adv.clusterId : '';
+  const clusterId = activeClusterId(nodes, adv);
 
   const nodeMatches = (n: NodeModel) => {
     if (adv.nodeType && n.type !== adv.nodeType) return false;

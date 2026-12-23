@@ -75,6 +75,17 @@ describe('useKeyboardShortcuts', () => {
     expect(useStore.getState().selectedEntityId).toBeNull();
   });
 
+  it('Escape cierra los filtros antes de quitar la selección, también desde una casilla', () => {
+    renderHook(() => useKeyboardShortcuts(true));
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    document.body.append(box);
+    useUI.getState().setFilterOpen(true);
+    press('Escape', {}, box);
+    expect(useUI.getState().filterOpen).toBe(false);
+    expect(useUI.getState().selectedIds).toHaveLength(2);
+  });
+
   it('con el modal de Drive abierto solo responde Escape', () => {
     renderHook(() => useKeyboardShortcuts(true));
     useUI.getState().setCloudModalOpen(true);

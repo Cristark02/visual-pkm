@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, useRef, useMemo } from 'react';
 import ReactFlow, { 
   Background, 
-  Controls, 
   MiniMap,
   applyNodeChanges,
   applyEdgeChanges,
@@ -21,6 +20,7 @@ import type {
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { useStore } from '../store/useStore';
+import CanvasControls from './CanvasControls';
 import IndividualNode from './nodes/IndividualNode';
 import ClusterNode from './nodes/ClusterNode';
 import TextAnnotationNode from './nodes/TextAnnotationNode';
@@ -678,7 +678,7 @@ export default function GraphCanvas() {
         proOptions={{ hideAttribution: true }}
       >
         <Background className="canvas-dot-grid" gap={20} size={2} />
-        <Controls className="canvas-controls mb-16 sm:mb-0" />
+        <CanvasControls className="canvas-controls mb-16 sm:mb-0" />
         <MiniMap zoomable pannable className="canvas-minimap hidden sm:block" nodeColor={miniMapNodeColor} maskColor="rgba(36, 52, 71, 0.12)" ariaLabel="Minimapa" />
       </ReactFlow>
     </div>

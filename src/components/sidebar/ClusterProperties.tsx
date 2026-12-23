@@ -3,6 +3,7 @@ import { Users, Lock, Unlock, Unlink } from 'lucide-react';
 import type { NodeModel } from '../../types/store';
 import { useStore } from '../../store/useStore';
 import { useUI } from '../../store/useUI';
+import { CARD, CARD_TITLE, FIELD, FIELD_LABEL } from '../../theme/classes';
 
 interface ClusterPropertiesProps {
   node: NodeModel;
@@ -30,62 +31,59 @@ export function ClusterProperties({ node }: ClusterPropertiesProps) {
   };
 
   return (
-    <div className="bg-orange-50/55 border border-orange-200/70 rounded-2xl p-4 space-y-3 shrink-0 shadow-xs">
-      <span className="text-[11px] font-extrabold text-orange-700 uppercase tracking-wider block">
-        Propiedades del Grupo
-      </span>
+    <div className={CARD}>
+      <h3 className={CARD_TITLE}>Propiedades del Grupo</h3>
       <input
         type="text"
         value={node.data.semanticLabel || ''}
         onChange={e => updateNodeData(node.id, { semanticLabel: e.target.value })}
         placeholder="Nombre del Grupo"
-        className="w-full px-3 py-2 text-sm bg-white/95 border border-orange-200/80 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none transition-all shadow-xs text-[#3b2418]"
+        aria-label="Nombre del grupo"
+        className={FIELD}
       />
 
-      <label className="flex items-center gap-2 cursor-pointer bg-white p-2.5 rounded-xl border border-orange-200/70 shadow-xs hover:bg-orange-50/40 transition-colors">
+      <label className="flex items-center gap-2 cursor-pointer min-h-11 px-2.5 py-2 rounded-xl border border-soft hover:bg-orange-50">
         <input
           type="checkbox"
           checked={node.data.isChainLinked || false}
           onChange={e => updateNodeData(node.id, { isChainLinked: e.target.checked })}
-          className="w-4 h-4 accent-orange-500 rounded border-gray-300"
+          className="w-5 h-5 shrink-0 accent-(--accent-ink)"
         />
         {node.data.isChainLinked ? (
-          <Lock size={14} className="text-orange-600" />
+          <Lock size={16} className="text-accent-ink shrink-0" aria-hidden />
         ) : (
-          <Unlock size={14} className="text-[#8b6f5c]" />
+          <Unlock size={16} className="text-muted shrink-0" aria-hidden />
         )}
-        <span className="text-xs font-bold text-[#3b2418] uppercase tracking-wider">
-          Vincular Arrastre (Candado)
+        <span className="text-sm font-bold text-ink">
+          Vincular arrastre (candado)
         </span>
       </label>
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label className="text-[10px] font-bold text-[#8b6f5c] uppercase tracking-wider">
-            Miembros ({clusterMembers.length})
-          </label>
+          <span className={FIELD_LABEL}>Miembros ({clusterMembers.length})</span>
           {clusterMembers.length > 0 && (
             <button
               type="button"
               onClick={handleSelectMembers}
-              className="flex items-center gap-1 text-[10px] font-extrabold text-orange-700 hover:underline cursor-pointer"
+              className="flex items-center gap-1 min-h-8 px-1 rounded-lg text-xs font-extrabold whitespace-nowrap text-accent-ink hover:underline cursor-pointer"
             >
-              <Users size={11} /> Seleccionar miembros
+              <Users size={14} aria-hidden /> Seleccionar todos
             </button>
           )}
         </div>
 
-        <div className="bg-white/95 border border-orange-200/70 rounded-xl p-2.5 max-h-36 overflow-y-auto shadow-inner text-xs">
+        <div className="border border-soft rounded-xl p-2.5 max-h-44 overflow-y-auto text-sm">
           {clusterMembers.length > 0 ? (
             <ul className="space-y-1.5">
               {clusterMembers.map(member => {
                 const mId = member.data.identity;
                 const mName = mId?.alias || [mId?.givenName, mId?.familyName].filter(Boolean).join(' ') || 'Desconocido';
                 return (
-                  <li key={member.id} className="font-medium text-[#3b2418] flex items-center justify-between gap-2">
+                  <li key={member.id} className="font-medium text-ink flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <div
-                        className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
+                        className="w-2.5 h-2.5 rounded-full shrink-0 border border-soft"
                         style={{ backgroundColor: member.data.color || '#f97316' }}
                       />
                       <span className="truncate">{mName}</span>
@@ -93,8 +91,8 @@ export function ClusterProperties({ node }: ClusterPropertiesProps) {
                     <button
                       type="button"
                       onClick={() => handleRemoveMember(member)}
-                      className="text-[10px] font-bold text-[#8b6f5c] hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50 transition-colors shrink-0 cursor-pointer"
-                      title="Quitar del grupo"
+                      className="min-h-8 px-2 text-xs font-bold text-ink rounded-lg hover:bg-orange-100 shrink-0 cursor-pointer"
+                      aria-label={`Quitar a ${mName} del grupo`}
                     >
                       Quitar
                     </button>
@@ -103,7 +101,7 @@ export function ClusterProperties({ node }: ClusterPropertiesProps) {
               })}
             </ul>
           ) : (
-            <p className="text-[#8b6f5c] italic text-center py-1">No hay miembros en este grupo.</p>
+            <p className="text-muted text-center py-1">No hay miembros en este grupo.</p>
           )}
         </div>
       </div>
@@ -111,9 +109,9 @@ export function ClusterProperties({ node }: ClusterPropertiesProps) {
       <button
         type="button"
         onClick={() => dissolveCluster(node.id)}
-        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-[#8b6f5c] hover:text-red-600 bg-white hover:bg-red-50 border border-orange-200/70 rounded-xl transition-colors cursor-pointer"
+        className="console-tile w-full min-h-10 flex items-center justify-center gap-1.5 px-3 text-xs font-bold text-ink cursor-pointer"
       >
-        <Unlink size={13} /> Disolver grupo (mantiene personas)
+        <Unlink size={16} aria-hidden /> Disolver grupo (mantiene personas)
       </button>
     </div>
   );

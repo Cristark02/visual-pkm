@@ -42,7 +42,7 @@ export default function Sidebar() {
   const subtitle = isEdge ? 'Vínculo' : isIndividual ? 'Persona' : isCluster ? 'Grupo' : 'Anotación';
 
   return (
-    <div className="sidebar-panel h-full w-full bg-surface backdrop-blur-xl flex flex-col transform transition-all duration-300">
+    <div className="sidebar-panel h-full w-full bg-surface flex flex-col">
       <EntityHeader
         title={title}
         subtitle={subtitle}

@@ -2,154 +2,75 @@ import { memo } from 'react';
 import { UserPlus, FolderPlus, Undo2, Redo2, Filter, Type, Image, MoveUpRight, Search } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { useUI } from '../store/useUI';
+import { FILTER_PANEL_ID, FILTER_TOGGLE_ID, useActiveFilterCount } from '../hooks/useActiveFilterCount';
 import { placeNode } from '../lib/placeNode';
 import type { NodeType } from '../types/store';
 
-interface ToolbarProps {
-  onToggleFilter?: () => void;
-  isFilterOpen?: boolean;
-}
+const ICON_TILE = 'console-tile w-10 h-10 shrink-0 flex items-center justify-center text-ink cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+const TILE = 'h-10 min-w-10 shrink-0 flex items-center justify-center gap-1.5 px-3 rounded-2xl text-sm font-bold whitespace-nowrap cursor-pointer';
+// Con el lienzo estrecho (panel abierto, ventana pequeña) quedan solo los iconos
+const TILE_TEXT = 'hidden @5xl:inline';
 
-const Toolbar = ({ onToggleFilter, isFilterOpen }: ToolbarProps) => {
+const ADD_BUTTONS: { type: NodeType; label: string; title: string; icon: typeof Type }[] = [
+  { type: 'cluster', label: 'Grupo', title: 'Añadir grupo', icon: FolderPlus },
+  { type: 'textAnnotation', label: 'Texto', title: 'Añadir texto flotante', icon: Type },
+  { type: 'imageAnnotation', label: 'Sticker', title: 'Añadir imagen / sticker flotante', icon: Image },
+  { type: 'arrowAnnotation', label: 'Flecha', title: 'Añadir flecha libre', icon: MoveUpRight },
+];
+
+const Toolbar = () => {
   const undo = useStore(s => s.undo);
   const redo = useStore(s => s.redo);
-  const pastCount = useStore(s => s.past.length);
-  const futureCount = useStore(s => s.future.length);
-  const activeFilterCategories = useStore(s => s.activeFilterCategories);
+  const canUndo = useStore(s => s.past.length > 0);
+  const canRedo = useStore(s => s.future.length > 0);
   const setSearchOpen = useUI(s => s.setSearchOpen);
-  const adv = useUI(s => s.advancedFilters);
-
-  const filterActive =
-    activeFilterCategories !== null ||
-    adv.gender !== '' ||
-    adv.clusterId !== '' ||
-    adv.nodeType !== '' ||
-    adv.onlyWithoutPhoto ||
-    adv.onlyIsolated ||
-    adv.onlyWithBirthDate ||
-    adv.temporalMode !== 'all';
-
-  const handleAddNode = (type: NodeType) => placeNode(type);
+  const filterOpen = useUI(s => s.filterOpen);
+  const setFilterOpen = useUI(s => s.setFilterOpen);
+  const filterCount = useActiveFilterCount();
 
   return (
-    <div className="select-none absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 bg-surface backdrop-blur-md px-2.5 py-2 rounded-3xl border border-soft flex items-center gap-1.5 z-30 transition-all max-w-[95vw] overflow-x-auto">
-      {/* Undo / Redo */}
-      <div className="flex items-center gap-1 pr-1.5 border-r border-[rgba(133,88,47,0.16)]">
-        <button
-          type="button"
-          onClick={undo}
-          disabled={pastCount === 0}
-          title="Deshacer (Ctrl+Z)"
-          aria-label="Deshacer"
-          className={`p-2 rounded-xl transition-all ${
-            pastCount > 0
-              ? 'console-tile text-[#3b2418] cursor-pointer'
-              : 'text-[#8b6f5c]/40 cursor-not-allowed'
-          }`}
-        >
-          <Undo2 size={16} />
-        </button>
-        <button
-          type="button"
-          onClick={redo}
-          disabled={futureCount === 0}
-          title="Rehacer (Ctrl+Y)"
-          aria-label="Rehacer"
-          className={`p-2 rounded-xl transition-all ${
-            futureCount > 0
-              ? 'console-tile text-[#3b2418] cursor-pointer'
-              : 'text-[#8b6f5c]/40 cursor-not-allowed'
-          }`}
-        >
-          <Redo2 size={16} />
-        </button>
-      </div>
-
-      {/* Add Persona (botón principal naranja consola) */}
-      <button
-        type="button"
-        onClick={() => handleAddNode('individual')}
-        className="console-tile-accent flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold cursor-pointer whitespace-nowrap"
-      >
-        <UserPlus size={16} />
-        <span className="hidden sm:inline">Añadir Persona</span>
-        <span className="sm:hidden">Persona</span>
-      </button>
-
-      {/* Add Grupo */}
-      <button
-        type="button"
-        onClick={() => handleAddNode('cluster')}
-        className="console-tile flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-[#3b2418] cursor-pointer whitespace-nowrap"
-      >
-        <FolderPlus size={16} className="text-orange-600" />
-        <span className="hidden sm:inline">Grupo</span>
-        <span className="sm:hidden">Grupo</span>
-      </button>
-
-      {/* Add Texto (Stories) */}
-      <button
-        type="button"
-        onClick={() => handleAddNode('textAnnotation')}
-        className="console-tile flex items-center gap-1.5 px-2.5 py-2 text-xs sm:text-sm font-bold text-[#3b2418] cursor-pointer whitespace-nowrap"
-        title="Añadir Texto flotante"
-      >
-        <Type size={16} className="text-rose-500" />
-        <span className="hidden sm:inline">Texto</span>
-      </button>
-
-      {/* Add Sticker / Foto */}
-      <button
-        type="button"
-        onClick={() => handleAddNode('imageAnnotation')}
-        className="console-tile flex items-center gap-1.5 px-2.5 py-2 text-xs sm:text-sm font-bold text-[#3b2418] cursor-pointer whitespace-nowrap"
-        title="Añadir Imagen / Sticker flotante"
-      >
-        <Image size={16} className="text-emerald-600" />
-        <span className="hidden sm:inline">Sticker</span>
-      </button>
-
-      {/* Add Flecha libre */}
-      <button
-        type="button"
-        onClick={() => handleAddNode('arrowAnnotation')}
-        className="console-tile flex items-center gap-1.5 px-2.5 py-2 text-xs sm:text-sm font-bold text-[#3b2418] cursor-pointer whitespace-nowrap"
-        title="Añadir flecha libre"
-      >
-        <MoveUpRight size={16} className="text-amber-600" />
-        <span className="hidden sm:inline">Flecha</span>
-      </button>
-
-      {/* Buscar + Filtros */}
-      <div className="flex items-center gap-1 pl-1.5 border-l border-[rgba(133,88,47,0.16)]">
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          title="Buscar (Ctrl+K)"
-          aria-label="Buscar en el mapa"
-          className="console-tile p-2 text-[#3b2418] cursor-pointer"
-        >
-          <Search size={15} />
-        </button>
-
-        {onToggleFilter && (
-          <button
-            type="button"
-            onClick={onToggleFilter}
-            title="Filtros y modo temporal"
-            className={`flex items-center gap-1 px-3 py-2 rounded-2xl text-xs font-extrabold transition-all cursor-pointer ${
-              isFilterOpen || filterActive
-                ? 'console-tile-accent'
-                : 'console-tile text-[#3b2418]'
-            }`}
-          >
-            <Filter size={15} />
-            <span className="hidden sm:inline">Filtros</span>
-            {filterActive && !isFilterOpen && (
-              <span className="w-2 h-2 rounded-full bg-amber-300" />
-            )}
+    <div className="@container absolute inset-x-3 bottom-6 sm:bottom-8 z-30 flex justify-center pointer-events-none select-none">
+      <div role="toolbar" aria-label="Herramientas del mapa" className="pointer-events-auto bg-surface border border-soft rounded-3xl px-2.5 py-2 flex flex-wrap items-center justify-center gap-1.5 max-w-full">
+        <div className="flex items-center gap-1 pr-1.5 border-r border-soft">
+          <button type="button" onClick={undo} disabled={!canUndo} title="Deshacer (Ctrl+Z)" aria-label="Deshacer" className={ICON_TILE}>
+            <Undo2 size={18} />
           </button>
-        )}
+          <button type="button" onClick={redo} disabled={!canRedo} title="Rehacer (Ctrl+Y)" aria-label="Rehacer" className={ICON_TILE}>
+            <Redo2 size={18} />
+          </button>
+        </div>
+
+        <button type="button" onClick={() => placeNode('individual')} title="Añadir persona" className={`${TILE} console-tile-accent font-extrabold`}>
+          <UserPlus size={18} aria-hidden />
+          <span><span className={TILE_TEXT}>Añadir </span>Persona</span>
+        </button>
+
+        {ADD_BUTTONS.map(({ type, label, title, icon: Icon }) => (
+          <button key={type} type="button" onClick={() => placeNode(type)} title={title} aria-label={title} className={`${TILE} console-tile text-ink`}>
+            <Icon size={18} className="text-accent-ink" aria-hidden />
+            <span className={TILE_TEXT}>{label}</span>
+          </button>
+        ))}
+
+        <div className="flex items-center gap-1 pl-1.5 border-l border-soft">
+          <button type="button" onClick={() => setSearchOpen(true)} title="Buscar (Ctrl+K)" aria-label="Buscar en el mapa" className={ICON_TILE}>
+            <Search size={18} />
+          </button>
+          <button
+            id={FILTER_TOGGLE_ID}
+            type="button"
+            onClick={() => setFilterOpen(!filterOpen)}
+            title="Filtros y modo temporal"
+            aria-label={filterCount > 0 ? `Filtros: ${filterCount} en uso` : 'Filtros'}
+            aria-expanded={filterOpen}
+            aria-controls={filterOpen ? FILTER_PANEL_ID : undefined}
+            className={`${TILE} ${filterOpen || filterCount > 0 ? 'console-tile-accent' : 'console-tile text-ink'}`}
+          >
+            <Filter size={18} aria-hidden />
+            <span className={TILE_TEXT}>Filtros</span>
+            {filterCount > 0 && <span>({filterCount})</span>}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -2,6 +2,8 @@ import { X } from 'lucide-react';
 import type { NodeModel } from '../../types/store';
 import { useStore } from '../../store/useStore';
 import { NODE_ACCENT_COLORS } from '../editor/constants';
+import { CARD, CARD_TITLE, FIELD, FIELD_LABEL } from '../../theme/classes';
+import ColorSwatch from '../ColorSwatch';
 
 interface AppearanceSectionProps {
   node: NodeModel;
@@ -12,19 +14,18 @@ export function AppearanceSection({ node, isIndividual }: AppearanceSectionProps
   const updateNodeData = useStore(s => s.updateNodeData);
 
   return (
-    <div className="space-y-3 bg-orange-50/35 p-4 rounded-2xl border border-orange-200/60 shrink-0">
-      <span className="text-[11px] font-extrabold text-[#3b2418] uppercase tracking-wider block">
-        Apariencia
-      </span>
+    <div className={CARD}>
+      <h3 className={CARD_TITLE}>Apariencia</h3>
 
       <select
+        aria-label="Forma"
         value={node.data.biographicalAttributes?.shape || (isIndividual ? 'circle' : 'square')}
         onChange={e =>
           updateNodeData(node.id, {
             biographicalAttributes: { ...node.data.biographicalAttributes, shape: e.target.value },
           })
         }
-        className="w-full px-3 py-2 text-sm bg-white border border-orange-200/80 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none transition-all shadow-xs text-[#3b2418]"
+        className={FIELD}
       >
         <option value="circle">Forma: Círculo/Óvalo</option>
         <option value="square">Forma: Rectángulo/Cuadrado</option>
@@ -40,13 +41,14 @@ export function AppearanceSection({ node, isIndividual }: AppearanceSectionProps
 
       {isIndividual && (
         <select
+          aria-label="Género"
           value={node.data.biographicalAttributes?.gender || ''}
           onChange={e =>
             updateNodeData(node.id, {
               biographicalAttributes: { ...node.data.biographicalAttributes, gender: e.target.value },
             })
           }
-          className="w-full px-3 py-2 text-sm bg-white border border-orange-200/80 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none transition-all shadow-xs text-[#3b2418]"
+          className={FIELD}
         >
           <option value="">Género: No especificado</option>
           <option value="Mujer">Mujer</option>
@@ -58,33 +60,28 @@ export function AppearanceSection({ node, isIndividual }: AppearanceSectionProps
         </select>
       )}
 
-      <div className="space-y-1.5">
-        <label className="text-[10px] font-bold text-[#8b6f5c] uppercase tracking-wider">
-          Color de Destaque
-        </label>
-        <div className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Color de destaque" className="space-y-1.5">
+        <span className={FIELD_LABEL}>Color de destaque</span>
+        <div className="flex flex-wrap gap-1">
           {NODE_ACCENT_COLORS.map(color => (
-            <button
+            <ColorSwatch
               key={color}
-              type="button"
+              color={color}
+              selected={node.data.color === color}
               onClick={() => updateNodeData(node.id, { color })}
-              aria-label={`Color ${color}`}
-              className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer ${
-                node.data.color === color ? 'border-[#3b2418] scale-125' : 'border-transparent hover:scale-110'
-              }`}
-              style={{ backgroundColor: color }}
             />
           ))}
           <button
             type="button"
             onClick={() => updateNodeData(node.id, { color: undefined })}
-            className={`w-6 h-6 rounded-full border-2 border-orange-200 flex items-center justify-center transition-transform hover:scale-110 cursor-pointer ${
-              !node.data.color ? 'border-[#3b2418] scale-125 bg-white' : 'bg-white'
-            }`}
+            aria-pressed={!node.data.color}
             title="Sin color"
             aria-label="Sin color"
+            className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center cursor-pointer active:translate-y-px"
           >
-            <X size={12} className="text-[#8b6f5c]" />
+            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-ink ${node.data.color ? 'border border-soft' : 'border-2 border-(--ink)'}`}>
+              <X size={14} aria-hidden />
+            </span>
           </button>
         </div>
       </div>

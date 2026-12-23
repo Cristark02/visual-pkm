@@ -4,6 +4,9 @@ import { useUI } from '../store/useUI';
 
 const PASTE_STEP = 48;
 
+/** Campos en los que no se escribe: no bloquean los atajos. */
+const NON_TEXT_INPUTS = ['checkbox', 'radio', 'range', 'color', 'file'];
+
 /** Nodos sobre los que actúan los atajos: la selección del lienzo o, si no hay, el nodo abierto en el panel. */
 function targetNodeIds(): string[] {
   const { selectedIds } = useUI.getState();
@@ -29,6 +32,7 @@ function handleEscape() {
   if (ui.studioId) return ui.closeStudio();
   if (ui.menuOpen) return ui.setMenuOpen(false);
   if (ui.addSheetOpen) return ui.setAddSheetOpen(false);
+  if (ui.filterOpen) return ui.setFilterOpen(false);
   if (ui.connectFrom) return ui.setConnectFrom(null);
   ui.setMultiSelect(false);
   ui.setSelectedIds([]);
@@ -49,7 +53,7 @@ export function useKeyboardShortcuts(enabled: boolean) {
 
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      const typing = !!target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      const typing = !!target && ((target instanceof HTMLInputElement && !NON_TEXT_INPUTS.includes(target.type)) || target.tagName === 'TEXTAREA' || target.isContentEditable);
       const key = e.key.toLowerCase();
       const store = useStore.getState();
       const ui = useUI.getState();

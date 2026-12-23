@@ -58,6 +58,10 @@ interface UIState {
   addSheetOpen: boolean;
   setAddSheetOpen: (v: boolean) => void;
 
+  /** Panel de filtros */
+  filterOpen: boolean;
+  setFilterOpen: (v: boolean) => void;
+
   /** Editor táctil a pantalla completa (texto / foto / flecha): id del nodo que se edita. */
   studioId: string | null;
   openStudio: (id: string) => void;
@@ -120,6 +124,9 @@ export const useUI = create<UIState>((set) => ({
 
   addSheetOpen: false,
   setAddSheetOpen: (v) => set({ addSheetOpen: v }),
+
+  filterOpen: false,
+  setFilterOpen: (v) => set({ filterOpen: v }),
 
   menuOpen: false,
   setMenuOpen: (v) => set({ menuOpen: v }),

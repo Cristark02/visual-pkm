@@ -8,7 +8,7 @@ import { entityRect } from '../../lib/viewport';
 import { cameraDuration } from '../../lib/motion';
 import TextStudio from './TextStudio';
 import type { ArrowStyle, NodeData } from '../../types/store';
-import { EDITOR_PALETTE, IMAGE_SHAPES_LIST, ARROW_DASHES, ARROW_HEAD_SHAPES, ARROW_HEADS } from '../editor/constants';
+import { EDITOR_PALETTE, IMAGE_SHAPES_LIST, ARROW_DASHES, ARROW_HEAD_SHAPES, ARROW_HEADS, colorName } from '../editor/constants';
 import { compressImageFile } from '../../lib/imageCompression';
 
 /**
@@ -37,7 +37,7 @@ function useKeyboardOffset() {
 type ArrowTab = 'color' | 'puntas' | 'medidas';
 const SliderRow = ({ label, min, max, step, value, onChange }: { label: string; min: number; max: number; step: number; value: number; onChange: (v: number) => void }) => (
   <div className="flex items-center gap-3 px-1 min-h-[44px]">
-    <span className="text-xs font-bold text-gray-300 w-14">{label}</span>
+    <span className="text-xs font-bold text-white w-14">{label}</span>
     <input
       type="range" min={min} max={max} step={step} value={value}
       onChange={e => onChange(Number(e.target.value))}
@@ -52,11 +52,11 @@ const ArrowTabs = ({ ast, patchArrow }: { ast: ArrowStyle; patchArrow: (p: Parti
   const tabs: [ArrowTab, string][] = [['color', 'Color'], ['puntas', 'Puntas'], ['medidas', 'Medidas']];
   return (
     <>
-      <div className="flex gap-1 p-1 rounded-full bg-white/10 self-start" role="tablist">
+      <div className="flex gap-1 p-1 rounded-full bg-white/10 self-start" role="group" aria-label="Opciones de la flecha">
         {tabs.map(([id, label]) => (
           <button
-            key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={`min-h-[36px] px-4 rounded-full text-sm font-bold select-none transition ${tab === id ? 'bg-white text-gray-900' : 'text-white/80'}`}
+            key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}
+            className={`min-h-[44px] px-4 rounded-full text-sm font-bold select-none ${tab === id ? 'bg-white text-ink' : 'text-white'}`}
           >{label}</button>
         ))}
       </div>
@@ -70,7 +70,7 @@ const ArrowTabs = ({ ast, patchArrow }: { ast: ArrowStyle; patchArrow: (p: Parti
         <>
           <Row>{ARROW_HEADS.map(h => <Chip key={h.id} active={(ast.head || 'end') === h.id} onClick={() => patchArrow({ head: h.id })}>{h.label}</Chip>)}</Row>
           <Row>
-            {ARROW_HEAD_SHAPES.map(h => <Chip key={h.id} active={(ast.headShape || 'triangle') === h.id} onClick={() => patchArrow({ headShape: h.id })} className="min-w-[44px] justify-center"><span aria-label={`Cabeza ${h.id}`}>{h.label}</span></Chip>)}
+            {ARROW_HEAD_SHAPES.map(h => <Chip key={h.id} active={(ast.headShape || 'triangle') === h.id} onClick={() => patchArrow({ headShape: h.id })} label={`Cabeza ${h.name}`} className="min-w-[44px]">{h.label}</Chip>)}
           </Row>
           <Row>
             {([['shadow', 'Sombra'], ['outline', 'Contorno'], ['depth', '3D']] as const).map(([k, l]) => (
@@ -94,12 +94,13 @@ const Row = ({ children }: { children: ReactNode }) => (
   <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1" style={{ touchAction: 'pan-x' }}>{children}</div>
 );
 
-const Chip = ({ active, onClick, children, style, className = '' }: { active?: boolean; onClick: () => void; children: ReactNode; style?: React.CSSProperties; className?: string }) => (
+const Chip = ({ active, onClick, children, label, className = '' }: { active?: boolean; onClick: () => void; children: ReactNode; label?: string; className?: string }) => (
   <button
     type="button"
     onClick={onClick}
-    style={style}
-    className={`shrink-0 min-h-[40px] px-3.5 rounded-full text-sm font-bold whitespace-nowrap select-none active:scale-95 transition ${active ? 'bg-white text-gray-900' : 'bg-white/15 text-white'} ${className}`}
+    aria-label={label}
+    aria-pressed={active}
+    className={`shrink-0 min-h-[44px] px-3.5 rounded-full text-sm font-bold whitespace-nowrap select-none active:translate-y-px ${active ? 'bg-white text-ink' : 'bg-white/15 text-white'} ${className}`}
   >
     {children}
   </button>
@@ -111,13 +112,14 @@ const Swatches = ({ value, onPick }: { value?: string; onPick: (c: string) => vo
       <button
         key={c}
         type="button"
-        aria-label={`Color ${c}`}
+        aria-label={`Color ${colorName(c)}`}
+        aria-pressed={value?.toLowerCase() === c}
         onClick={() => onPick(c)}
-        className={`shrink-0 w-9 h-9 rounded-full border-2 active:scale-90 transition ${value?.toLowerCase() === c ? 'border-white ring-2 ring-orange-400' : 'border-white/40'}`}
+        className={`shrink-0 w-11 h-11 rounded-full active:translate-y-px ${value?.toLowerCase() === c ? 'border-4 border-white ring-2 ring-inset ring-(--navy)' : 'border-2 border-white/40'}`}
         style={{ backgroundColor: c }}
       />
     ))}
-    <label className="shrink-0 w-9 h-9 rounded-full border-2 border-white/40 overflow-hidden relative" style={{ background: 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)' }}>
+    <label className="shrink-0 w-11 h-11 rounded-full border-2 border-white/40 overflow-hidden relative" style={{ background: 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)' }}>
       <input type="color" value={value || '#000000'} onChange={e => onPick(e.target.value)} className="absolute inset-0 opacity-0 w-full h-full" aria-label="Color personalizado" />
     </label>
   </>
@@ -216,12 +218,12 @@ const Studio = () => {
   return (
     <div className="fixed inset-0 z-[70] pointer-events-none" data-studio>
       {/* Barra superior */}
-      <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 pointer-events-auto bg-black/55 backdrop-blur-sm" style={{ paddingTop: 'max(8px, env(safe-area-inset-top))', paddingBottom: 6 }}>
-        <button type="button" onClick={remove} aria-label="Eliminar" className="min-w-[44px] min-h-[44px] flex items-center justify-start text-white/75 active:scale-95">
+      <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 pointer-events-auto bg-(--navy)" style={{ paddingTop: 'max(8px, env(safe-area-inset-top))', paddingBottom: 6 }}>
+        <button type="button" onClick={remove} aria-label="Eliminar" className="min-w-[44px] min-h-[44px] flex items-center justify-start text-white active:translate-y-px">
           <Trash2 size={22} />
         </button>
-        <span className="text-white/80 font-semibold text-sm tracking-wide">{title}</span>
-        <button type="button" onClick={finish} className="min-h-[44px] px-2 text-[17px] font-bold text-white active:scale-95">Listo</button>
+        <span className="text-white font-semibold text-sm tracking-wide">{title}</span>
+        <button type="button" onClick={finish} className="min-h-[44px] px-2 text-[17px] font-bold text-white active:translate-y-px">Listo</button>
       </div>
 
       {/* Barra lateral de tamaño */}
@@ -238,24 +240,24 @@ const Studio = () => {
       <div
         ref={panelRef}
         data-bottom-ui
-        className="absolute left-0 right-0 pointer-events-auto bg-gray-900/92 backdrop-blur-md text-white rounded-t-3xl px-3 pt-3 flex flex-col gap-2 shadow-2xl"
-        style={{ bottom: kb, paddingBottom: 'max(12px, env(safe-area-inset-bottom))', backgroundColor: 'rgba(17,24,39,0.94)' }}
+        className="absolute left-0 right-0 pointer-events-auto bg-(--navy) text-white rounded-t-3xl px-3 pt-3 flex flex-col gap-2"
+        style={{ bottom: kb, paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
       >
 
         {type === 'imageAnnotation' && (
           <>
             <input type="file" ref={fileRef} accept="image/*" className="hidden" onChange={onFile} />
             <Row>
-              <Chip onClick={() => fileRef.current?.click()} active={!imageUrl}><span className="flex items-center gap-1.5"><ImagePlus size={17} /> {imageUrl ? 'Cambiar foto' : 'Elegir foto'}</span></Chip>
+              <Chip onClick={() => fileRef.current?.click()}><span className="flex items-center gap-1.5"><ImagePlus size={17} /> {imageUrl ? 'Cambiar foto' : 'Elegir foto'}</span></Chip>
               {IMAGE_SHAPES_LIST.map(s => (
                 <Chip key={s.id} active={(ist.shape || 'rounded') === s.id} onClick={() => patchData({ imageStyle: { ...ist, shape: s.id } })}>{s.label}</Chip>
               ))}
             </Row>
             {imageUrl && (
               <div className="flex flex-col gap-0 px-1">
-                <span className="text-[11px] text-gray-400">Arrastra la foto para elegir el encuadre</span>
+                <span className="text-xs text-white/80">Arrastra la foto para elegir el encuadre</span>
               <div className="flex items-center gap-3 min-h-[44px]">
-                <span className="text-xs font-bold text-gray-300 w-14">Zoom</span>
+                <span className="text-xs font-bold text-white w-14">Zoom</span>
                 <input
                   type="range" min={1} max={4} step={0.05} value={ist.zoom ?? 1}
                   onChange={e => {

@@ -14,11 +14,27 @@ import {
 import { useStore } from '../store/useStore';
 import { useUI } from '../store/useUI';
 import { exportToVectorPDF } from '../lib/pdfExporter';
-import { NODE_ACCENT_COLORS } from './editor/constants';
+import { NODE_ACCENT_COLORS, colorName } from './editor/constants';
+import ColorSwatch from './ColorSwatch';
+
+const GROUP = 'flex items-center gap-0.5 sm:border-l border-soft sm:pl-1';
+
+const ToolButton = ({ label, icon: Icon, onClick, danger = false }: { label: string; icon: typeof Copy; onClick: () => void; danger?: boolean }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    title={label}
+    aria-label={label}
+    className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center hover:bg-orange-100 active:bg-orange-100 active:translate-y-px cursor-pointer ${danger ? 'text-danger' : 'text-ink'}`}
+  >
+    <Icon size={18} />
+  </button>
+);
 
 /**
  * Barra flotante de selección múltiple (cuando hay 2 o más nodos seleccionados):
  * alinear, distribuir, agrupar, duplicar, cambiar color en lote, exportar selección o eliminar.
+ * En táctil los botones crecen a 44px (index.css) y la barra pasa a dos filas en el móvil.
  */
 const SelectionToolbar = () => {
   const selectedIds = useUI(s => s.selectedIds);
@@ -32,121 +48,55 @@ const SelectionToolbar = () => {
   if (selectedIds.length < 2) return null;
 
   return (
-    <div className="select-none absolute top-16 left-1/2 -translate-x-1/2 z-30 bg-surface border border-soft rounded-2xl px-2.5 py-1.5 flex flex-wrap items-center gap-1 max-w-[95vw] animate-in fade-in slide-in-from-top-2 duration-150">
-      <span className="text-[11px] font-extrabold text-orange-700 px-2 py-1 bg-orange-100 rounded-xl whitespace-nowrap">
-        {selectedIds.length} seleccionados
-      </span>
+    <div className="absolute inset-x-2 top-2 z-30 flex justify-center pointer-events-none select-none">
+      <div role="toolbar" aria-label="Acciones de la selección" className="selection-toolbar pointer-events-auto bg-surface border border-soft rounded-2xl px-2 py-1.5 flex flex-wrap items-center justify-center gap-1 max-w-full">
+        <span role="status" className="text-xs font-extrabold text-ink px-2 py-1 bg-orange-100 rounded-lg whitespace-nowrap">
+          {selectedIds.length} seleccionados
+        </span>
 
-      <div className="flex items-center gap-0.5 border-l border-[rgba(133,88,47,0.16)] pl-1">
-        <button
-          type="button"
-          onClick={() => alignNodes(selectedIds, 'left')}
-          title="Alinear a la izquierda"
-          className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
-        >
-          <AlignStartVertical size={15} />
-        </button>
-        <button
-          type="button"
-          onClick={() => alignNodes(selectedIds, 'centerX')}
-          title="Centrar horizontalmente"
-          className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
-        >
-          <AlignCenterVertical size={15} />
-        </button>
-        <button
-          type="button"
-          onClick={() => alignNodes(selectedIds, 'top')}
-          title="Alinear arriba"
-          className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
-        >
-          <AlignStartHorizontal size={15} />
-        </button>
-        <button
-          type="button"
-          onClick={() => alignNodes(selectedIds, 'centerY')}
-          title="Centrar verticalmente"
-          className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
-        >
-          <AlignCenterHorizontal size={15} />
-        </button>
-      </div>
-
-      {selectedIds.length >= 3 && (
-        <div className="flex items-center gap-0.5 border-l border-[rgba(133,88,47,0.16)] pl-1">
-          <button
-            type="button"
-            onClick={() => distributeNodes(selectedIds, 'horizontal')}
-            title="Distribuir horizontalmente"
-            className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
-          >
-            <Columns3 size={15} />
-          </button>
-          <button
-            type="button"
-            onClick={() => distributeNodes(selectedIds, 'vertical')}
-            title="Distribuir verticalmente"
-            className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
-          >
-            <Rows3 size={15} />
-          </button>
+        <div className={GROUP}>
+          <ToolButton label="Alinear a la izquierda" icon={AlignStartVertical} onClick={() => alignNodes(selectedIds, 'left')} />
+          <ToolButton label="Centrar horizontalmente" icon={AlignCenterVertical} onClick={() => alignNodes(selectedIds, 'centerX')} />
+          <ToolButton label="Alinear arriba" icon={AlignStartHorizontal} onClick={() => alignNodes(selectedIds, 'top')} />
+          <ToolButton label="Centrar verticalmente" icon={AlignCenterHorizontal} onClick={() => alignNodes(selectedIds, 'centerY')} />
         </div>
-      )}
 
-      {/* Colores rápidos en lote */}
-      <div className="hidden sm:flex items-center gap-1 border-l border-[rgba(133,88,47,0.16)] pl-1.5 pr-1">
-        {NODE_ACCENT_COLORS.slice(0, 5).map(c => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => batchUpdateNodes(selectedIds, { color: c })}
-            title={`Aplicar color ${c}`}
-            className="w-4 h-4 rounded-full border border-white shadow-xs hover:scale-125 transition-transform cursor-pointer"
-            style={{ backgroundColor: c }}
+        {selectedIds.length >= 3 && (
+          <div className={GROUP}>
+            <ToolButton label="Distribuir horizontalmente" icon={Columns3} onClick={() => distributeNodes(selectedIds, 'horizontal')} />
+            <ToolButton label="Distribuir verticalmente" icon={Rows3} onClick={() => distributeNodes(selectedIds, 'vertical')} />
+          </div>
+        )}
+
+        {/* Colores rápidos en lote */}
+        <div className="hidden sm:flex items-center border-l border-soft pl-1">
+          {NODE_ACCENT_COLORS.slice(0, 5).map(c => (
+            <ColorSwatch key={c} color={c} title={`Aplicar color ${colorName(c)}`} onClick={() => batchUpdateNodes(selectedIds, { color: c })} />
+          ))}
+        </div>
+
+        <div className={GROUP}>
+          <ToolButton
+            label="Crear grupo con la selección"
+            icon={FolderPlus}
+            onClick={() => {
+              const cid = createClusterFromNodes(selectedIds, 'Nuevo Grupo');
+              if (cid) useUI.getState().showToast('Grupo creado con la selección', true);
+            }}
           />
-        ))}
-      </div>
-
-      <div className="flex items-center gap-1 border-l border-[rgba(133,88,47,0.16)] pl-1">
-        <button
-          type="button"
-          onClick={() => {
-            const cid = createClusterFromNodes(selectedIds, 'Nuevo Grupo');
-            if (cid) useUI.getState().showToast('Grupo creado con la selección', true);
-          }}
-          title="Crear grupo con la selección"
-          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold cursor-pointer"
-        >
-          <FolderPlus size={14} /> <span className="hidden md:inline">Agrupar</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => duplicateNodes(selectedIds)}
-          title="Duplicar selección (Ctrl+D)"
-          className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
-        >
-          <Copy size={15} />
-        </button>
-        <button
-          type="button"
-          onClick={() => exportToVectorPDF({ onlySelected: true })}
-          title="Exportar solo selección a PDF"
-          className="p-1.5 rounded-lg hover:bg-emerald-50 text-emerald-700 cursor-pointer"
-        >
-          <FileDown size={15} />
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (window.confirm(`¿Eliminar ${selectedIds.length} elementos seleccionados?`)) {
-              removeNodes(selectedIds);
-            }
-          }}
-          title="Eliminar selección"
-          className="p-1.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer"
-        >
-          <Trash2 size={15} />
-        </button>
+          <ToolButton label="Duplicar selección (Ctrl+D)" icon={Copy} onClick={() => duplicateNodes(selectedIds)} />
+          <ToolButton label="Exportar solo la selección a PDF" icon={FileDown} onClick={() => exportToVectorPDF({ onlySelected: true })} />
+          <ToolButton
+            label="Eliminar selección"
+            icon={Trash2}
+            danger
+            onClick={() => {
+              if (window.confirm(`¿Eliminar ${selectedIds.length} elementos seleccionados?`)) {
+                removeNodes(selectedIds);
+              }
+            }}
+          />
+        </div>
       </div>
     </div>
   );

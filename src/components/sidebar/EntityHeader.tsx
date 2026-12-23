@@ -8,14 +8,14 @@ interface EntityHeaderProps {
 
 export function EntityHeader({ title, subtitle, onClose }: EntityHeaderProps) {
   return (
-    <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[rgba(133,88,47,0.16)] bg-transparent shrink-0">
+    <div className="flex items-center justify-between py-3 pl-4 sm:pl-5 pr-3 border-b border-soft shrink-0">
       <div className="min-w-0 pr-2">
         {subtitle && (
-          <span className="block text-[10px] font-extrabold uppercase tracking-wider text-orange-600">
+          <span className="block text-xs font-extrabold uppercase tracking-wider text-accent-ink">
             {subtitle}
           </span>
         )}
-        <h2 className="font-extrabold text-[#3b2418] text-base sm:text-lg truncate">
+        <h2 className="font-extrabold text-ink text-base sm:text-lg truncate">
           {title}
         </h2>
       </div>
@@ -23,9 +23,9 @@ export function EntityHeader({ title, subtitle, onClose }: EntityHeaderProps) {
         type="button"
         onClick={onClose}
         aria-label="Cerrar panel de propiedades"
-        className="p-2 text-[#8b6f5c] hover:text-red-600 rounded-full hover:bg-red-50 transition-all cursor-pointer"
+        className="w-11 h-11 shrink-0 flex items-center justify-center text-ink rounded-xl hover:bg-orange-100 active:translate-y-px cursor-pointer"
       >
-        <X size={16} />
+        <X size={18} />
       </button>
     </div>
   );

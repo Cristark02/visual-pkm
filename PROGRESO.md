@@ -93,7 +93,14 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 >   - `src/App.tsx`: pantalla inicial, cabeceras y menú móvil con la paleta y sin blur; "Subir Social-Link" accesible con teclado; errores con `role="alert"`; la pantalla inicial ya se puede desplazar en pantallas bajas; tocar fuera cierra el menú móvil. Retirados los botones "Persona" y "Grupo" de la cabecera de escritorio, que no llegaban a mostrarse a ningún ancho.
 >   - `SaveStatusBadge.tsx`: texto visible también en móvil. `useKeyboardShortcuts.ts`: con el modal de Drive abierto solo responde `Escape`. `tokens.css`: `--danger-ink`, `--scrim` y clases de texto.
 >   - Comprobado en Chrome sin ventana (1280, 820, 390 y 360px); falta un dispositivo real y un lector de pantalla.
-> - **3c y 3d: Pendiente.** Quedan 15 `backdrop-blur`. Hasta entonces conviven el estilo nuevo y el antiguo en barras, panel y nodos.
+> - **3c (barras, panel y filtros): Hecho** (2026-12-23).
+>   - `Toolbar.tsx`, `SelectionToolbar.tsx`, `touch/Dock.tsx`, `Sidebar.tsx` y `sidebar/*`, `FilterPanel.tsx`, `touch/PropertiesSheet.tsx`, `touch/Studio.tsx` y `touch/TextStudio.tsx` con la paleta, sin blur ni `transition-all`, con 44px en táctil y controles etiquetados.
+>   - Nuevos: `CanvasControls.tsx` (zoom en español), `ColorSwatch.tsx`, `sidebar/CollapsibleNote.tsx`, `src/theme/classes.ts` (clases comunes de campos y tarjetas) y `src/hooks/useActiveFilterCount.ts`.
+>   - Filtros: abrir y cerrar pasa de `App.tsx` a `useUI.filterOpen`; `Escape` cierra el panel; `countActiveFilters` (`graphFilters.ts`) da el número que muestran `Toolbar` y `Dock`. En táctil, abrir "Añadir" cierra los filtros y al revés.
+>   - `useKeyboardShortcuts.ts`: casillas, deslizadores y selectores de color ya no bloquean los atajos.
+>   - `Toolbar` muestra solo iconos cuando el lienzo es estrecho (por ejemplo, con el panel abierto a 1280px), para no tapar el minimapa.
+>   - Tests nuevos: `FilterPanel.test.tsx` y casos en `graphFilters.test.ts` y `useKeyboardShortcuts.test.ts`. Comprobado en Chrome sin ventana (1280, 820 y 360px); falta un dispositivo real y un lector de pantalla.
+> - **3d: Pendiente.** Quedan 7 `backdrop-blur`, todos en `src/components/nodes/`.
 
 ### Fase 4.1 (Tokens y superficies): creación de `src/theme/tokens.css` y migración desde `src/index.css` / `src/App.css`
 - **Estado:** Parcial
@@ -101,9 +108,9 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 - **Lo que falta o quedó a medias:** `src/App.css` conserva estilos por defecto de la plantilla inicial de Vite (pendiente de limpiar/eliminar si no se usa) (subtarea 3d).
 
 ### Fase 4.2 (Ventanas y paneles): rediseño de `src/components/Toolbar.tsx`, `src/components/touch/Dock.tsx` y `src/components/Sidebar.tsx`
-- **Estado:** Parcial
+- **Estado:** Hecho
 - **Lo que ya está hecho:** Rediseñados con estética Orange Console `src/components/Toolbar.tsx`, `src/components/touch/Dock.tsx`, `src/components/touch/PropertiesSheet.tsx`, `src/components/FilterPanel.tsx`, `src/components/Sidebar.tsx` y sus subcomponentes en `src/components/sidebar/`.
-- **Lo que falta o quedó a medias:** `src/App.tsx` ya está hecho (3b); falta el repaso de barras, panel y filtros (3c).
+- **Lo que falta o quedó a medias:** nada en el código (3b y 3c hechas); falta probar en un dispositivo real.
 
 ### Fase 4.3 (Lienzo y nodos): `canvas-dot-grid` y estilo de nodos en `src/components/GraphCanvas.tsx` y `src/components/nodes/`
 - **Estado:** Parcial
@@ -131,7 +138,7 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
   - `src/store/useStore.ts`: los filtros avanzados se reinician al cargar o cerrar un documento, y las copias pegadas ya no apuntan a grupos inexistentes.
   - Tests en `graphFilters.test.ts`, `useKeyboardShortcuts.test.ts` y `useStore.test.ts`. Comprobado en Chrome de escritorio sin ventana: caja, Ctrl+clic, atajos, búsqueda y filtros.
 - **Lo que falta o quedó a medias:**
-  - Probar en un móvil real (solo se ha visto una captura a tamaño móvil). Los botones de `SelectionToolbar` son pequeños para el dedo.
+  - Probar en un móvil real (solo se han visto capturas a tamaño móvil).
   - El aviso "Grupo creado" (`showToast`) solo se dibuja en `Dock.tsx`, así que en escritorio no aparece.
   - `Ctrl+D` usa el mismo portapapeles que `Ctrl+C` y sustituye lo copiado.
   - El filtro por grupo usa `clusterIds`, que se recalcula al soltar un arrastre: una persona creada dentro de un grupo no cuenta hasta moverla.

@@ -69,7 +69,6 @@ function App() {
   const connectFrom = useUI(st => st.connectFrom);
   const setMenuOpen = useUI(st => st.setMenuOpen);
   const { past, future } = useStore();
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const zipInputRef = useRef<HTMLInputElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const cancelCloseRef = useRef<HTMLButtonElement>(null);
@@ -443,11 +442,11 @@ function App() {
               <SelectionToolbar />
               {touchUI && <Studio />}
               {touchUI ? (
-                <Dock mode={mode as 'phone' | 'tablet'} isFilterOpen={isFilterOpen} onToggleFilter={() => setIsFilterOpen(!isFilterOpen)} />
+                <Dock mode={mode as 'phone' | 'tablet'} />
               ) : (
-                <Toolbar onToggleFilter={() => setIsFilterOpen(!isFilterOpen)} isFilterOpen={isFilterOpen} />
+                <Toolbar />
               )}
-              <FilterPanel isOpen={isFilterOpen} onClose={() => setIsFilterOpen(false)} touch={touchUI} />
+              <FilterPanel touch={touchUI} />
               <SearchModal />
             </div>
           </ReactFlowProvider>

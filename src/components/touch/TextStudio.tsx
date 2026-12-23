@@ -6,7 +6,7 @@ import { useUI } from '../../store/useUI';
 import { TEXT_FONTS, TEXT_EFFECTS } from '../../lib/textFonts';
 import TextBlock, { focusEnd } from '../TextBlock';
 import type { NodeData } from '../../types/store';
-import { EDITOR_PALETTE } from '../editor/constants';
+import { EDITOR_PALETTE, colorName } from '../editor/constants';
 
 /**
  * Editor de texto a pantalla completa, con el tacto de las historias de Instagram:
@@ -117,18 +117,18 @@ const TextStudio = ({ id }: { id: string }) => {
   const AlignIcon = align === 'left' ? AlignLeft : align === 'right' ? AlignRight : AlignCenter;
 
   const toolBtn = (active: boolean) =>
-    `flex-1 min-h-[48px] rounded-xl flex items-center justify-center select-none active:scale-95 transition ${active ? 'bg-white/25' : ''}`;
+    `flex-1 min-h-[48px] rounded-xl flex items-center justify-center select-none active:translate-y-px ${active ? 'bg-white/25' : ''}`;
   const chip = (active: boolean) =>
-    `shrink-0 min-h-[40px] px-4 rounded-xl text-[15px] font-semibold whitespace-nowrap select-none active:scale-95 transition border ${active ? 'bg-white text-gray-900 border-white' : 'bg-transparent text-white border-white/45'}`;
+    `shrink-0 min-h-[44px] px-4 rounded-xl text-[15px] font-semibold whitespace-nowrap select-none active:translate-y-px border ${active ? 'bg-white text-ink border-white' : 'bg-transparent text-white border-white/45'}`;
 
   return (
     <div className="fixed inset-0 z-[70] bg-[#2b2b2b] text-white select-none" data-studio data-text-studio style={{ background: 'radial-gradient(120% 90% at 50% 20%, #4a4a48 0%, #2a2a2a 70%)' }}>
       {/* Barra superior */}
       <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4" style={{ paddingTop: 'max(10px, env(safe-area-inset-top))' }}>
-        <button type="button" onClick={remove} aria-label="Eliminar" className="min-w-[44px] min-h-[44px] flex items-center justify-start text-white/70 active:scale-95">
+        <button type="button" onClick={remove} aria-label="Eliminar" className="min-w-[44px] min-h-[44px] flex items-center justify-start text-white active:translate-y-px">
           <Trash2 size={22} />
         </button>
-        <button type="button" onClick={finish} className="min-h-[44px] px-2 text-[17px] font-bold active:scale-95">Listo</button>
+        <button type="button" onClick={finish} className="min-h-[44px] px-2 text-[17px] font-bold active:translate-y-px">Listo</button>
       </div>
 
       {/* Tamaño: línea fina con un botón redondo */}
@@ -168,13 +168,13 @@ const TextStudio = ({ id }: { id: string }) => {
               {showBg && <button type="button" onClick={() => setColorTarget('bg')} className={chip(colorTarget === 'bg')}>Fondo</button>}
               {PALETTE.map(c => (
                 <button
-                  key={c} type="button" aria-label={`Color ${c}`}
+                  key={c} type="button" aria-label={`Color ${colorName(c)}`}
                   onClick={() => (colorTarget === 'bg' && showBg ? patch({ bgColor: c }) : patch({ textColor: c }))}
-                  className="shrink-0 w-9 h-9 rounded-full border-2 border-white/60 active:scale-90 transition"
+                  className="shrink-0 w-11 h-11 rounded-full border-2 border-white/60 active:translate-y-px"
                   style={{ backgroundColor: c }}
                 />
               ))}
-              <label className="shrink-0 w-9 h-9 rounded-full border-2 border-white/60 overflow-hidden relative" style={{ background: 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)' }}>
+              <label className="shrink-0 w-11 h-11 rounded-full border-2 border-white/60 overflow-hidden relative" style={{ background: 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)' }}>
                 <input type="color" className="absolute inset-0 opacity-0 w-full h-full" aria-label="Color personalizado"
                   value={(colorTarget === 'bg' && showBg ? sc.bgColor : sc.textColor) || '#000000'}
                   onChange={e => (colorTarget === 'bg' && showBg ? patch({ bgColor: e.target.value }) : patch({ textColor: e.target.value }))} />
@@ -187,8 +187,8 @@ const TextStudio = ({ id }: { id: string }) => {
         </div>
 
         <div className="mx-2 flex items-center gap-1 rounded-2xl bg-black/45 px-1.5 py-1.5">
-          <button type="button" aria-label="Tipografía" onClick={() => setTool('font')} className={toolBtn(tool === 'font')}><span className="text-[22px] font-bold leading-none">Aa</span></button>
-          <button type="button" aria-label="Color" onClick={() => setTool('color')} className={toolBtn(tool === 'color')}>
+          <button type="button" aria-label="Tipografía" aria-pressed={tool === 'font'} onClick={() => setTool('font')} className={toolBtn(tool === 'font')}><span className="text-[22px] font-bold leading-none">Aa</span></button>
+          <button type="button" aria-label="Color" aria-pressed={tool === 'color'} onClick={() => setTool('color')} className={toolBtn(tool === 'color')}>
             <span className="w-7 h-7 rounded-full border-2 border-white" style={{ background: 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)' }} />
           </button>
           <button type="button" aria-label="Fondo" onClick={cycleBg} className={toolBtn(false)}>
@@ -197,7 +197,7 @@ const TextStudio = ({ id }: { id: string }) => {
             </span>
           </button>
           <button type="button" aria-label="Alinear" onClick={cycleAlign} className={toolBtn(false)}><AlignIcon size={24} /></button>
-          <button type="button" aria-label="Efectos" onClick={() => setTool('effect')} className={toolBtn(tool === 'effect')}><span className="text-[20px] font-black leading-none" style={{ textShadow: '0 0 8px #fff' }}>A✦</span></button>
+          <button type="button" aria-label="Efectos" aria-pressed={tool === 'effect'} onClick={() => setTool('effect')} className={toolBtn(tool === 'effect')}><span className="text-[20px] font-black leading-none" style={{ textShadow: '0 0 8px #fff' }}>A✦</span></button>
         </div>
       </div>
     </div>

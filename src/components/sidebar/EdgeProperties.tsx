@@ -1,13 +1,14 @@
-import { useState } from 'react';
-import { Search, ArrowRight, ArrowLeft, ArrowLeftRight, Calendar } from 'lucide-react';
+import { useId, useState } from 'react';
+import { Search, ArrowRight, ArrowLeft, ArrowLeftRight, Calendar, Check } from 'lucide-react';
 import type { EdgeModel } from '../../types/store';
 import { DEFAULT_TAXONOMY, getTaxonomyRelation } from '../../config/taxonomy';
 import { useStore } from '../../store/useStore';
+import { CARD, CARD_TITLE, FIELD, FIELD_LABEL } from '../../theme/classes';
 
 const LinePreview = ({ id }: { id: string }) => {
   const tax = getTaxonomyRelation(id);
   return (
-    <svg width="40" height="10" className="mx-2 shrink-0">
+    <svg width="40" height="10" className="mx-2 shrink-0" aria-hidden>
       <line
         x1="0"
         y1="5"
@@ -29,6 +30,7 @@ interface EdgePropertiesProps {
 export function EdgeProperties({ edge }: EdgePropertiesProps) {
   const updateEdgeData = useStore(s => s.updateEdgeData);
   const [searchTerm, setSearchTerm] = useState('');
+  const ids = useId();
 
   const taxRule = getTaxonomyRelation(edge.semanticRelationshipType);
   const storedDir = edge.data?.arrowDirection;
@@ -39,10 +41,8 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
   return (
     <div className="space-y-4 shrink-0">
       {taxRule.arrow && (
-        <div className="bg-orange-50/55 border border-orange-200/70 rounded-2xl p-4 space-y-2">
-          <label className="text-[11px] font-extrabold text-orange-700 uppercase tracking-wider block">
-            Sentido de la Flecha
-          </label>
+        <div role="group" aria-labelledby={`${ids}-sentido`} className={CARD}>
+          <h3 id={`${ids}-sentido`} className={CARD_TITLE}>Sentido de la Flecha</h3>
           <div className="grid grid-cols-3 gap-2">
             {[
               { id: 'forward' as const, label: 'Hacia B', icon: ArrowRight },
@@ -60,14 +60,13 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
                       data: { ...edge.data, arrowDirection: opt.id },
                     })
                   }
-                  className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-orange-500 text-white border-orange-600 shadow-sm'
-                      : 'bg-white text-[#3b2418] border-orange-200/70 hover:bg-orange-50'
+                  aria-pressed={isSelected}
+                  className={`min-h-12 rounded-2xl flex flex-col items-center justify-center gap-0.5 px-1 text-xs font-bold cursor-pointer ${
+                    isSelected ? 'console-tile-accent' : 'console-tile text-ink'
                   }`}
                 >
-                  <Icon size={14} />
-                  <span className="truncate">{opt.label}</span>
+                  <Icon size={16} className="shrink-0" aria-hidden />
+                  <span>{opt.label}</span>
                 </button>
               );
             })}
@@ -76,9 +75,9 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
       )}
 
       {/* Curvatura en lienzo */}
-      <div className="bg-orange-50/35 border border-orange-200/60 rounded-2xl p-4 flex items-center justify-between gap-3">
-        <p className="text-[11px] text-[#8b6f5c] leading-snug">
-          Arrastra los <span className="font-bold text-orange-600">dos puntos</span> de la línea en el lienzo para doblarla a tu gusto.
+      <div className="bg-(--paper) border border-soft rounded-2xl p-4 flex items-center justify-between gap-3">
+        <p className="text-xs text-muted leading-snug">
+          Arrastra los <span className="font-bold text-ink">dos puntos</span> de la línea en el lienzo para doblarla a tu gusto.
         </p>
         <button
           type="button"
@@ -88,22 +87,23 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
               data: { ...edge.data, curvature: 0, controlPoints: undefined },
             })
           }
-          className="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-orange-200 bg-white text-[#3b2418] hover:text-orange-600 hover:border-orange-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="console-tile shrink-0 min-h-10 px-3 text-xs font-bold text-ink disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           Enderezar
         </button>
       </div>
 
       {/* Gestión Temporal */}
-      <div className="bg-orange-50/35 border border-orange-200/60 rounded-2xl p-4 space-y-2.5">
-        <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#3b2418] uppercase tracking-wider">
-          <Calendar size={13} className="text-orange-500" />
+      <div className={CARD}>
+        <h3 className={`${CARD_TITLE} flex items-center gap-1.5`}>
+          <Calendar size={14} className="text-accent-ink" aria-hidden />
           Vigencia Temporal
-        </div>
-        <div className="grid grid-cols-2 gap-2">
+        </h3>
+        <div className="grid grid-cols-1 gap-2">
           <div>
-            <label className="text-[10px] font-bold text-[#8b6f5c] uppercase block mb-1">Inicio</label>
+            <label htmlFor={`${ids}-inicio`} className={`${FIELD_LABEL} block mb-1`}>Inicio</label>
             <input
+              id={`${ids}-inicio`}
               type="date"
               value={startDate}
               onChange={e =>
@@ -117,12 +117,13 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
                   },
                 })
               }
-              className="w-full px-2 py-1.5 text-xs bg-white border border-orange-200/80 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none"
+              className={FIELD}
             />
           </div>
           <div>
-            <label className="text-[10px] font-bold text-[#8b6f5c] uppercase block mb-1">Fin (opcional)</label>
+            <label htmlFor={`${ids}-fin`} className={`${FIELD_LABEL} block mb-1`}>Fin (opcional)</label>
             <input
+              id={`${ids}-fin`}
               type="date"
               value={endDate}
               onChange={e =>
@@ -136,12 +137,12 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
                   },
                 })
               }
-              className="w-full px-2 py-1.5 text-xs bg-white border border-orange-200/80 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none"
+              className={FIELD}
             />
           </div>
         </div>
         {endDate && (
-          <p className="text-[10px] font-semibold text-amber-700">
+          <p className="text-xs text-muted">
             Si la fecha de fin es pasada, el vínculo se mostrará con trazo discontinuo histórico.
           </p>
         )}
@@ -149,21 +150,20 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
 
       {/* Tipo de Relación */}
       <div className="space-y-2">
-        <label className="text-xs font-bold text-[#8b6f5c] uppercase tracking-wider block">
-          Tipo de Relación
-        </label>
+        <h3 className={CARD_TITLE}>Tipo de Relación</h3>
         <div className="relative">
-          <Search size={14} className="absolute left-3 top-2.5 text-[#8b6f5c]" />
+          <Search size={16} className="absolute left-3 inset-y-0 my-auto text-muted" aria-hidden />
           <input
             type="text"
             placeholder="Buscar relación..."
+            aria-label="Buscar relación"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm bg-white border border-orange-200/80 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none transition-all shadow-xs text-[#3b2418]"
+            className={`${FIELD} pl-9`}
           />
         </div>
 
-        <div className="h-52 overflow-y-auto bg-white border border-orange-200/70 rounded-xl shadow-inner touch-pan-y">
+        <div className="h-52 overflow-y-auto bg-(--paper) border border-soft rounded-xl touch-pan-y">
           {DEFAULT_TAXONOMY.map(cat => {
             const filtered = cat.relationships.filter(r =>
               r.id.toLowerCase().includes(searchTerm.toLowerCase())
@@ -171,13 +171,15 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
             if (filtered.length === 0) return null;
 
             return (
-              <div key={cat.name} className="border-b border-orange-100/70 last:border-0">
-                <div className="px-3 py-1.5 bg-orange-50/70 text-[10px] font-extrabold text-[#8b6f5c] uppercase tracking-wider sticky top-0 z-10 backdrop-blur-sm">
+              <div key={cat.name} className="border-b border-soft last:border-0">
+                <div className="px-3 py-1.5 bg-orange-50 text-xs font-extrabold text-muted uppercase tracking-wider sticky top-0 z-10">
                   {cat.name}
                 </div>
                 {filtered.map(rel => (
-                  <div
+                  <button
                     key={rel.id}
+                    type="button"
+                    aria-pressed={edge.semanticRelationshipType === rel.id}
                     onClick={() => {
                       const prevData = edge.data || {};
                       const nextData = { ...prevData };
@@ -190,15 +192,16 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
                       }
                       updateEdgeData(edge.id, { semanticRelationshipType: rel.id, data: nextData });
                     }}
-                    className={`flex items-center px-3 py-2 cursor-pointer hover:bg-orange-50 transition-colors text-sm ${
+                    className={`w-full min-h-10 flex items-center px-3 text-left cursor-pointer text-sm text-ink scroll-mt-8 focus-inset ${
                       edge.semanticRelationshipType === rel.id
-                        ? 'bg-orange-100/70 font-bold text-orange-800'
-                        : 'text-[#3b2418]'
+                        ? 'bg-orange-100 font-bold'
+                        : 'hover:bg-orange-50'
                     }`}
                   >
                     <LinePreview id={rel.id} />
                     <span className="truncate">{rel.id}</span>
-                  </div>
+                    {edge.semanticRelationshipType === rel.id && <Check size={16} className="ml-auto shrink-0" aria-hidden />}
+                  </button>
                 ))}
               </div>
             );

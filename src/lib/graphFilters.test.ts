@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeGraphFilters, OTHER_CATEGORY } from './graphFilters';
+import { computeGraphFilters, countActiveFilters, OTHER_CATEGORY } from './graphFilters';
 import { DEFAULT_TAXONOMY } from '../config/taxonomy';
 import { DEFAULT_ADVANCED_FILTERS, type AdvancedFilterCriteria } from '../store/useUI';
 import type { EdgeModel, NodeModel } from '../types/store';
@@ -54,5 +54,22 @@ describe('computeGraphFilters', () => {
     expect(run({ temporalMode: 'historical' }).edges).toEqual({ amigos: 'highlight', otra: 'dim' });
     expect(run({ temporalMode: 'atDate', atDate: '2005-06-01' }).edges).toEqual({ amigos: 'highlight', otra: 'highlight' });
     expect(run({ temporalMode: 'atDate', atDate: '1999-06-01' }).edges.amigos).toBe('dim');
+  });
+});
+
+describe('countActiveFilters', () => {
+  const count = (adv: Partial<AdvancedFilterCriteria> = {}, cats: string[] | null = null) =>
+    countActiveFilters(nodes, edges, cats, { ...DEFAULT_ADVANCED_FILTERS, ...adv });
+
+  it('cuenta cada criterio avanzado y las categorías como uno', () => {
+    expect(count()).toBe(0);
+    expect(count({ gender: 'Mujer', onlyIsolated: true, temporalMode: 'active' }, [allCats[0]])).toBe(4);
+    expect(count({}, [])).toBe(1);
+  });
+
+  it('no cuenta lo que no filtra: todas las categorías o un grupo borrado', () => {
+    expect(count({}, [...allCats, OTHER_CATEGORY])).toBe(0);
+    expect(count({ clusterId: 'borrado' })).toBe(0);
+    expect(count({ clusterId: 'g1' })).toBe(1);
   });
 });

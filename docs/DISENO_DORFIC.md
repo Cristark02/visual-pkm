@@ -160,15 +160,17 @@ Archivos: `App.tsx`, `SaveStatusBadge.tsx`, `SearchModal.tsx`, `GoogleDriveModal
 - [x] Marco de modal compartido (`Modal.tsx`, sobre `<dialog>`): `role="dialog"`, `aria-modal`, `Escape`, foco atrapado y devuelto. Todo modal nuevo debe usarlo.
 - [x] Subida de ZIP accesible con teclado; error con `role="alert"`.
 
-## 3c — Toolbar, SelectionToolbar, Dock, Sidebar y filtros
-Archivos: `Toolbar.tsx`, `SelectionToolbar.tsx`, `Dock.tsx`, `Sidebar.tsx` y `sidebar/*`, `FilterPanel.tsx`, `PropertiesSheet.tsx`, `Studio.tsx`.
-- [ ] Quitar blur, `transition-all` y sombras grandes.
-- [ ] `SelectionToolbar`: 44x44px en táctil, `aria-label` y nombres de color; comprobar que cabe en 360px de ancho.
-- [ ] `FilterPanel`: áreas táctiles, etiquetas asociadas, `Escape` y filtro activo indicado con número o texto en `Toolbar` y `Dock`.
-- [ ] `PropertiesSheet`: abrir y cerrar solo con `transform`; el cambio de altura, sin animar.
-- [ ] Sustituir `#8b6f5c` y `orange-600` en texto por tokens.
-- [ ] `Dock` a 360px de ancho: el botón "Editar" tapa el rótulo del elemento seleccionado.
-- [ ] Los botones de zoom de React Flow anuncian sus nombres en inglés ("zoom in"...): traducirlos.
+## 3c — Toolbar, SelectionToolbar, Dock, Sidebar y filtros (Hecho, 2026-12-23)
+Archivos: `Toolbar.tsx`, `SelectionToolbar.tsx`, `Dock.tsx`, `Sidebar.tsx` y `sidebar/*`, `FilterPanel.tsx`, `PropertiesSheet.tsx`, `Studio.tsx`, `TextStudio.tsx` y los nuevos `CanvasControls.tsx`, `ColorSwatch.tsx`, `sidebar/CollapsibleNote.tsx`, `src/theme/classes.ts` y `useActiveFilterCount.ts`.
+- [x] Quitar blur, `transition-all` y sombras grandes.
+- [x] `SelectionToolbar`: 44x44px en táctil, `aria-label` y nombres de color; a 360px de ancho cabe en dos filas.
+- [x] `FilterPanel`: áreas táctiles, etiquetas asociadas, `Escape` (devuelve el foco al botón) y número de filtros en uso en `Toolbar` y `Dock`.
+- [x] `PropertiesSheet`: abrir y cerrar solo con `transform`; el cambio de altura, sin animar. El tirador es un botón accesible con teclado.
+- [x] Sustituir `#8b6f5c` y `orange-600` en texto por tokens.
+- [x] `Dock` a 360px de ancho: las acciones llevan el icono sobre el rótulo y el nombre del elemento ya no queda tapado (los largos se recortan con puntos suspensivos).
+- [x] Botones de zoom de React Flow en español (`CanvasControls.tsx`).
+
+Para campos, tarjetas y rótulos de paneles nuevos, usar las clases de `src/theme/classes.ts`. Un contenedor con la clase `touch-area` da 44px de alto a sus botones y campos en táctil; `focus-inset` dibuja el foco hacia dentro donde el contenedor recorta.
 
 ## 3d — Nodos y limpieza
 Archivos: `src/components/nodes/*`, `src/App.css`.
