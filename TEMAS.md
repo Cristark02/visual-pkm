@@ -1,0 +1,349 @@
+# Estéticas de VisualPKm: hoja de ruta y tracker
+
+Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrito el 2026-12-23 leyendo el código en `05e155a`. Nada de esto está implementado todavía.
+
+## Estado
+
+| Bloque | Contenido | Depende de | Estado |
+|---|---|---|---|
+| 1A | Motor `data-style` / `data-palette`, persistencia y selector | — | Pendiente |
+| 1B | Tokens por función: quitar los colores y formas escritos a mano | 1A | Pendiente |
+| 2A | Anatomía `saas` con `light` y `dark` | 1B | Pendiente |
+| 2B | Las 8 paletas de IDE | 2A | Pendiente |
+| 3 | Anatomía `dorfic` | 1B | Pendiente |
+| 4 | Anatomía `aero` | 1B | Pendiente |
+| 5A | `win95`: barras, botones, campos y modales | 1B | Pendiente |
+| 5B | `win95`: personas, grupos, uniones y lienzo | 5A | Pendiente |
+| 6 | Repaso cruzado, rendimiento y documentación | todos | Pendiente |
+
+Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
+
+**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 1A.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
+
+## Punto de partida
+
+**La base actual no es `saas`.** Desde `05e155a` la app es una mezcla de DORFIC y menú de Wii U: gel naranja, marcos blancos, reflejos y cristal. Consecuencias:
+
+- El aspecto actual se conserva como `dorfic` provisional hasta el bloque 3, que lo lleva a DORFIC puro. Su parte de cristal pasa a `aero` en el bloque 4.
+- `saas` se construye en el bloque 2A. El último diseño plano, azul y gris, está en `75991e9^`; sirve de referencia, no para restaurarlo: es anterior a las mejoras de foco, táctil y contraste.
+
+**Nombres del encargo y archivos reales**
+
+| Encargo | En el código |
+|---|---|
+| `TopBar` | Las dos `<header>` de `src/App.tsx` (táctil y escritorio), clase `.glass-bar` |
+| `BottomDock` | `src/components/Toolbar.tsx` (ratón) y `src/components/touch/Dock.tsx` (táctil) |
+| `PersonNode` | `src/components/nodes/IndividualNode.tsx` + `Silhouette.tsx` |
+| `GroupNode` | `src/components/nodes/ClusterNode.tsx` |
+| Uniones | `src/components/edges/ParallelEdge.tsx`; las flechas de punta se crean en `GraphCanvas.tsx` |
+| Modales | `src/components/Modal.tsx` (marco común), `SearchModal.tsx`, `GoogleDriveModal.tsx` y el de cierre en `App.tsx` |
+
+**Lo que ya ayuda**
+- `src/theme/tokens.css` concentra los colores y el material.
+- Las superficies ya usan pocas clases comunes: `bg-surface`, `glass-bar`, `modal-window`, `modal-header`, `console-tile`, `console-tile-accent`, `tile-pill`, `bg-accent`, `node-tile`, `node-label`.
+- `src/theme/classes.ts` reúne campos y tarjetas.
+
+**Lo que estorba** (se resuelve en 1B)
+- Los tokens tienen nombre de color (`--orange-100`, `--cream`), no de función. Muchos `.tsx` usan `bg-orange-50`, `bg-orange-100` o `border-orange-300` directamente.
+- Las esquinas son utilidades de Tailwind (`rounded-2xl`...). Las de la escala se cambian con sus variables `--radius-*`, pero `rounded-full` y `rounded-[30px]` no dependen de ellas.
+- Hay naranjas fijos en JavaScript: `miniMapNodeColor` y `maskColor` (`GraphCanvas.tsx`), guías y tiradores (`ParallelEdge.tsx`) y colores por defecto (`IndividualNode.tsx`, `ClusterNode.tsx`).
+- El nombre de cada relación lleva un halo blanco fijo (`textShadow` en `ParallelEdge.tsx`): sobre un lienzo oscuro se vería como una mancha.
+
+## Arquitectura
+
+### Dos atributos en `<html>`
+
+- **`data-style`** (`saas`, `dorfic`, `aero`, `win95`): la anatomía. Formas, bordes, material, sombras, tipografía y adornos.
+- **`data-palette`**: solo los colores. **Solo actúa con `saas`**: las otras tres tienen colores propios, que son parte de su identidad. La paleta elegida se recuerda al cambiar de estética y volver.
+
+Los selectores siempre van combinados: `[data-style="saas"][data-palette="nord"]`.
+
+### Archivos previstos
+
+```
+src/theme/
+  tokens.css        contrato de tokens y clases comunes
+  theme.ts          listas, validación, lectura/escritura y aplicación a <html>
+  useTheme.ts       store pequeño de Zustand (estética y paleta)
+  styles/           saas.css, dorfic.css, aero.css, win95.css
+  palettes.css      colores de las paletas de saas
+src/components/AppearanceModal.tsx   selector, sobre Modal.tsx
+```
+
+### Contrato de tokens (se fija en 1B)
+
+Los componentes solo usan estos nombres; cada estética les da valor.
+
+| Grupo | Tokens |
+|---|---|
+| Superficies | `--canvas`, `--panel`, `--panel-raised`, `--hover`, `--selected` |
+| Texto | `--ink`, `--muted-ink`, `--accent-ink`, `--danger-ink` |
+| Acento | `--accent`, `--on-accent` |
+| Bordes | `--line`, `--field-line`, `--frame`, `--ring-color`, `--ring-line` |
+| Forma | `--radius-*` de Tailwind, `--radius-pill`, `--border-w` |
+| Material | `--surface-bg`, `--bar-bg`, `--button-bg`, `--accent-bg`, `--header-bg` y sus sombras |
+| Lienzo | `--canvas-dot`, `--edge-casing`, `--edge-label-halo`, `--minimap-node`, `--minimap-mask` |
+| Letra | `--font-ui` |
+
+### Reglas
+
+1. **CSS primero.** La anatomía se cambia con clases, pseudoelementos y tokens. Un componente solo consulta `useTheme` si necesita elementos distintos en el DOM (por ejemplo, la barra de título de `win95`), con un selector que devuelva solo la estética.
+2. **Misma geometría.** Ninguna estética cambia el tamaño de los nodos (persona: 80 × 80), su posición ni sus `Handle`. Los adornos van por dentro o por fuera sin ocupar espacio. Si no, el mapa se descolocaría al cambiar de estética.
+3. **El contenido del usuario no se toca.** Se respetan la forma de personas y grupos, los colores elegidos y los de la taxonomía. "Esquinas cuadradas" se aplica a la interfaz, no convierte en cuadrado a una persona con forma de corazón.
+4. **La elección no es parte del documento.** Va en `localStorage`, nunca en `state.json`, el ZIP ni el historial de deshacer. Cambiarla no marca el mapa como modificado.
+5. **El PDF no cambia.** Ver el apartado siguiente.
+6. **Siguen vigentes** el rendimiento y la accesibilidad de `docs/DISENO_DORFIC.md`: animar solo `transform` y `opacity`, una sola sombra exterior por nodo, sin `backdrop-filter` en nodos ni en táctil, 44px táctiles, foco visible y contraste AA. La dirección visual de ese documento pasa a regir solo para `dorfic`.
+7. **Sin fuentes ni librerías nuevas.** Cada estética usa fuentes del sistema.
+
+### Trampas conocidas
+
+`src/lib/pdfExporter.ts` lee el DOM del lienzo. Para no romperlo:
+
+- **Grupos:** lee el primer `svg g` del nodo (atributos `fill`, `stroke`, `stroke-width`, `stroke-dasharray`) y el `h3`. No poner otro `<g>` antes ni quitar el `h3`. Los cambios de aspecto van por CSS, que gana al atributo sin modificarlo, como ya hace `.cluster-stroke`.
+- **Uniones:** clona el SVG con sus estilos en línea. Una `var(--...)` en línea llegaría al PDF sin resolver: ahí se deja el color real. Lo que sea solo de pantalla lleva `data-export-ignore`.
+- **Nombres de relación:** lee `style.color` y el primer `translate(x, y)` de `style.transform`. No moverlos a una clase.
+- **Personas:** toma la primera `<img>` del nodo como foto. Los adornos no pueden ser una `<img>` anterior.
+
+Otras:
+
+- **El trazo discontinuo de un grupo significa algo:** indica que el arrastre en cadena está desactivado. Si una estética lo quita, el estado queda en el botón del candado, que ya tiene icono e indicación accesible propios.
+- **El trazo discontinuo de una unión también:** viene del tipo de relación o de que ha terminado. No se cambia.
+- **`backdrop-filter` atrapa a los hijos con `position: fixed`:** la cabecera no puede llevarlo, por el menú móvil.
+- **Prioridad en Tailwind 4:** las reglas de `tokens.css` van fuera de capas y ganan a las utilidades. Una regla de estética puede anular sin querer un `rounded-*` o un `border-*`.
+- **Studio** (`touch/Studio.tsx`, `touch/TextStudio.tsx`) es un editor oscuro a pantalla completa, con blancos a propósito. Solo adapta botones y esquinas.
+
+## Al cerrar cada bloque
+
+- [ ] `npx tsc -b` y `npx vitest run` en verde.
+- [ ] Revisión en 1280px y 360px: inicio, mapa, persona y grupo seleccionados, panel de propiedades, filtros, buscador y modal de cierre.
+- [ ] Las estéticas ya terminadas siguen igual.
+- [ ] El PDF del mismo mapa sale igual con la estética nueva y con la anterior.
+- [ ] Contraste calculado con `contrastRatio` (`src/lib/contrast.ts`): 4,5 en texto; 3 en bordes de campos y aro de foco.
+- [ ] `TEMAS.md` y `PROGRESO.md` actualizados, y commit local sin push.
+
+---
+
+## Bloque 1A: motor, persistencia y selector
+
+**Estado:** Pendiente
+**Objetivo:** poder elegir y recordar una estética, sin que cambie todavía ningún píxel.
+**Archivos:** `src/theme/theme.ts` y `useTheme.ts` (nuevos, con test), `src/components/AppearanceModal.tsx` (nuevo, con test), `index.html`, `src/main.tsx`, `src/App.tsx`, `src/store/useUI.ts`, `src/hooks/useKeyboardShortcuts.ts`.
+
+- [ ] Tipos y listas de estéticas y paletas. Cada estética indica si está disponible: al empezar, solo `dorfic`.
+- [ ] Claves `visual-pkm:style` y `visual-pkm:palette`, con el mismo prefijo que las existentes. Un valor desconocido o un `localStorage` bloqueado no puede dar error: se usa el valor por defecto.
+- [ ] Aplicar los atributos en un script corto en el `<head>` de `index.html`, para que no haya un destello al cargar. `theme.ts` los mantiene después.
+- [ ] Actualizar también `color-scheme` y `<meta name="theme-color">` (hoy no existe). El color de la app instalada (`vite.config.ts`) es fijo y se queda como está.
+- [ ] `AppearanceModal` sobre `Modal.tsx`: estéticas como grupo de opciones (`radiogroup`) con miniatura y nombre; paletas debajo, solo con `saas`. El cambio se ve al momento.
+- [ ] Accesos: pantalla de inicio, cabecera de escritorio y menú móvil.
+- [ ] Con el modal abierto solo responde `Escape`, igual que con el de Drive.
+
+**Terminado cuando:** la elección sobrevive a recargar, no marca el mapa como modificado y la app se ve igual que antes.
+
+## Bloque 1B: tokens por función
+
+**Estado:** Pendiente
+**Objetivo:** que una estética pueda cambiarlo todo desde su CSS. También sin cambios visibles.
+**Archivos:** `tokens.css`, `index.css`, `classes.ts`, `styles/dorfic.css` (nuevo) y los `.tsx` con colores o formas fijos.
+
+- [ ] Definir el contrato de tokens y mover los valores actuales a `styles/dorfic.css`.
+- [ ] Sustituir en `.tsx` y `classes.ts` los `bg-orange-*`, `border-orange-*` y `text-orange-*` por tokens de función.
+- [ ] Revisar los `bg-white` y `text-white`: se quedan los de Studio y los que van sobre un color elegido por el usuario.
+- [ ] Esquinas: `rounded-full` y `rounded-[...]` de botones y barras pasan a `--radius-pill` o a clases comunes. Los círculos de color siguen redondos.
+- [ ] Clases con nombre para lo que cada estética redibuja: persona, grupo, título de grupo, botón de barra (`dockItem`, `BarButton`), cabecera y nombre de relación.
+- [ ] `ParallelEdge.tsx`: halo del nombre, guías y tiradores por token. Añadir el trazo de contraste bajo la línea (`--edge-casing`, con `data-export-ignore`), transparente por ahora.
+- [ ] Minimapa por token.
+- [ ] Capturas de antes y después, a 1280px y 360px.
+
+**Terminado cuando:** las capturas coinciden y no quedan utilidades `*-orange-*` en `src/`. Si no cabe en una sesión, cortar por carpetas: primero interfaz, después nodos y uniones.
+
+## Bloque 2A: anatomía `saas` (`light` y `dark`)
+
+**Estado:** Pendiente
+**Objetivo:** un estilo plano, limpio y neutro, y la prueba de que el lienzo funciona en oscuro.
+**Archivos:** `styles/saas.css`, `palettes.css`, `theme.ts`; ajustes en `ParallelEdge.tsx`.
+
+| Pieza | Aspecto |
+|---|---|
+| Barras | Cabecera a todo el ancho, pegada arriba, con una línea inferior. Barra de herramientas flotante, compacta, con borde de 1px |
+| Botones | Planos, esquinas de 8px, sin brillo. El principal, en color de acento liso |
+| Persona | Foto sin marco de pegatina, borde de 2px y nombre en texto simple con fondo liso |
+| Grupo | Relleno muy tenue, borde fino y título como etiqueta pequeña |
+| Uniones | Línea limpia; nombre en una pastilla del color del lienzo |
+| Modales y paneles | Fondo liso, título sin banda de color, una sombra suave |
+| Selección | Aro de 2px en color de acento, con separación |
+
+- [ ] Anatomía completa según la tabla.
+- [ ] Paletas `light` y `dark`.
+- [ ] Lienzo oscuro: trazo de contraste claro bajo las uniones. La taxonomía tiene tanto `#000000` como `#F5F5F5`, así que hace falta en claro y en oscuro, con distinto tono.
+- [ ] Textos sin fondo y flechas del usuario: su color guardado (por defecto `#1e293b` y `#475569`) casi desaparece en oscuro. Darles un contorno solo de pantalla, sin cambiar el dato.
+- [ ] Nombres de relación oscuros legibles en `dark`, sin tocar `style.color`.
+
+**Terminado cuando:** un mapa con todos los tipos de relación se lee entero en `light` y en `dark`.
+
+## Bloque 2B: paletas de IDE
+
+**Estado:** Pendiente
+**Objetivo:** añadir 8 paletas a `saas` cambiando solo colores.
+**Archivos:** `palettes.css`, `theme.ts`, `AppearanceModal.tsx` y un test de contraste.
+
+Valores de partida, por comprobar con la fuente oficial de cada tema al implementarlos:
+
+| Paleta | Tipo | Lienzo | Panel | Realce | Texto | Secundario | Acento | Peligro |
+|---|---|---|---|---|---|---|---|---|
+| `catppuccin-latte` | Clara | `#eff1f5` | `#e6e9ef` | `#ccd0da` | `#4c4f69` | `#6c6f85` | `#8839ef` | `#d20f39` |
+| `catppuccin-mocha` | Oscura | `#1e1e2e` | `#181825` | `#313244` | `#cdd6f4` | `#a6adc8` | `#cba6f7` | `#f38ba8` |
+| `dracula` | Oscura | `#282a36` | `#21222c` | `#44475a` | `#f8f8f2` | `#6272a4` | `#bd93f9` | `#ff5555` |
+| `nord` | Oscura | `#2e3440` | `#3b4252` | `#434c5e` | `#eceff4` | `#d8dee9` | `#88c0d0` | `#bf616a` |
+| `tokyo-night` | Oscura | `#1a1b26` | `#16161e` | `#292e42` | `#c0caf5` | `#565f89` | `#7aa2f7` | `#f7768e` |
+| `gruvbox-dark` | Oscura | `#282828` | `#3c3836` | `#504945` | `#ebdbb2` | `#a89984` | `#fe8019` | `#fb4934` |
+| `solarized-light` | Clara | `#fdf6e3` | `#eee8d5` | `#eee8d5` | `#073642` | `#586e75` | `#268bd2` | `#dc322f` |
+| `monokai` | Oscura | `#272822` | `#3e3d32` | `#49483e` | `#f8f8f2` | `#75715e` | `#a6e22e` | `#f92672` |
+
+El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como texto sobre su panel** y necesitan un tono ajustado:
+
+| Uso | Paletas y ratio actual |
+|---|---|
+| Secundario | monokai 2,23 · tokyo-night 2,91 · dracula 3,36 · latte 4,06 · gruvbox 4,17 · solarized 4,39 |
+| Peligro | nord 2,46 · monokai 2,89 · gruvbox 3,37 · solarized 3,77 · latte 4,46 |
+| Acento | solarized 3,00 · latte 4,45 |
+
+- [ ] Añadir las 8 paletas con los tonos corregidos y anotar qué se ha cambiado.
+- [ ] Texto sobre el botón principal: blanco solo cumple en `latte` (5,41). En las seis oscuras, texto oscuro. En `solarized-light` el blanco da 3,68: oscurecer el acento del botón.
+- [ ] Test que recorra todas las paletas y compruebe los pares de texto.
+- [ ] Selector con muestra de colores y nombre, agrupado en claras y oscuras.
+
+**Terminado cuando:** el test de contraste pasa en las 10 paletas de `saas`.
+
+## Bloque 3: anatomía `dorfic`
+
+**Estado:** Pendiente (existe la versión provisional mezclada con Wii U)
+**Objetivo:** DORFIC reconocible: naranja vitamina, plástico brillante y gráfica de los 2000.
+**Archivos:** `styles/dorfic.css`, `docs/DISENO_DORFIC.md`; lo mínimo en componentes.
+
+| Pieza | Aspecto |
+|---|---|
+| Barras | Naranja intenso con marco blanco grueso y arcos concéntricos en un extremo |
+| Botones | Físicos: canto inferior visible que se hunde 2-3px al pulsar |
+| Persona | Ficha brillante con marco blanco de 4px, canto de color y un destello nítido |
+| Grupo | Bandeja con marco blanco grueso, trama de puntos en una esquina y título en cápsula naranja |
+| Uniones | Línea gruesa de puntas redondas con borde blanco; nombre en pegatina blanca |
+| Modales y paneles | Cabecera naranja con trama de semitonos y arcos; cuerpo blanco |
+| Selección | Doble aro, naranja y oscuro |
+| Lienzo | Blanco cálido, con arcos grandes muy tenues en las esquinas |
+
+- [ ] Separar lo que es cristal de Wii U (transparencias, desenfoque) y reservarlo para `aero`.
+- [ ] Arcos y semitonos con gradientes de CSS, solo en superficies fijas: nunca repetidos en cada persona.
+- [ ] Botones con canto: al pulsar se mueve con `transform` y la sombra cambia de golpe.
+- [ ] Fichas, bandejas, uniones y modales según la tabla.
+- [ ] Contraste: el blanco sobre naranja actual no llega a AA (2,86 y 3,50), aunque se aceptó expresamente. Mantenerlo solo en rótulos grandes en negrita o usar un naranja más oscuro detrás del texto.
+- [ ] Reescribir la dirección visual de `docs/DISENO_DORFIC.md`: hoy mezcla las dos estéticas.
+
+**Terminado cuando:** no queda nada translúcido y se distingue de `aero` de un vistazo.
+
+## Bloque 4: anatomía `aero`
+
+**Estado:** Pendiente
+**Objetivo:** Frutiger Aero y menú de Wii U: cristal, luz y profundidad suave.
+**Archivos:** `styles/aero.css`, `docs/DISENO_AERO.md` (nuevo y breve); lo mínimo en componentes.
+
+| Pieza | Aspecto |
+|---|---|
+| Barras | Cristal esmerilado con un reflejo curvo en la mitad superior |
+| Botones | Cápsulas de cristal con brillo de cúpula; el principal, de gel azul o aguamarina |
+| Persona | Burbuja: reflejo en cúpula sobre la foto y sombra suave debajo |
+| Grupo | Bandeja translúcida **sin borde discontinuo**, con filo luminoso y sombra interior |
+| Uniones | Línea con halo claro; nombre en cápsula translúcida |
+| Modales y paneles | Ventana de cristal con cabecera brillante |
+| Selección | Aro celeste con línea oscura fina |
+| Lienzo | Cielo muy claro, de celeste a blanco verdoso, sin imágenes |
+
+- [ ] Desenfoque real solo en `bg-surface` y en escritorio. Cabecera, nodos y táctil usan un cristal simulado con gradientes.
+- [ ] Cúpula de la persona con un pseudoelemento recortado a su forma, sin tapar la cara: como mucho el 45% superior y con poca opacidad.
+- [ ] Grupo sin guiones mediante `stroke-dasharray: none` en CSS. Comprobar que el candado se entiende por sí solo.
+- [ ] Sombras suaves de una sola capa en los nodos; en táctil, sin difuminar.
+- [ ] `prefers-reduced-transparency`: todo opaco.
+- [ ] Medir con 200 personas y la CPU limitada. Referencia, de `PROGRESO.md`: unos 18 fps al hacer zoom y 18-20 al desplazar.
+
+**Terminado cuando:** el rendimiento no baja de la referencia y el texto cumple AA también con nodos oscuros detrás del cristal.
+
+## Bloque 5A: `win95`, la interfaz
+
+**Estado:** Pendiente
+**Objetivo:** que todo lo que rodea al lienzo parezca Windows 95.
+**Archivos:** `styles/win95.css`, `Modal.tsx` y sus tres usos, `App.tsx`, `Toolbar.tsx`, `Dock.tsx`, `Sidebar.tsx`, `FilterPanel.tsx`.
+
+| Pieza | Aspecto |
+|---|---|
+| Colores | Gris `#c0c0c0`, azul marino `#000080`, blanco, `#808080` y negro |
+| Biseles | Cuatro líneas de 1px con `box-shadow` interior: levantado, hundido y campo |
+| Barra superior | Barra de título azul con texto blanco; los botones, en gris |
+| Barra inferior | Barra de tareas pegada abajo, a todo el ancho, con "Persona" en el lugar del botón Inicio |
+| Botones | Bisel que se invierte al pulsar; las opciones activas quedan hundidas |
+| Modales y paneles | Ventana con barra de título y botón de cerrar cuadrado |
+| Campos | Hundidos, fondo blanco; casillas cuadradas y desplazamiento clásico |
+| Letra | `"MS Sans Serif", Tahoma, "Segoe UI", sans-serif` |
+
+- [ ] Esquinas a `0` con las variables `--radius-*` y `--radius-pill`.
+- [ ] Tres biseles como tokens, reutilizados en todo.
+- [ ] Botón de cerrar visible en los modales que no lo tengan, con `aria-label`.
+- [ ] Foco: el punteado clásico interior más una línea exterior. El punteado solo se ve poco.
+- [ ] Texto desactivado: `#808080` sobre gris da 2,17. Usar `#404040` (5,70) para el texto secundario y reservar el gris para lo desactivado.
+- [ ] En táctil, controles de 44px aunque el original fuera más pequeño.
+- [ ] Sin transiciones ni animación de entrada: los cambios son inmediatos.
+
+**Terminado cuando:** no queda ninguna esquina redonda en la interfaz, salvo los círculos de color.
+
+## Bloque 5B: `win95`, el lienzo
+
+**Estado:** Pendiente
+**Objetivo:** personas, grupos y uniones con anatomía de escritorio clásico.
+**Archivos:** `styles/win95.css`, `IndividualNode.tsx`, `ClusterNode.tsx`, `ParallelEdge.tsx`, `NodeBar.tsx`, `ResizeHandles.tsx` (solo estilos).
+
+| Pieza | Aspecto |
+|---|---|
+| Persona | Placa gris biselada de 80 × 80 con la foto dentro, recortada a la forma elegida. Nombre debajo, como un icono de escritorio; azul marino con texto blanco al seleccionarla |
+| Grupo cuadrado | Ventana: barra de título con el nombre, marco biselado e interior translúcido |
+| Grupo con otra forma | Mantiene su forma, con borde de dos tonos y el nombre en una barra de título suelta |
+| Uniones | Línea sin halo y nombre en un recuadro amarillo claro, como una ayuda emergente |
+| Selección | Recuadro punteado clásico y línea exterior |
+| Tiradores | Cuadrados pequeños azul marino, con la misma zona de agarre |
+| Lienzo | Verde azulado `#008080`, sin puntos |
+
+- [ ] Barra de título del grupo reutilizando el `h3` y el botón de arrastre en cadena existentes. Solo se colorea: no añade botones falsos de minimizar o maximizar.
+- [ ] Color elegido por el usuario: en el grupo, tiñe la barra de título con texto de `readableInk`; en la persona, un filete interior.
+- [ ] Interior del grupo translúcido, para ver los nodos y las uniones de debajo. La zona que recibe clics no cambia.
+- [ ] Uniones sobre `#008080`: varios colores de la taxonomía son verdes o azulados. Usar el trazo de contraste claro del bloque 1B.
+- [ ] Aro de foco visible sobre `#008080`: el azul marino da 3,35 y el blanco 4,77.
+- [ ] Comprobar que redimensionar sigue sin parpadeo.
+
+**Terminado cuando:** todas las formas de persona y de grupo se reconocen y el PDF sigue igual.
+
+## Bloque 6: repaso final
+
+**Estado:** Pendiente
+
+- [ ] Recorrer las 4 estéticas y las 10 paletas a 1280, 820 y 360px, en modo ratón y táctil.
+- [ ] Cambiar de estética con un mapa grande abierto, con un nodo en edición y con cada modal abierto.
+- [ ] Medir desplazamiento y zoom en las 4 estéticas con el mismo mapa de 200 personas.
+- [ ] Tamaño del CSS final y retirada de tokens y clases sin uso.
+- [ ] `prefers-reduced-motion`, `prefers-reduced-transparency` y modo de contraste alto de Windows (`forced-colors`).
+- [ ] Prueba en un móvil o tableta real.
+
+---
+
+## Decisiones pendientes
+
+Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
+
+| Decisión | Bloque | Propuesta |
+|---|---|---|
+| Estética al abrir por primera vez | 2A | Seguir en `dorfic` para no cambiar la app a quien ya la usa. La alternativa es pasar a `saas` cuando esté lista |
+| ¿`light` o `dark` según el sistema? | 2A | Solo la primera vez que se usa `saas`; después manda la elección guardada |
+| ¿El PDF imita la estética? | — | No: el PDF sigue siendo único y neutro |
+| ¿Paletas para `dorfic`, `aero` y `win95`? | 6 | No en este plan |
+
+## Registro
+
+| Fecha | Bloque | Qué se hizo | Commit |
+|---|---|---|---|
+| 2026-12-23 | — | Plan inicial | el que añade este archivo |
