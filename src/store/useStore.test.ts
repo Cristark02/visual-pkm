@@ -139,4 +139,20 @@ describe('historial y filtros', () => {
     expect(n.type).toBe('arrowAnnotation');
     expect(n.data.arrowStyle?.length).toBe(160);
   });
+
+  it('al pegar, las copias pasan al grupo copiado y pierden los grupos que ya no existen', () => {
+    const s = useStore.getState();
+    s.addNode('individual', { x: 100, y: 100 });
+    const person = useStore.getState().nodes[0].id;
+    const group = s.createClusterFromNodes([person])!;
+
+    const [, copiedGroup] = s.duplicateNodes([person, group]);
+    const copy = useStore.getState().nodes[2];
+    expect(copy.data.clusterIds).toEqual([copiedGroup]);
+
+    s.copyNodes([person]);
+    s.removeNode(group);
+    s.pasteClipboard();
+    expect(useStore.getState().nodes.at(-1)!.data.clusterIds).toEqual([]);
+  });
 });

@@ -32,7 +32,7 @@ const SelectionToolbar = () => {
   if (selectedIds.length < 2) return null;
 
   return (
-    <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 bg-surface border border-soft rounded-2xl px-2.5 py-1.5 flex flex-wrap items-center gap-1 max-w-[95vw] animate-in fade-in slide-in-from-top-2 duration-150">
+    <div className="select-none absolute top-16 left-1/2 -translate-x-1/2 z-30 bg-surface border border-soft rounded-2xl px-2.5 py-1.5 flex flex-wrap items-center gap-1 max-w-[95vw] animate-in fade-in slide-in-from-top-2 duration-150">
       <span className="text-[11px] font-extrabold text-orange-700 px-2 py-1 bg-orange-100 rounded-xl whitespace-nowrap">
         {selectedIds.length} seleccionados
       </span>
@@ -44,7 +44,7 @@ const SelectionToolbar = () => {
           title="Alinear a la izquierda"
           className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
         >
-          <AlignStartHorizontal size={15} />
+          <AlignStartVertical size={15} />
         </button>
         <button
           type="button"
@@ -52,7 +52,7 @@ const SelectionToolbar = () => {
           title="Centrar horizontalmente"
           className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
         >
-          <AlignCenterHorizontal size={15} />
+          <AlignCenterVertical size={15} />
         </button>
         <button
           type="button"
@@ -60,7 +60,7 @@ const SelectionToolbar = () => {
           title="Alinear arriba"
           className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
         >
-          <AlignStartVertical size={15} />
+          <AlignStartHorizontal size={15} />
         </button>
         <button
           type="button"
@@ -68,7 +68,7 @@ const SelectionToolbar = () => {
           title="Centrar verticalmente"
           className="p-1.5 rounded-lg hover:bg-orange-100/70 text-[#3b2418] cursor-pointer"
         >
-          <AlignCenterVertical size={15} />
+          <AlignCenterHorizontal size={15} />
         </button>
       </div>
 

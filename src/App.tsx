@@ -8,6 +8,7 @@ import { useStore } from './store/useStore';
 import { openDocument, currentFileHandle, lastSelfSaveAt, parseDocument, resetFileHandles } from './lib/fsManager';
 import { loadRecoverySnapshot, discardRecoverySnapshot } from './lib/recovery';
 import { useAutosaveDocument } from './hooks/useAutosave';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { FileJson, AlertCircle, Download, Plus, Info, ExternalLink, UploadCloud, UserPlus, FolderPlus, Undo2, Redo2, MoreVertical, LogOut, History } from 'lucide-react';
 import type { VisualPkmDocument } from './types/store';
 import { ReactFlowProvider } from 'reactflow';
@@ -17,6 +18,8 @@ import Sidebar from './components/Sidebar';
 import Toolbar from './components/Toolbar';
 import FilterPanel from './components/FilterPanel';
 import SaveStatusBadge from './components/SaveStatusBadge';
+import SearchModal from './components/SearchModal';
+import SelectionToolbar from './components/SelectionToolbar';
 import { exportToVectorPDF } from './lib/pdfExporter';
 import { placeNode } from './lib/placeNode';
 
@@ -64,28 +67,7 @@ function App() {
   const { past, future } = useStore();
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  useEffect(() => {
-    // Teclado global: Ctrl+Z / Cmd+Z (Deshacer) y Ctrl+Y / Ctrl+Shift+Z (Rehacer)
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) {
-          useStore.getState().redo();
-        } else {
-          useStore.getState().undo();
-        }
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-        e.preventDefault();
-        useStore.getState().redo();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  useKeyboardShortcuts(!!metadata && !showCloseModal);
 
   // Tamaños de objetivo táctil y ajustes de interfaz para móvil/tablet (ver index.css)
   useEffect(() => {
@@ -466,6 +448,7 @@ function App() {
           <ReactFlowProvider>
             <div className="flex-1 relative">
               <GraphCanvas />
+              <SelectionToolbar />
               {touchUI && <Studio />}
               {touchUI ? (
                 <Dock mode={mode as 'phone' | 'tablet'} isFilterOpen={isFilterOpen} onToggleFilter={() => setIsFilterOpen(!isFilterOpen)} />
@@ -473,6 +456,7 @@ function App() {
                 <Toolbar onToggleFilter={() => setIsFilterOpen(!isFilterOpen)} isFilterOpen={isFilterOpen} />
               )}
               <FilterPanel isOpen={isFilterOpen} onClose={() => setIsFilterOpen(false)} touch={touchUI} />
+              <SearchModal />
             </div>
           </ReactFlowProvider>
           

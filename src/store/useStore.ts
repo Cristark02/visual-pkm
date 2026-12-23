@@ -265,6 +265,7 @@ export const useStore = create<PKMState>((set, get) => ({
     const doc = normalizeDocument(rawDoc);
     clearMediaCache();
     useUI.getState().setSelectedIds([]);
+    useUI.getState().resetAdvancedFilters();
     useUI.getState().setSaveStatus('saved');
     set({
       documentVersion: doc.documentVersion,
@@ -285,6 +286,7 @@ export const useStore = create<PKMState>((set, get) => ({
   clearDocument: () => {
     clearMediaCache();
     useUI.getState().setSelectedIds([]);
+    useUI.getState().resetAdvancedFilters();
     useUI.getState().setSaveStatus('idle');
     set({
       metadata: null,
@@ -529,6 +531,14 @@ export const useStore = create<PKMState>((set, get) => ({
       clone.data.visualPosition = { x: vp.x + offset.x, y: vp.y + offset.y };
       return clone;
     });
+    // Las copias pertenecen al grupo copiado con ellas o, si no, al original mientras siga existiendo
+    const existingIds = new Set(get().nodes.map(n => n.id));
+    for (const n of newNodes) {
+      if (!n.data.clusterIds) continue;
+      n.data.clusterIds = n.data.clusterIds
+        .map(c => idMap.get(c) ?? c)
+        .filter(c => existingIds.has(c) || newNodes.some(x => x.id === c));
+    }
     const newEdges: EdgeModel[] = clipboard.edges
       .map(orig => {
         const src = idMap.get(orig.sourceNodeId);

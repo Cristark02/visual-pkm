@@ -111,15 +111,21 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 - **Lo que falta o quedó a medias:** Montar y conectar `<GoogleDriveModal />` en `src/App.tsx` (pasando `onBuildZipBlob` y `onLoadZipBlob`, más botones de acceso en cabecera/inicio) y probar el flujo OAuth con un Client ID real en Google Cloud.
 
 ### Fase 5.2 (Herramientas avanzadas): búsqueda, filtros, temporalidad, multi-selección
-- **Estado:** Parcial
+- **Estado:** Hecho (bloque 2 de la cola, 2026-12-23)
 - **Lo que ya está hecho:**
-  - Búsqueda global: `src/lib/search.ts` (`searchEntities`), `src/lib/search.test.ts` y `src/components/SearchModal.tsx`, con botones en `Toolbar.tsx` y `Dock.tsx`.
-  - Filtros combinables y temporalidad: `src/lib/temporal.ts`, `advancedFilters` en `src/store/useUI.ts`, UI completa de filtros + temporalidad en `src/components/FilterPanel.tsx`, edición de `temporalBounds` en `src/components/sidebar/EdgeProperties.tsx` y visualización `isExpired` en `src/components/edges/ParallelEdge.tsx`.
-  - Multi-selección y agrupación: `copyNodes`, `pasteClipboard`, `duplicateNodes`, `alignNodes`, `distributeNodes`, `batchUpdateNodes`, `createClusterFromNodes` y `dissolveCluster` en `src/store/useStore.ts`; componente `src/components/SelectionToolbar.tsx` y acciones de miembros/disolver en `ClusterProperties.tsx`.
+  - Búsqueda global: `src/lib/search.ts`, `src/components/SearchModal.tsx` montado en `src/App.tsx`, con botones en `Toolbar.tsx` y `Dock.tsx`. El resultado elegido pasa a ser la selección del lienzo.
+  - Selección: `GraphCanvas.tsx` publica la selección en `useUI.selectedIds` también en escritorio, y los cambios hechos fuera del lienzo (pegar, buscar, Escape, deshacer) se aplican en él. Durante la caja se publica al soltar.
+  - `src/components/SelectionToolbar.tsx` montado en `src/App.tsx` (escritorio y táctil). Corregidos los iconos de alinear, que estaban cruzados.
+  - Atajos en `src/hooks/useKeyboardShortcuts.ts`: `Ctrl/Cmd+K/C/V/D`, `Escape` y los anteriores `Z`/`Y`. Al escribir en un campo solo responde `Ctrl/Cmd+K`.
+  - Filtros: `src/lib/graphFilters.ts` (`computeGraphFilters`) combina categorías, `advancedFilters` y vigencia (`getEdgeTemporalState`), y `GraphCanvas.tsx` calcula `isExpired`. La categoría "Otros" del panel, que no tenía efecto, ahora filtra.
+  - Criterio de filtrado: género, foto, fecha y relaciones solo atenúan personas; el grupo, personas y grupos; el tipo, todo.
+  - `src/store/useStore.ts`: los filtros avanzados se reinician al cargar o cerrar un documento, y las copias pegadas ya no apuntan a grupos inexistentes.
+  - Tests en `graphFilters.test.ts`, `useKeyboardShortcuts.test.ts` y `useStore.test.ts`. Comprobado en Chrome de escritorio sin ventana: caja, Ctrl+clic, atajos, búsqueda y filtros.
 - **Lo que falta o quedó a medias:**
-  - Montar `<SearchModal />` y `<SelectionToolbar />` en `src/App.tsx`.
-  - Conectar `useUI.advancedFilters` y `getEdgeTemporalState` en `src/components/GraphCanvas.tsx` (para filtrar el grafo por género, grupo, tipo, sin foto, sin relaciones, fecha y calcular `isExpired`).
-  - Registrar en `src/App.tsx` los atajos de teclado `Ctrl/Cmd+K`, `Ctrl/Cmd+C`, `Ctrl/Cmd+V`, `Ctrl/Cmd+D` y `Escape`.
+  - Probar en un móvil real (solo se ha visto una captura a tamaño móvil). Los botones de `SelectionToolbar` son pequeños para el dedo.
+  - El aviso "Grupo creado" (`showToast`) solo se dibuja en `Dock.tsx`, así que en escritorio no aparece.
+  - `Ctrl+D` usa el mismo portapapeles que `Ctrl+C` y sustituye lo copiado.
+  - El filtro por grupo usa `clusterIds`, que se recalcula al soltar un arrastre: una persona creada dentro de un grupo no cuenta hasta moverla.
 
 ---
 

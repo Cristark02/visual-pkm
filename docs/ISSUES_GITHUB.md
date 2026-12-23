@@ -71,5 +71,5 @@ Todos conservan la etiqueta `needs-testing`, también los cerrados.
 ## Avisos encontrados al revisar el código (2026-12-23)
 
 - **Resueltos en el bloque 1:** la suite `pdfExporter.test.ts` y la carrera de `useAutosave.ts`. Detalle en `PROGRESO.md` (Fase 1.3).
-- **Bloque 2:** `GraphCanvas.tsx` solo pasa `onSelectionChange` en táctil. En escritorio la selección del lienzo no llega a `useUI.selectedIds`, así que `<SelectionToolbar />` no aparecería aunque se monte.
+- **Resuelto en el bloque 2:** la selección del lienzo ya llega a `useUI.selectedIds` en escritorio. Detalle en `PROGRESO.md` (Fase 5.2).
 - **Scripts:** `estado.ps1` y `actualizar_estado.ps1` publican comentarios y cierran en GitHub todos los issues abiertos salvo los dos que se indiquen. No ejecutarlos en piloto automático.

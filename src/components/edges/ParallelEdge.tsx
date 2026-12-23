@@ -156,7 +156,7 @@ const ParallelEdge = ({
     strokeWidth: taxRule.width + (isHighlight ? 1.5 : 0),
     strokeDasharray: taxRule.dashed || isExpired ? '6 6' : 'none',
   };
-  const groupOpacity = filterState === 'dim' ? 0.12 : isExpired ? 0.55 : 1;
+  const groupOpacity = filterState === 'dim' ? 0.12 : isExpired && !isHighlight ? 0.55 : 1;
 
   // --- Arrastre transaccional de los manejadores de la curva (60fps locales, commit al soltar) ---
   const onHandleDown = (index: 0 | 1) => (e: React.PointerEvent<HTMLDivElement>) => {

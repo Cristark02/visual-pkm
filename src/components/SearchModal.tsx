@@ -44,6 +44,7 @@ export default function SearchModal() {
 
   const focusEntity = (id: string, kind: 'node' | 'edge') => {
     setSelectedEntity(id, kind);
+    useUI.getState().setSelectedIds(kind === 'node' ? [id] : []);
     const rect = entityRect(id, kind, nodes, edges);
     if (rect) {
       flow.setCenter(rect.x + rect.w / 2, rect.y + rect.h / 2, {

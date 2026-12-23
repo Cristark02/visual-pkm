@@ -32,7 +32,7 @@ const Toolbar = ({ onToggleFilter, isFilterOpen }: ToolbarProps) => {
   const handleAddNode = (type: NodeType) => placeNode(type);
 
   return (
-    <div className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 bg-surface backdrop-blur-md px-2.5 py-2 rounded-3xl border border-soft flex items-center gap-1.5 z-30 transition-all max-w-[95vw] overflow-x-auto">
+    <div className="select-none absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 bg-surface backdrop-blur-md px-2.5 py-2 rounded-3xl border border-soft flex items-center gap-1.5 z-30 transition-all max-w-[95vw] overflow-x-auto">
       {/* Undo / Redo */}
       <div className="flex items-center gap-1 pr-1.5 border-r border-[rgba(133,88,47,0.16)]">
         <button

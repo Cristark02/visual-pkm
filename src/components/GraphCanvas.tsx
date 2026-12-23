@@ -26,8 +26,10 @@ import ClusterNode from './nodes/ClusterNode';
 import TextAnnotationNode from './nodes/TextAnnotationNode';
 import ImageAnnotationNode from './nodes/ImageAnnotationNode';
 import ParallelEdge from './edges/ParallelEdge';
-import { getTaxonomyRelation, DEFAULT_TAXONOMY } from '../config/taxonomy';
+import { getTaxonomyRelation } from '../config/taxonomy';
 import { isPointInCluster } from '../lib/geometry';
+import { computeGraphFilters, filterRefDate } from '../lib/graphFilters';
+import { getEdgeTemporalState } from '../lib/temporal';
 import { registerFlowInstance } from '../lib/placeNode';
 // Zoom muy amplio: se puede alejar mucho y acercar mucho; el botón «Centrar» devuelve la vista
 const MIN_ZOOM = 0.02;
@@ -87,6 +89,7 @@ export default function GraphCanvas() {
   const multiSelect = useUI(s => s.multiSelect);
   const connectFrom = useUI(s => s.connectFrom);
   const studioId = useUI(s => s.studioId);
+  const advancedFilters = useUI(s => s.advancedFilters);
   const sheet = useUI(s => s.sheet);
   const flow = useReactFlow();
   const rfStore = useStoreApi();
@@ -98,6 +101,8 @@ export default function GraphCanvas() {
   const wrapRef = useRef<HTMLDivElement>(null);
   // true mientras el usuario arrastra el rectángulo de selección (caja drag)
   const boxSelecting = useRef(false);
+  // true mientras es el propio lienzo quien escribe en useUI.selectedIds
+  const selectionFromCanvas = useRef(false);
   
   // Ref para capturar el estado inicial de un drag
   const dragContext = useRef<{ active: boolean, clusterIds: string[], memberIds: string[] }>({ active: false, clusterIds: [], memberIds: [] });
@@ -177,31 +182,24 @@ export default function GraphCanvas() {
     return () => clearTimeout(t);
   }, [touchUI, selectedEntityId, sheet, flow]);
 
-  const allowedRelIds = useMemo(() => {
-    if (activeFilterCategories === null) return null;
-    // Con todas las categorías marcadas no se filtra nada (incluye relaciones sin categoría)
-    if (DEFAULT_TAXONOMY.every(cat => activeFilterCategories.includes(cat.name))) return null;
-    const ids = new Set<string>();
-    DEFAULT_TAXONOMY.forEach(cat => {
-      if (activeFilterCategories.includes(cat.name)) {
-        cat.relationships.forEach(r => ids.add(r.id.toLowerCase()));
-      }
-    });
-    return ids;
-  }, [activeFilterCategories]);
+  const { dimmedNodes, edgeStates } = useMemo(
+    () => computeGraphFilters(storeNodes, storeEdges, activeFilterCategories, advancedFilters),
+    [storeNodes, storeEdges, activeFilterCategories, advancedFilters]
+  );
 
-  const connectedNodeIds = useMemo(() => {
-    if (!allowedRelIds) return null;
-    const ids = new Set<string>();
-    storeEdges.forEach(e => {
-      const rel = (e.semanticRelationshipType || '').toLowerCase();
-      if (allowedRelIds.has(rel)) {
-        ids.add(e.sourceNodeId);
-        ids.add(e.targetNodeId);
-      }
+  // Cambios de selección hechos fuera del lienzo (pegar, buscar, Escape, deshacer...).
+  // Los que vienen del propio lienzo no se reaplican: podrían pisar una selección más reciente.
+  useEffect(() => useUI.subscribe((state, prev) => {
+    if (state.selectedIds === prev.selectedIds || selectionFromCanvas.current) return;
+    const ids = new Set(state.selectedIds);
+    setNodes(nds => {
+      const next = nds.map(n => (!!n.selected === ids.has(n.id) ? n : { ...n, selected: ids.has(n.id) }));
+      nodesRef.current = next;
+      return next;
     });
-    return ids;
-  }, [allowedRelIds, storeEdges]);
+    // Sin esto quedaría dibujado el marco de la última caja de selección
+    rfStore.setState({ nodesSelectionActive: false });
+  }), [rfStore]);
 
   useEffect(() => {
     const edgeTypesByNode = new Map<string, Set<string>>();
@@ -231,9 +229,11 @@ export default function GraphCanvas() {
     };
 
     const selectedNow = useStore.getState().selectedEntityId;
-    // Si acaba de crearse el nodo seleccionado, este pasa a ser la única selección
-    const freshSelectionId = selectedNow && !nodesRef.current.some(cn => cn.id === selectedNow)
-      && storeNodes.some(n => n.id === selectedNow) ? selectedNow : null;
+    // Los nodos recién creados o pegados que el store da por seleccionados pasan a ser la única selección
+    const knownIds = new Set(nodesRef.current.map(cn => cn.id));
+    const wantedIds = new Set(useUI.getState().selectedIds);
+    if (selectedNow) wantedIds.add(selectedNow);
+    const freshSelection = new Set(storeNodes.filter(n => !knownIds.has(n.id) && wantedIds.has(n.id)).map(n => n.id));
     const rfNodes: RFNode[] = storeNodes.map((n, i) => {
       let x = n.data.visualPosition?.x;
       let y = n.data.visualPosition?.y;
@@ -265,19 +265,17 @@ export default function GraphCanvas() {
       const w = n.data.visualDimensions?.width || (isCluster ? 800 : 80);
       const h = n.data.visualDimensions?.height || (isCluster ? 800 : 80);
 
-      const isFilteredOut = connectedNodeIds !== null && !connectedNodeIds.has(n.id) && n.type === 'individual';
+      const isFilteredOut = dimmedNodes.has(n.id);
       // El texto se ajusta a su contenido (sin ancho/alto fijos); el resto de nodos usan su tamaño guardado
       const nodeStyle = isCluster 
-        ? { width: w, height: h, zIndex: -1 } 
+        ? { width: w, height: h, zIndex: -1, opacity: isFilteredOut ? 0.25 : 1, transition: 'opacity 0.25s ease' }
         : n.type === 'textAnnotation'
           ? { zIndex: 1, opacity: isFilteredOut ? 0.25 : 1, transition: 'opacity 0.25s ease' }
           : { width: w, height: h, zIndex: 1, opacity: isFilteredOut ? 0.25 : 1, transition: 'opacity 0.25s ease' };
 
-      // Conserva la selección existente; un nodo recién creado nace seleccionado si el store lo apunta
+      // Conserva la selección existente, salvo que haya nodos nuevos seleccionados
       const existingRf = nodesRef.current.find(cn => cn.id === n.id);
-      const wasSelected = existingRf
-        ? (existingRf.selected && !freshSelectionId)
-        : n.id === selectedNow;
+      const wasSelected = freshSelection.size > 0 ? freshSelection.has(n.id) : !!existingRf?.selected;
 
       return {
         id: n.id,
@@ -307,7 +305,7 @@ export default function GraphCanvas() {
     
     setNodes(rfNodes);
     nodesRef.current = rfNodes;
-  }, [storeNodes, storeEdges, connectedNodeIds, connectFrom, studioId]);
+  }, [storeNodes, storeEdges, dimmedNodes, connectFrom, studioId]);
 
   useEffect(() => {
     const edgeGroups = new Map<string, typeof storeEdges>();
@@ -317,6 +315,7 @@ export default function GraphCanvas() {
       edgeGroups.get(pairId)!.push(e);
     });
 
+    const refDate = filterRefDate(advancedFilters);
     const rfEdges: RFEdge[] = [];
     
     edgeGroups.forEach((group) => {
@@ -351,9 +350,6 @@ export default function GraphCanvas() {
           if (dir === 'backward' || dir === 'mutual') markerStart = marker;
         }
 
-        const edgeMatches = allowedRelIds === null || allowedRelIds.has(semanticType.toLowerCase());
-        const filterState = allowedRelIds === null ? undefined : (edgeMatches ? 'highlight' : 'dim');
-
         rfEdges.push({
           id: e.id,
           source: e.sourceNodeId,
@@ -368,7 +364,8 @@ export default function GraphCanvas() {
             offsetIndex,
             isZigZag: semanticType === 'Conflicto',
             isDuplicateLabel,
-            filterState
+            filterState: edgeStates.get(e.id),
+            isExpired: getEdgeTemporalState(e, refDate) === 'expired'
           }
         });
       });
@@ -424,7 +421,7 @@ export default function GraphCanvas() {
     });
 
     setEdges(rfEdges);
-  }, [storeEdges, storeNodes, allowedRelIds]);
+  }, [storeEdges, storeNodes, edgeStates, advancedFilters]);
 
   const onNodeDragStart = useCallback((_: React.MouseEvent, node: RFNode) => {
     if (node.type === 'cluster') {
@@ -583,9 +580,22 @@ export default function GraphCanvas() {
     setSelectedEntity(null, null);
   }, [setSelectedEntity]);
 
-  const onSelectionChange = useCallback(({ nodes: sel }: { nodes: RFNode[] }) => {
+  const publishSelection = useCallback((sel: RFNode[]) => {
+    selectionFromCanvas.current = true;
     useUI.getState().setSelectedIds(sel.map(n => n.id));
+    selectionFromCanvas.current = false;
   }, []);
+
+  // Durante la caja se espera a soltar: si la barra de selección apareciera bajo el puntero,
+  // el lienzo recibiría un mouseleave y cortaría la caja a medias.
+  const onSelectionChange = useCallback(({ nodes: sel }: { nodes: RFNode[] }) => {
+    if (!boxSelecting.current) publishSelection(sel);
+  }, [publishSelection]);
+
+  const onSelectionEnd = useCallback(() => {
+    boxSelecting.current = false;
+    publishSelection(nodesRef.current.filter(n => n.selected));
+  }, [publishSelection]);
 
   const onNodeDragStop = useCallback((_: React.MouseEvent, node: RFNode) => {
     const currentNodes = nodesRef.current;
@@ -645,7 +655,7 @@ export default function GraphCanvas() {
         onEdgesDelete={onEdgesDelete}
         onInit={registerFlowInstance}
         onSelectionStart={() => { boxSelecting.current = true; }}
-        onSelectionEnd={() => { boxSelecting.current = false; }}
+        onSelectionEnd={onSelectionEnd}
         multiSelectionKeyCode={['Control', 'Meta']}
         connectionMode={ConnectionMode.Loose}
         selectionMode={SelectionMode.Partial}
@@ -656,7 +666,7 @@ export default function GraphCanvas() {
         zoomOnDoubleClick={!touchUI}
         nodeDragThreshold={touchUI ? 8 : 1}
         connectionRadius={touchUI ? 48 : 20}
-        onSelectionChange={touchUI ? onSelectionChange : undefined}
+        onSelectionChange={onSelectionChange}
         fitView
         fitViewOptions={{ padding: 0.2, maxZoom: 1.5 }}
         minZoom={MIN_ZOOM}
