@@ -1,0 +1,180 @@
+# Progreso de VisualPKm (`feature/issue-1-improvements`)
+
+Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcial de VisualPKm antes de pasar a claude code`).
+
+> **Nota de compilación actual (`npx tsc -b`):** exit code 2. Hay 2 archivos con errores de TypeScript pendientes de corregir antes de compilar:
+> - `src/App.tsx(132,28)`: `TS18047: 'currentFileHandle' is possibly 'null'`.
+> - `src/components/SearchModal.tsx(113,26)` y `(113,49)`: `TS2339: Property 'matchSnippet' does not exist on type '...'` (en la lista por defecto cuando `query` está vacío).
+
+---
+
+## Fase 1: Seguridad de Datos y Estabilización Crítica
+
+### Fase 1.1 (CI/CD): `.github/workflows/deploy.yml`
+- **Estado:** Hecho
+- **Lo que ya está hecho:** Modificado `.github/workflows/deploy.yml` (líneas 4-5) para limitar el disparador `push` únicamente a `branches: [ main, master ]`, evitando que las ramas `feature/**` sobrescriban el entorno público `github-pages`.
+- **Lo que falta o quedó a medias:** Nada para el flujo de producción; si se quisieran previews en ramas `feature/**`, haría falta un workflow independiente en otro entorno.
+
+### Fase 1.2 (Migración y validación): `normalizeDocument` en `src/store/useStore.ts` / `src/lib/fsManager.ts` / `src/types/store.ts`
+- **Estado:** Parcial
+- **Lo que ya está hecho:** Creado `src/lib/documentMigration.ts` con `normalizeDocument(raw)` (y tests en `src/lib/documentMigration.test.ts`). Migra `dateOfBirth`, `birthDate` raíz y `biographicalAttributes.birthDate` a la propiedad canónica `identity.birthDate`, inyecta `visualPosition` y `visualDimensions` ausentes, inicializa `arrowStyle.headThickness` en flechas heredadas y filtra aristas huérfanas o sin origen/destino. Se invocó en `parseDocument` (`src/lib/fsManager.ts`), en `loadDocument` (`src/store/useStore.ts`) y en `loadRecoverySnapshot` (`src/lib/recovery.ts`). En `src/types/store.ts` se eliminó `birthDate` de `biographicalAttributes` para dejar `IdentityData.birthDate` como única fuente.
+- **Lo que falta o quedó a medias:** En `src/App.tsx` (líneas 193-195), la carga de `.zip` sigue haciendo `JSON.parse(stateText)` y pasando el objeto a `loadDocument(stateData)` (que sí llama a `normalizeDocument`, aunque falta integrar el manejo de errores tipados de `src/lib/errors.ts` y tests de integración para importación de ZIP antiguos). Tampoco migra rutas locales de imágenes (`media/...`) cuando se abre un JSON sin carpeta workspace asociada.
+
+### Fase 1.3 (Autoguardado): `currentFileHandle` y `hasUnsavedChanges` en `src/lib/fsManager.ts`, `src/store/useStore.ts` y `src/App.tsx`
+- **Estado:** Parcial
+- **Lo que ya está hecho:**
+  - En `src/lib/fsManager.ts`: asignados `currentFileHandle` y `currentDirHandle` al abrir JSON (`openDocument`) o carpeta (`openWorkspace`), añadida función `resetFileHandles()`, tipados `FileHandle` y `DirectoryHandle`, comprobación de permisos (`ensureWritePermission` con `queryPermission`/`requestPermission`), actualización automática de `metadata.lastModifiedTimestamp`, retorno tipado `SaveResult` (`{ ok, error, code }`) y marca temporal `lastSelfSaveAt`.
+  - En `src/store/useStore.ts`: añadidos `hasUnsavedChanges` y `markSaved()`.
+  - En `src/App.tsx`: `beforeunload` ahora comprueba `hasUnsavedChanges`, `handleCreateNew` y `forceClose` llaman a `resetFileHandles()`, `handleExportZIP` llama a `markSaved()`, y el hot reload usa `setTimeout` recursivo comprobando `hasUnsavedChanges` antes de recargar.
+  - Creados `src/hooks/useAutosave.ts` (`useAutosaveDocument`) y `src/lib/recovery.ts` (`saveRecoverySnapshot`, `loadRecoverySnapshot`, `discardRecoverySnapshot`).
+- **Lo que falta o quedó a medias:** `src/App.tsx` tiene el error `TS18047` en la línea 132 (`currentFileHandle` posiblemente `null` dentro de `checkFile`), aún no invoca `useAutosaveDocument()`, no muestra el estado de guardado (`useUI.saveStatus`) en la cabecera, no comprueba `lastSelfSaveAt` en el polling del hot reload ni muestra en la pantalla inicial la opción de restaurar desde `loadRecoverySnapshot()`. `Sidebar.tsx` tras modularizarse tampoco llama a `saveDocument` directamente, quedando a la espera de conectar `useAutosaveDocument()` en `App.tsx`.
+
+### Fase 1.4 (Memoria Blobs): `clearMediaCache` / `URL.createObjectURL` en `src/lib/mediaResolver.ts` y `src/lib/useMedia.ts`
+- **Estado:** Hecho
+- **Lo que ya está hecho:** Implementada `clearMediaCache()` en `src/lib/mediaResolver.ts` revocando con `URL.revokeObjectURL` todas las URLs de `blobCache` y limpiando el mapa. Se llama en `openDocument`, `openWorkspace` y `resetFileHandles` (`src/lib/fsManager.ts`), así como en `loadDocument` y `clearDocument` (`src/store/useStore.ts`). Verificado `src/lib/useMedia.ts` (solo gestiona media queries `matchMedia`, no crea Blob URLs).
+- **Lo que falta o quedó a medias:** Añadir tests unitarios específicos para `clearMediaCache()` que verifiquen la llamada a `URL.revokeObjectURL`.
+
+---
+
+## Fase 2: Arquitectura y Rendimiento
+
+### Fase 2.1 (Store en GraphCanvas): selectores Zustand y separación de estado React Flow en `src/components/GraphCanvas.tsx`
+- **Estado:** Parcial
+- **Lo que ya está hecho:** Sustituida la desestructuración global `useStore()` por selectores individuales (`s => s.nodes`, `s => s.edges`, `s => s.setSelectedEntity`, `s => s.addEdge`, `s => s.updateNodeData`, `s => s.activeFilterCategories`) en `src/components/GraphCanvas.tsx` (líneas 77-82).
+- **Lo que falta o quedó a medias:** Se mantienen los dos estados paralelos (`useStore` y `useState<RFNode[]>` / `useState<RFEdge[]>` en `GraphCanvas.tsx`) con `useEffect` que reconstruyen todas las listas `rfNodes` y `rfEdges` en cada cambio del store.
+
+### Fase 2.2 (Historial Undo/Redo): `HistoryCommand`/patches y `lastCoalesceKey` en `src/store/useStore.ts`
+- **Estado:** Parcial
+- **Lo que ya está hecho:** En `src/store/useStore.ts` se movió el estado de coalescencia dentro del store (`_coalesceKey`, `_coalesceAt`), reiniciándolo en `loadDocument`, `clearDocument`, `undo` y `redo`. Se reemplazó `JSON.parse(JSON.stringify(...))` por `createSnapshot` (`cloneNodeForSnapshot` / `cloneEdgeForSnapshot`), compartiendo por referencia las cadenas Base64 de medios, y se añadieron `shallowChanged` y `snapshotsEqual` para evitar snapshots repetidos o sin cambios (`MAX_HISTORY = 40`).
+- **Lo que falta o quedó a medias:** El historial sigue guardando snapshots del grafo completo (aunque compartan cadenas Base64) en lugar de comandos/patches incrementales (`HistoryCommand`), y `snapshotsEqual` sigue usando `JSON.stringify` al comparar si dos snapshots son iguales.
+
+### Fase 2.3 (Transacciones continuas): commit en `pointerup` en `src/components/nodes/ResizeHandles.tsx` y nodos de `src/components/nodes/`
+- **Estado:** Parcial
+- **Lo que ya está hecho:** Creado `src/store/useInteraction.ts` (`beginInteraction`, `previewInteraction`, `commitOrClear`, `cancelInteraction`). En `src/components/nodes/ResizeHandles.tsx` (resize libre, uniforme, fuente y rotación) el arrastre usa `requestAnimationFrame` + actualización DOM/transitoria durante `pointermove` y ejecuta un único `pushSnapshot()` + `updateNodeData` en `pointerup`. Aplicado también en `src/components/nodes/ArrowAnnotationNode.tsx` (extremos y punto de curvatura) y en `src/components/edges/ParallelEdge.tsx` (manejadores Bézier con estado local `previewCtrl` y commit en `pointerup`). `TextAnnotationNode.tsx` e `ImageAnnotationNode.tsx` consumen `useInteraction` para previsualización en vivo.
+- **Lo que falta o quedó a medias:** `ClusterNode.tsx` aún no consume `useInteraction` (depende de la actualización directa del DOM `.react-flow__node`), y en `ImageAnnotationNode.tsx` el arrastre de recorte/encuadre (`onPanMove`) todavía actualiza Zustand en cada `pointermove` con `{ history: false }`.
+
+### Fase 2.4 (Refactor God Objects): división de `src/components/Sidebar.tsx`, limpieza de texto muerto en `src/components/touch/Studio.tsx` (respecto a `TextStudio.tsx`), optimización de `determineShape` / colisiones
+- **Estado:** Parcial
+- **Lo que ya está hecho:**
+  - Dividido `src/components/Sidebar.tsx` en `src/components/sidebar/` (`EntityHeader.tsx`, `PersonProperties.tsx`, `ClusterProperties.tsx`, `EdgeProperties.tsx`, `AppearanceSection.tsx`, `ContextSections.tsx`, `NotesSection.tsx`, `DeleteEntityButton.tsx`).
+  - Limpiado todo el código muerto de texto en `src/components/touch/Studio.tsx` (delegado en `TextStudio.tsx`) y extraídas las constantes compartidas en `src/components/editor/constants.ts`.
+  - Creado `src/lib/imageCompression.ts` (`compressImageFile`) conectado en `PersonProperties.tsx`, `ImageAnnotationNode.tsx` y `Studio.tsx`.
+  - Eliminada `determineShape` en `src/components/GraphCanvas.tsx`, reemplazada por un índice `Map<string, Set<string>>` (`edgeTypesByNode` + `getComputedShape`).
+- **Lo que falta o quedó a medias:** En `src/components/GraphCanvas.tsx` los bucles de `rfEdges` (líneas 385-424) siguen usando `storeNodes.find(...)`, `occupiedSpaces.find(...)` lineal y `onNodeDragStop` recalcula la pertenencia a grupos de todos los individuos. Además `@reactflow/node-resizer` permanece en `package.json` sin usarse.
+
+---
+
+## Fase 3: Exportación PDF y Correcciones Visuales
+
+### Fase 3.1 (Exportación PDF): `escapeXml`, bounding boxes rotados e imágenes locales a Base64 en `src/lib/pdfExporter.ts`
+- **Estado:** Hecho
+- **Lo que ya está hecho:** En `src/lib/pdfExporter.ts` se implementaron `escapeXml()` (aplicada a etiquetas, nombres, iniciales, grupos y textos), `computeRotatedBounds()` para nodos rotados, protección contra documentos vacíos (`Number.isFinite` evita `Infinity`/`NaN`), precarga paralela en caché `getCachedBase64()` resolviendo rutas locales con `resolveLocalMedia()`, renderizado de todas las formas de `IndividualNode`, soporte `onlySelected` y separación en `buildExportSvg()` + `renderSvgToPdf()`. Creados tests en `src/lib/pdfExporter.test.ts`.
+- **Lo que falta o quedó a medias:** `buildExportSvg()` sigue extrayendo posiciones y cajas desde el DOM renderizado de React Flow (`.react-flow__node`, `.react-flow__edges`) en lugar de construir todo puramente desde el store sin depender del DOM.
+
+### Fase 3.2 (UI y selección): limpieza de `useUI.selectedIds` en `src/store/useUI.ts` y dimensiones/rotación en `src/lib/placement.ts`
+- **Estado:** Hecho
+- **Lo que ya está hecho:** Añadida `removeSelectedIds(ids)` en `src/store/useUI.ts`, conectada en `removeNode` y `removeNodes` de `src/store/useStore.ts`, además de limpiar `selectedIds` en `undo`, `redo`, `loadDocument` y `clearDocument`. En `src/lib/placement.ts` se añadió `nodeCenter(n)` usando `visualDimensions`, geometría de flechas y `nodeRect()` con soporte de rotación para `findFreeSpot()`, con test añadido en `src/lib/placement.test.ts`.
+- **Lo que falta o quedó a medias:** Verificación manual en móvil/escritorio del borrado múltiple con teclado (`onNodesDelete`).
+
+---
+
+## Fase 4: Rediseño Visual "Orange Console Desktop"
+
+### Fase 4.1 (Tokens y superficies): creación de `src/theme/tokens.css` y migración desde `src/index.css` / `src/App.css`
+- **Estado:** Parcial
+- **Lo que ya está hecho:** Creado `src/theme/tokens.css` con la paleta naranja/crema/azul oscuro, sombras, radios y clases `.bg-surface`, `.bg-accent`, `.console-tile`, `.console-tile-accent`, `.graph-canvas`, `.canvas-dot-grid`, `.person-node`, `@keyframes pop-in` y `@media (prefers-reduced-motion: reduce)`. Importado en `src/index.css` migrando handles y halos a naranja y eliminando reglas contradictorias.
+- **Lo que falta o quedó a medias:** `src/App.css` conserva estilos por defecto de la plantilla inicial de Vite (pendiente de limpiar/eliminar si no se usa) y aún quedan colores hardcodeados en `src/App.tsx`.
+
+### Fase 4.2 (Ventanas y paneles): rediseño de `src/components/Toolbar.tsx`, `src/components/touch/Dock.tsx` y `src/components/Sidebar.tsx`
+- **Estado:** Parcial
+- **Lo que ya está hecho:** Rediseñados con estética Orange Console `src/components/Toolbar.tsx`, `src/components/touch/Dock.tsx`, `src/components/touch/PropertiesSheet.tsx`, `src/components/FilterPanel.tsx`, `src/components/Sidebar.tsx` y sus subcomponentes en `src/components/sidebar/`.
+- **Lo que falta o quedó a medias:** `src/App.tsx` no ha sido rediseñado todavía (la cabecera de escritorio estilo ventana, la cabecera móvil, el modal de cierre y la pantalla inicial mantienen los colores previos azul/índigo/gris).
+
+### Fase 4.3 (Lienzo y nodos): `canvas-dot-grid` y estilo de nodos en `src/components/GraphCanvas.tsx` y `src/components/nodes/`
+- **Estado:** Parcial
+- **Lo que ya está hecho:** Actualizados `IndividualNode.tsx`, `ClusterNode.tsx`, `TextAnnotationNode.tsx`, `ArrowAnnotationNode.tsx` y `ResizeHandles.tsx` a tonos cálidos y estados seleccionados naranjas, y definidas `.graph-canvas` y `.canvas-dot-grid` en `src/theme/tokens.css`.
+- **Lo que falta o quedó a medias:** `src/components/GraphCanvas.tsx` aún no aplica `.graph-canvas` / `.canvas-dot-grid` ni cambia el `<Background>` (mantiene `bg-[#f8fafc]` y `#cbd5e1` en líneas 630 y 667).
+
+---
+
+## Fase 5: Integración Cloud y Nuevas Features
+
+### Fase 5.1 (Google Drive): `StorageProvider`, Picker + OAuth
+- **Estado:** Parcial
+- **Lo que ya está hecho:** Creados `src/lib/storage/types.ts`, `src/lib/storage/localStorageProvider.ts`, `src/lib/storage/googleDriveProvider.ts` (OAuth GIS con alcance `drive.file`, Google Picker y Drive API v3) y `src/components/GoogleDriveModal.tsx`. Añadido `cloudSync` y `cloudModalOpen` en `src/store/useUI.ts`.
+- **Lo que falta o quedó a medias:** Montar y conectar `<GoogleDriveModal />` en `src/App.tsx` (pasando `onBuildZipBlob` y `onLoadZipBlob`, más botones de acceso en cabecera/inicio) y probar el flujo OAuth con un Client ID real en Google Cloud.
+
+### Fase 5.2 (Herramientas avanzadas): búsqueda, filtros, temporalidad, multi-selección
+- **Estado:** Parcial
+- **Lo que ya está hecho:**
+  - Búsqueda global: `src/lib/search.ts` (`searchEntities`), `src/lib/search.test.ts` y `src/components/SearchModal.tsx`, con botones en `Toolbar.tsx` y `Dock.tsx`.
+  - Filtros combinables y temporalidad: `src/lib/temporal.ts`, `advancedFilters` en `src/store/useUI.ts`, UI completa de filtros + temporalidad en `src/components/FilterPanel.tsx`, edición de `temporalBounds` en `src/components/sidebar/EdgeProperties.tsx` y visualización `isExpired` en `src/components/edges/ParallelEdge.tsx`.
+  - Multi-selección y agrupación: `copyNodes`, `pasteClipboard`, `duplicateNodes`, `alignNodes`, `distributeNodes`, `batchUpdateNodes`, `createClusterFromNodes` y `dissolveCluster` en `src/store/useStore.ts`; componente `src/components/SelectionToolbar.tsx` y acciones de miembros/disolver en `ClusterProperties.tsx`.
+- **Lo que falta o quedó a medias:**
+  - Montar `<SearchModal />` y `<SelectionToolbar />` en `src/App.tsx`.
+  - Corregir el error `TS2339` (`matchSnippet`) en `src/components/SearchModal.tsx(113)`.
+  - Conectar `useUI.advancedFilters` y `getEdgeTemporalState` en `src/components/GraphCanvas.tsx` (para filtrar el grafo por género, grupo, tipo, sin foto, sin relaciones, fecha y calcular `isExpired`).
+  - Registrar en `src/App.tsx` los atajos de teclado `Ctrl/Cmd+K`, `Ctrl/Cmd+C`, `Ctrl/Cmd+V`, `Ctrl/Cmd+D` y `Escape`.
+
+---
+
+## Arreglo adicional realizado (flechas libres — comentario Copilot/usuario)
+- En `src/lib/arrowGeometry.ts` (y tests en `src/lib/arrowGeometry.test.ts`): generados `dashedBodyPath` y `dottedBodyPath` con grosor lineal variable entre cola (`thickness`) y cabeza (`headThickness`), eliminando el grosor uniforme `avgThickness` y fijando fallback de `headThickness` independiente de `thickness`.
+- En `src/components/nodes/ArrowAnnotationNode.tsx`, `src/components/touch/Studio.tsx` y `src/store/useStore.ts`: inicializado `headThickness: 4` por defecto y fijados los sliders de Cola/Cabeza para preservar el grosor contrario sin arrastrar ambos.
+
+---
+
+## Resumen de archivos modificados
+
+Cambios incluidos en el commit anterior (`75991e9` — `wip: progreso parcial de VisualPKm antes de pasar a claude code`):
+
+### Modificados
+- `.github/workflows/deploy.yml`: restringido el despliegue de GitHub Pages únicamente a `main` y `master`.
+- `src/App.tsx`: uso de `hasUnsavedChanges` en `beforeunload`, `resetFileHandles()` en crear/cerrar, `markSaved()` al exportar ZIP y polling de hot reload con `setTimeout` recursivo (pendiente error TS en línea 132 y montaje de nuevos componentes/hooks).
+- `src/components/FilterPanel.tsx`: rediseño naranja consola, categoría `"Otros"` para relaciones fuera de taxonomía y pestaña de filtros avanzados combinables y modo temporal.
+- `src/components/GraphCanvas.tsx`: selectores específicos de Zustand en lugar de `useStore()` global y cálculo `O(n + e)` de formas con `edgeTypesByNode` Map.
+- `src/components/Sidebar.tsx`: refactorizado a orquestador ligero (~65 líneas) que delega en `src/components/sidebar/*`.
+- `src/components/Toolbar.tsx`: rediseño a baldosas naranja consola y botón de búsqueda global.
+- `src/components/edges/ParallelEdge.tsx`: arrastre transaccional de curvatura con estado local + RAF y commit en `pointerup`, estilo naranja y soporte visual `isExpired`.
+- `src/components/nodes/ArrowAnnotationNode.tsx`: fix de sliders Cola/Cabeza independientes, arrastre transaccional con `useInteraction`, uso de `constants.ts` y estilo naranja.
+- `src/components/nodes/ClusterNode.tsx`: paleta/bordes naranja consola.
+- `src/components/nodes/ImageAnnotationNode.tsx`: compresión de imágenes con `compressImageFile`, soporte `useInteraction` y constantes compartidas.
+- `src/components/nodes/IndividualNode.tsx`: estilo tarjeta física y aro de selección naranja consola.
+- `src/components/nodes/ResizeHandles.tsx`: transacciones con `useInteraction` + RAF + commit único en `pointerup` y color naranja.
+- `src/components/nodes/TextAnnotationNode.tsx`: integración con `useInteraction`, constantes compartidas y acentos naranja.
+- `src/components/touch/Dock.tsx`: rediseño naranja consola y botón de búsqueda.
+- `src/components/touch/PropertiesSheet.tsx`: superficie crema cálida y tirador naranja.
+- `src/components/touch/Studio.tsx`: eliminado código muerto de texto, compresión de imágenes, fix de sliders de flecha y uso de `constants.ts`.
+- `src/components/touch/TextStudio.tsx`: importación de `EDITOR_PALETTE` desde `constants.ts`.
+- `src/index.css`: importación de `src/theme/tokens.css`, migración de acentos a naranja y limpieza de reglas conflictivas de controles/resizer.
+- `src/lib/arrowGeometry.ts`: `dashedBodyPath` y `dottedBodyPath` con grosor variable cola → cabeza e independencia de `thickness`/`headThickness`.
+- `src/lib/fsManager.ts`: guardado correcto de `currentFileHandle`, tipado de handles, comprobación de permisos, `SaveResult`, `lastModifiedTimestamp`, `normalizeDocument` en `parseDocument` y `clearMediaCache`.
+- `src/lib/mediaResolver.ts`: añadida `clearMediaCache()` para revocar Blob URLs.
+- `src/lib/pdfExporter.ts`: `escapeXml()`, `computeRotatedBounds()`, protección contra lienzo vacío, precarga paralela en `getCachedBase64()`, soporte `onlySelected` y formas completas de nodos.
+- `src/lib/placement.ts`: añadida `nodeCenter()` con dimensiones reales y bounding boxes rotados en `nodeRect()`.
+- `src/lib/placement.test.ts`: test de colocación evitando aristas entre nodos grandes.
+- `src/store/useStore.ts`: `_coalesceKey`/`_coalesceAt` dentro del store, `createSnapshot` compartiendo medios Base64, `snapshotsEqual`/`shallowChanged`, `hasUnsavedChanges`/`markSaved`, llamada a `normalizeDocument`/`clearMediaCache` y acciones de portapapeles, duplicación, alineación, distribución y agrupación.
+- `src/store/useUI.ts`: añadidas `removeSelectedIds`, `searchOpen`, `cloudModalOpen`, `saveStatus`, `cloudSync` y `advancedFilters`.
+- `src/types/store.ts`: eliminada propiedad duplicada `biographicalAttributes.birthDate`.
+
+### Creados (nuevos en el commit `75991e9`)
+- `actualizar_estado.ps1`, `estado.ps1`: scripts locales PowerShell no rastreados previamente en el directorio de trabajo.
+- `src/components/GoogleDriveModal.tsx`: modal de importación/guardado en Google Drive.
+- `src/components/SearchModal.tsx`: modal de búsqueda global (pendiente corregir `TS2339` en línea 113 y montar en `App.tsx`).
+- `src/components/SelectionToolbar.tsx`: barra flotante de acciones para selección múltiple.
+- `src/components/editor/constants.ts`: paletas y constantes compartidas de edición.
+- `src/components/sidebar/AppearanceSection.tsx`, `ClusterProperties.tsx`, `ContextSections.tsx`, `DeleteEntityButton.tsx`, `EdgeProperties.tsx`, `EntityHeader.tsx`, `NotesSection.tsx`, `PersonProperties.tsx`: subcomponentes modulares de `Sidebar.tsx`.
+- `src/hooks/useAutosave.ts`: hook centralizado de autoguardado y snapshot de recuperación.
+- `src/lib/arrowGeometry.test.ts`: tests de grosor independiente en flechas con rayas/puntos.
+- `src/lib/documentMigration.ts`, `src/lib/documentMigration.test.ts`: normalización/migración de documentos y sus tests.
+- `src/lib/errors.ts`: códigos de error `AppErrorCode` y clase `AppError`.
+- `src/lib/imageCompression.ts`: validación y compresión de imágenes subidas (`compressImageFile`).
+- `src/lib/pdfExporter.test.ts`: tests de escape XML, bounding box rotado y lienzo vacío en SVG exportado.
+- `src/lib/recovery.ts`: persistencia local de recuperación de emergencia en `localStorage`.
+- `src/lib/search.ts`, `src/lib/search.test.ts`: buscador de nodos/aristas y sus tests.
+- `src/lib/storage/types.ts`, `localStorageProvider.ts`, `googleDriveProvider.ts`: abstracción `StorageProvider` y proveedor Google Drive (`drive.file`).
+- `src/lib/temporal.ts`: helpers `getEdgeTemporalState` e `isEdgeActiveAt`.
+- `src/store/useInteraction.ts`: store transitorio para previsualizaciones a 60fps.
+- `src/theme/tokens.css`: tokens CSS y clases de superficie del diseño "Orange Console Desktop".
+
+*(Commit previo en la rama antes de `75991e9`: `16f74b1` — paridad de escritorio con editor táctil en `ArrowAnnotationNode.tsx`, `ImageAnnotationNode.tsx`, `TextAnnotationNode.tsx`, `TextStudio.tsx` y `textFonts.ts`.)*
