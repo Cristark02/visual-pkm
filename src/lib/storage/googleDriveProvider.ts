@@ -8,30 +8,37 @@ export interface GoogleDriveConfig {
   apiKey: string;
 }
 
-export function getGoogleDriveConfig(): GoogleDriveConfig {
-  const envClientId = (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID || '';
-  const envApiKey = (import.meta as any).env?.VITE_GOOGLE_API_KEY || '';
-  if (envClientId && envApiKey) {
-    return { clientId: envClientId, apiKey: envApiKey };
-  }
-  try {
-    const raw = localStorage.getItem(CONFIG_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        clientId: parsed.clientId || envClientId || '',
-        apiKey: parsed.apiKey || envApiKey || '',
-      };
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return { clientId: envClientId, apiKey: envApiKey };
+/** Credenciales del despliegue, fijadas al compilar (`.env.local` o variables de GitHub Actions). */
+function defaultConfig(): GoogleDriveConfig {
+  return {
+    clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
+    apiKey: import.meta.env.VITE_GOOGLE_API_KEY || '',
+  };
 }
 
-export function saveGoogleDriveConfig(cfg: GoogleDriveConfig): void {
+/** Lo introducido a mano en el modal tiene prioridad, campo a campo, sobre los valores por defecto. */
+export function getGoogleDriveConfig(): GoogleDriveConfig {
+  const defaults = defaultConfig();
   try {
-    localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+    const stored = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
+    return {
+      clientId: stored.clientId || defaults.clientId,
+      apiKey: stored.apiKey || defaults.apiKey,
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+/** Guarda solo lo que difiere de los valores por defecto: así un cambio de claves en el despliegue no queda tapado. */
+export function saveGoogleDriveConfig(cfg: GoogleDriveConfig): void {
+  const defaults = defaultConfig();
+  const custom: Partial<GoogleDriveConfig> = {};
+  if (cfg.clientId && cfg.clientId !== defaults.clientId) custom.clientId = cfg.clientId;
+  if (cfg.apiKey && cfg.apiKey !== defaults.apiKey) custom.apiKey = cfg.apiKey;
+  try {
+    if (Object.keys(custom).length) localStorage.setItem(CONFIG_KEY, JSON.stringify(custom));
+    else localStorage.removeItem(CONFIG_KEY);
   } catch {
     // ignore
   }

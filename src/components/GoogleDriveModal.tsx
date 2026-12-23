@@ -43,6 +43,10 @@ export default function GoogleDriveModal({ onBuildZipBlob, onLoadZipBlob }: Goog
 
   const saveConfig = () => {
     saveGoogleDriveConfig({ clientId: clientId.trim(), apiKey: apiKey.trim() });
+    // Un campo vaciado vuelve al valor por defecto
+    const effective = getGoogleDriveConfig();
+    setClientId(effective.clientId);
+    setApiKey(effective.apiKey);
     setShowSetup(false);
     setErrMsg(null);
     setStatusMsg('Credenciales guardadas localmente en este navegador.');

@@ -146,7 +146,8 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
   - `googleDriveProvider.ts`: cerrar o bloquear la ventana de Google da un error en vez de esperar sin fin; se puede reintentar tras un fallo de red; `setAppId` con el número de proyecto, sacado del Client ID; el selector solo ofrece ZIP.
   - Atajos: con `cloudModalOpen` solo responde `Escape`. `useKeyboardShortcuts.ts` no cambia; el test cubre ahora también `C`, `V`, `Z` e `Y`.
   - Comprobado en Chrome sin ventana (1280 y 360px) con los servicios de Google **simulados**.
-- **Lo que falta o quedó a medias:** probar con un Client ID y una API Key reales de Google Cloud (autorización, selector, descarga y subida) y en un dispositivo real. Guardar en Drive es manual y no detecta si el archivo cambió allí desde otro sitio.
+  - Credenciales (2026-12-23): `VITE_GOOGLE_CLIENT_ID` y `VITE_GOOGLE_API_KEY` son los valores por defecto y `.github/workflows/deploy.yml` las pasa al build desde las variables del repositorio. Lo introducido en el modal tiene prioridad campo a campo (antes el entorno lo anulaba); solo se guarda lo que difiere, y vaciar un campo recupera el valor por defecto. Archivos: `googleDriveProvider.ts` (con test nuevo), `GoogleDriveModal.tsx`, `deploy.yml`.
+- **Lo que falta o quedó a medias:** crear las dos variables en GitHub (Settings → Secrets and variables → Actions → Variables); probar con un Client ID y una API Key reales de Google Cloud (autorización, selector, descarga y subida) y en un dispositivo real. Guardar en Drive es manual y no detecta si el archivo cambió allí desde otro sitio.
 
 ### Fase 5.2 (Herramientas avanzadas): búsqueda, filtros, temporalidad, multi-selección
 - **Estado:** Hecho (bloque 2 de la cola, 2026-12-23)
