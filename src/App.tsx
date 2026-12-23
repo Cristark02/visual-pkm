@@ -11,7 +11,7 @@ import { getFriendlyErrorMessage } from './lib/errors';
 import { loadRecoverySnapshot, discardRecoverySnapshot } from './lib/recovery';
 import { useAutosaveDocument } from './hooks/useAutosave';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { FileJson, AlertCircle, Download, FileText, Plus, Info, ExternalLink, UploadCloud, Cloud, Undo2, Redo2, MoreVertical, LogOut, History } from 'lucide-react';
+import { FileJson, AlertCircle, Download, FileText, Plus, Info, ExternalLink, UploadCloud, Cloud, Undo2, Redo2, MoreVertical, LogOut, History, Palette } from 'lucide-react';
 import type { VisualPkmDocument } from './types/store';
 import { ReactFlowProvider } from 'reactflow';
 
@@ -22,6 +22,7 @@ import FilterPanel from './components/FilterPanel';
 import SaveStatusBadge from './components/SaveStatusBadge';
 import Modal from './components/Modal';
 import GoogleDriveModal from './components/GoogleDriveModal';
+import AppearanceModal from './components/AppearanceModal';
 import SearchModal from './components/SearchModal';
 import SelectionToolbar from './components/SelectionToolbar';
 import { exportToVectorPDF } from './lib/pdfExporter';
@@ -78,6 +79,7 @@ function App() {
   const connectFrom = useUI(st => st.connectFrom);
   const setMenuOpen = useUI(st => st.setMenuOpen);
   const setCloudModalOpen = useUI(st => st.setCloudModalOpen);
+  const setAppearanceOpen = useUI(st => st.setAppearanceOpen);
   const { past, future } = useStore();
   const zipInputRef = useRef<HTMLInputElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -121,7 +123,13 @@ function App() {
     loadDocument(doc);
   };
 
-  const driveModal = <GoogleDriveModal onBuildZipBlob={buildZipBlob} onLoadZipBlob={loadZipBlob} />;
+  // Se abren tanto desde la pantalla de inicio como desde el mapa
+  const sharedModals = (
+    <>
+      <GoogleDriveModal onBuildZipBlob={buildZipBlob} onLoadZipBlob={loadZipBlob} />
+      <AppearanceModal />
+    </>
+  );
 
   const handleImportZip = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
@@ -299,6 +307,16 @@ function App() {
                 <Cloud size={18} className="text-accent-ink shrink-0" aria-hidden />
                 Abrir desde Google Drive
               </button>
+
+              <button
+                type="button"
+                onClick={() => setAppearanceOpen(true)}
+                aria-haspopup="dialog"
+                className="-mt-3 mx-auto min-h-11 px-4 rounded-xl flex items-center justify-center gap-2 text-sm text-ink font-bold hover:bg-orange-100 active:translate-y-px cursor-pointer"
+              >
+                <Palette size={18} className="text-accent-ink shrink-0" aria-hidden />
+                Cambiar estética
+              </button>
             </div>
 
             {error && (
@@ -336,7 +354,7 @@ function App() {
             )}
           </div>
         </div>
-        {driveModal}
+        {sharedModals}
       </main>
     );
   }
@@ -402,6 +420,9 @@ function App() {
                   <button type="button" onClick={() => { closeMenu(); setCloudModalOpen(true); }} aria-haspopup="dialog" className={MENU_ITEM}>
                     <Cloud size={18} className="text-accent-ink" aria-hidden /> Google Drive
                   </button>
+                  <button type="button" onClick={() => { closeMenu(); setAppearanceOpen(true); }} aria-haspopup="dialog" className={MENU_ITEM}>
+                    <Palette size={18} className="text-accent-ink" aria-hidden /> Estética
+                  </button>
                   <button type="button" onClick={() => { closeMenu(); handleCloseRequest(); }} className={`${MENU_ITEM} text-danger`}>
                     <LogOut size={18} aria-hidden /> Salir
                   </button>
@@ -431,6 +452,9 @@ function App() {
               </button>
               <button type="button" onClick={() => setCloudModalOpen(true)} title="Google Drive" aria-label="Google Drive" aria-haspopup="dialog" className={HEADER_BUTTON}>
                 <Cloud size={16} className="text-accent-ink" aria-hidden /> Drive
+              </button>
+              <button type="button" onClick={() => setAppearanceOpen(true)} title="Cambiar estética" aria-haspopup="dialog" className={HEADER_BUTTON}>
+                <Palette size={16} className="text-accent-ink" aria-hidden /> Estética
               </button>
               <button type="button" onClick={handleCloseRequest} className={`${HEADER_BUTTON} text-danger`}>
                 <LogOut size={16} aria-hidden /> Salir
@@ -468,7 +492,7 @@ function App() {
         </main>
       </div>
 
-      {driveModal}
+      {sharedModals}
 
       {/* Modal de Cierre de Sesión */}
       {showCloseModal && (

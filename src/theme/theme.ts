@@ -1,0 +1,77 @@
+/**
+ * Estéticas (`data-style`) y paletas (`data-palette`) de la app. Plan y normas: TEMAS.md
+ * La elección es del navegador, no del documento: nunca va en state.json ni en el historial.
+ *
+ * index.html repite estas listas en un script para aplicar la elección antes de pintar;
+ * theme.test.ts comprueba que coinciden.
+ */
+interface Look {
+  scheme: 'light' | 'dark';
+  /** Color de fondo del lienzo: tiñe la barra del navegador en móvil. */
+  canvas: string;
+}
+
+// `available`: su anatomía ya está hecha y se puede elegir
+export const STYLES = [
+  { id: 'saas', name: 'SaaS', available: false, scheme: 'light', canvas: '#f8fafc' },
+  { id: 'dorfic', name: 'DORFIC', available: true, scheme: 'light', canvas: '#fff8ee' },
+  { id: 'aero', name: 'Aero', available: false, scheme: 'light', canvas: '#e3f4fb' },
+  { id: 'win95', name: 'Windows 95', available: false, scheme: 'light', canvas: '#008080' },
+] as const satisfies readonly (Look & { id: string; name: string; available: boolean })[];
+
+/** Solo actúan con `saas`; las demás estéticas tienen colores propios. */
+export const PALETTES = [
+  { id: 'light', name: 'Clara', scheme: 'light', canvas: '#f8fafc' },
+  { id: 'dark', name: 'Oscura', scheme: 'dark', canvas: '#0f172a' },
+] as const satisfies readonly (Look & { id: string; name: string })[];
+
+export type StyleId = (typeof STYLES)[number]['id'];
+export type PaletteId = (typeof PALETTES)[number]['id'];
+
+export interface Theme {
+  style: StyleId;
+  palette: PaletteId;
+}
+
+export const STYLE_KEY = 'visual-pkm:style';
+export const PALETTE_KEY = 'visual-pkm:palette';
+export const DEFAULT_THEME: Theme = { style: 'dorfic', palette: 'light' };
+
+// localStorage puede estar bloqueado: leerlo o escribirlo lanza un error
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** Elección guardada. Lo desconocido o aún no disponible cae al valor por defecto. */
+export function readTheme(): Theme {
+  const style = read(STYLE_KEY);
+  const palette = read(PALETTE_KEY);
+  return {
+    style: STYLES.find(s => s.id === style && s.available)?.id ?? DEFAULT_THEME.style,
+    palette: PALETTES.find(p => p.id === palette)?.id ?? DEFAULT_THEME.palette,
+  };
+}
+
+export function saveTheme({ style, palette }: Theme) {
+  try {
+    localStorage.setItem(STYLE_KEY, style);
+    localStorage.setItem(PALETTE_KEY, palette);
+  } catch {
+    // Sin almacenamiento, la elección dura hasta recargar
+  }
+}
+
+export function applyTheme({ style, palette }: Theme) {
+  const look: Look = style === 'saas'
+    ? PALETTES.find(p => p.id === palette)!
+    : STYLES.find(s => s.id === style)!;
+  const root = document.documentElement;
+  root.dataset.style = style;
+  root.dataset.palette = palette;
+  root.style.colorScheme = look.scheme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.canvas);
+}

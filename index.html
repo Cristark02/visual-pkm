@@ -4,6 +4,30 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff8ee" />
+    <!-- Estética elegida, antes de pintar. Mismas listas que src/theme/theme.ts (lo comprueba theme.test.ts) -->
+    <script>
+      (function () {
+        var styles = { dorfic: ['light', '#fff8ee'] };
+        var palettes = { light: ['light', '#f8fafc'], dark: ['dark', '#0f172a'] };
+        function pick(key, options, fallback) {
+          try {
+            var value = localStorage.getItem('visual-pkm:' + key);
+            return Object.prototype.hasOwnProperty.call(options, value) ? value : fallback;
+          } catch (e) {
+            return fallback;
+          }
+        }
+        var style = pick('style', styles, 'dorfic');
+        var palette = pick('palette', palettes, 'light');
+        var look = style === 'saas' ? palettes[palette] : styles[style];
+        var root = document.documentElement;
+        root.setAttribute('data-style', style);
+        root.setAttribute('data-palette', palette);
+        root.style.colorScheme = look[0];
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', look[1]);
+      })();
+    </script>
     <title>visual-pkm</title>
   </head>
   <body>

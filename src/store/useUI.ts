@@ -78,6 +78,10 @@ interface UIState {
   cloudModalOpen: boolean;
   setCloudModalOpen: (v: boolean) => void;
 
+  /** Selector de estética */
+  appearanceOpen: boolean;
+  setAppearanceOpen: (v: boolean) => void;
+
   /** Estado del autoguardado local */
   saveStatus: SaveStatus;
   saveError: string | null;
@@ -136,6 +140,9 @@ export const useUI = create<UIState>((set) => ({
 
   cloudModalOpen: false,
   setCloudModalOpen: (v) => set({ cloudModalOpen: v }),
+
+  appearanceOpen: false,
+  setAppearanceOpen: (v) => set({ appearanceOpen: v }),
 
   saveStatus: 'idle',
   saveError: null,

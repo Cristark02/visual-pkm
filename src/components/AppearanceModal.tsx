@@ -1,0 +1,113 @@
+import { useId, useRef, type CSSProperties } from 'react';
+import { Check, Palette, X } from 'lucide-react';
+import { useUI } from '../store/useUI';
+import { PALETTES, STYLES, type StyleId } from '../theme/theme';
+import { useTheme } from '../theme/useTheme';
+import Modal from './Modal';
+
+/** Colores propios de cada miniatura: no usan los tokens, que son los de la estética activa. */
+const PREVIEW: Record<StyleId, { bar: CSSProperties; tile: CSSProperties }> = {
+  saas: {
+    bar: { background: '#ffffff', borderBottom: '1px solid #cbd5e1' },
+    tile: { background: '#2563eb', borderRadius: 6 },
+  },
+  dorfic: {
+    bar: { background: 'linear-gradient(#ffb830, #ff6b00)', borderBottom: '2px solid #ffffff' },
+    tile: { background: 'linear-gradient(#ffb830, #ff6b00)', border: '2px solid #ffffff', borderRadius: 8, boxShadow: '0 0 0 1px #d9480f' },
+  },
+  aero: {
+    bar: { background: 'linear-gradient(#ffffff, #a9dcf2)', borderBottom: '1px solid #7cc4e4' },
+    tile: { background: 'linear-gradient(#d8f4ff, #29a3d6)', border: '1px solid #ffffff', borderRadius: 14, boxShadow: '0 2px 4px rgba(20, 90, 130, 0.4)' },
+  },
+  win95: {
+    bar: { background: '#000080', borderBottom: '2px solid #c0c0c0' },
+    tile: { background: '#c0c0c0', boxShadow: 'inset 1px 1px 0 #ffffff, inset -1px -1px 0 #000000' },
+  },
+};
+
+const OPTION =
+  'relative flex border-2 border-soft has-checked:border-(--accent-ink) bg-(--paper) has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--ring-color) has-focus-visible:ring-2 has-focus-visible:ring-(--ring-line)';
+
+/** Selector de estética y, con `saas`, de paleta. El cambio se aplica al momento. */
+export default function AppearanceModal() {
+  const open = useUI(s => s.appearanceOpen);
+  const setOpen = useUI(s => s.setAppearanceOpen);
+  const { style, palette, setTheme } = useTheme();
+  const id = useId();
+  const checkedRef = useRef<HTMLInputElement>(null);
+
+  if (!open) return null;
+  const close = () => setOpen(false);
+
+  return (
+    <Modal onClose={close} labelledBy={`${id}-title`} initialFocus={checkedRef} className="max-w-md p-5 space-y-4">
+      <div className="modal-header -mx-5 -mt-5 pl-5 pr-3 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <span className="w-9 h-9 shrink-0 rounded-xl bg-accent flex items-center justify-center">
+            <Palette size={18} aria-hidden />
+          </span>
+          <h2 id={`${id}-title`} className="font-extrabold text-xl leading-tight">Estética</h2>
+        </div>
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Cerrar"
+          className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/25 active:translate-y-px cursor-pointer"
+        >
+          <X size={16} aria-hidden />
+        </button>
+      </div>
+
+      <p className="text-xs text-muted">Se guarda en este navegador; no cambia el mapa ni el PDF.</p>
+
+      <div role="radiogroup" aria-labelledby={`${id}-title`} className="grid grid-cols-2 gap-3">
+        {STYLES.map(s => (
+          <label key={s.id} className={`${OPTION} flex-col rounded-2xl overflow-hidden ${s.available ? 'cursor-pointer' : 'cursor-not-allowed'}`}>
+            <input
+              ref={s.id === style ? checkedRef : undefined}
+              type="radio"
+              name={`${id}-style`}
+              checked={s.id === style}
+              disabled={!s.available}
+              onChange={() => setTheme({ style: s.id })}
+              className="sr-only"
+            />
+            <span aria-hidden className={`block h-20 ${s.available ? '' : 'opacity-50'}`} style={{ background: s.canvas }}>
+              <span className="block h-4" style={PREVIEW[s.id].bar} />
+              <span className="block w-8 h-8 mx-auto mt-4" style={PREVIEW[s.id].tile} />
+            </span>
+            <span className="min-h-11 px-3 py-1.5 flex items-center justify-between gap-2 border-t border-soft">
+              <span>
+                <span className="block text-sm font-bold">{s.name}</span>
+                {!s.available && <span className="block text-xs text-muted">Próximamente</span>}
+              </span>
+              {s.id === style && <Check size={18} className="text-accent-ink shrink-0" aria-hidden />}
+            </span>
+          </label>
+        ))}
+      </div>
+
+      {style === 'saas' && (
+        <div>
+          <h3 id={`${id}-palette`} className="text-sm font-bold mb-2">Paleta</h3>
+          <div role="radiogroup" aria-labelledby={`${id}-palette`} className="grid grid-cols-2 gap-2">
+            {PALETTES.map(p => (
+              <label key={p.id} className={`${OPTION} min-h-11 px-3 items-center gap-2 rounded-xl text-sm font-bold cursor-pointer`}>
+                <input
+                  type="radio"
+                  name={`${id}-palette`}
+                  checked={p.id === palette}
+                  onChange={() => setTheme({ palette: p.id })}
+                  className="sr-only"
+                />
+                <span aria-hidden className="w-5 h-5 shrink-0 rounded-full border border-(--field-line)" style={{ background: p.canvas }} />
+                <span className="flex-1">{p.name}</span>
+                {p.id === palette && <Check size={16} className="text-accent-ink shrink-0" aria-hidden />}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+}

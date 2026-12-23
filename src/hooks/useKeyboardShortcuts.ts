@@ -29,6 +29,7 @@ function handleEscape() {
   const ui = useUI.getState();
   if (ui.searchOpen) return ui.setSearchOpen(false);
   if (ui.cloudModalOpen) return ui.setCloudModalOpen(false);
+  if (ui.appearanceOpen) return ui.setAppearanceOpen(false);
   if (ui.studioId) return ui.closeStudio();
   if (ui.menuOpen) return ui.setMenuOpen(false);
   if (ui.addSheetOpen) return ui.setAddSheetOpen(false);
@@ -57,6 +58,7 @@ export function useKeyboardShortcuts(enabled: boolean) {
       const key = e.key.toLowerCase();
       const store = useStore.getState();
       const ui = useUI.getState();
+      const modalOpen = ui.cloudModalOpen || ui.appearanceOpen;
 
       if (key === 'escape') {
         if (!typing) handleEscape();
@@ -67,10 +69,10 @@ export function useKeyboardShortcuts(enabled: boolean) {
 
       if (key === 'k' && !e.shiftKey) {
         e.preventDefault();
-        if (!e.repeat && !ui.cloudModalOpen) ui.setSearchOpen(!ui.searchOpen);
+        if (!e.repeat && !modalOpen) ui.setSearchOpen(!ui.searchOpen);
         return;
       }
-      if (typing || ui.searchOpen || ui.cloudModalOpen) return;
+      if (typing || ui.searchOpen || modalOpen) return;
 
       if (key === 'z') {
         e.preventDefault();

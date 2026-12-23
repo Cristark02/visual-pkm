@@ -1,12 +1,12 @@
 # Estéticas de VisualPKm: hoja de ruta y tracker
 
-Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrito el 2026-12-23 leyendo el código en `05e155a`. Nada de esto está implementado todavía.
+Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrito el 2026-12-23 leyendo el código en `05e155a`. Lo ya hecho está en la tabla de estado.
 
 ## Estado
 
 | Bloque | Contenido | Depende de | Estado |
 |---|---|---|---|
-| 1A | Motor `data-style` / `data-palette`, persistencia y selector | — | Pendiente |
+| 1A | Motor `data-style` / `data-palette`, persistencia y selector | — | Hecho |
 | 1B | Tokens por función: quitar los colores y formas escritos a mano | 1A | Pendiente |
 | 2A | Anatomía `saas` con `light` y `dark` | 1B | Pendiente |
 | 2B | Las 8 paletas de IDE | 2A | Pendiente |
@@ -18,7 +18,7 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 
 Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
 
-**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 1A.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
+**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 1B.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
 
 ## Punto de partida
 
@@ -125,19 +125,25 @@ Otras:
 
 ## Bloque 1A: motor, persistencia y selector
 
-**Estado:** Pendiente
+**Estado:** Hecho (2026-12-23)
 **Objetivo:** poder elegir y recordar una estética, sin que cambie todavía ningún píxel.
 **Archivos:** `src/theme/theme.ts` y `useTheme.ts` (nuevos, con test), `src/components/AppearanceModal.tsx` (nuevo, con test), `index.html`, `src/main.tsx`, `src/App.tsx`, `src/store/useUI.ts`, `src/hooks/useKeyboardShortcuts.ts`.
 
-- [ ] Tipos y listas de estéticas y paletas. Cada estética indica si está disponible: al empezar, solo `dorfic`.
-- [ ] Claves `visual-pkm:style` y `visual-pkm:palette`, con el mismo prefijo que las existentes. Un valor desconocido o un `localStorage` bloqueado no puede dar error: se usa el valor por defecto.
-- [ ] Aplicar los atributos en un script corto en el `<head>` de `index.html`, para que no haya un destello al cargar. `theme.ts` los mantiene después.
-- [ ] Actualizar también `color-scheme` y `<meta name="theme-color">` (hoy no existe). El color de la app instalada (`vite.config.ts`) es fijo y se queda como está.
-- [ ] `AppearanceModal` sobre `Modal.tsx`: estéticas como grupo de opciones (`radiogroup`) con miniatura y nombre; paletas debajo, solo con `saas`. El cambio se ve al momento.
-- [ ] Accesos: pantalla de inicio, cabecera de escritorio y menú móvil.
-- [ ] Con el modal abierto solo responde `Escape`, igual que con el de Drive.
+- [x] Tipos y listas de estéticas y paletas. Cada estética indica si está disponible: al empezar, solo `dorfic`.
+- [x] Claves `visual-pkm:style` y `visual-pkm:palette`, con el mismo prefijo que las existentes. Un valor desconocido o un `localStorage` bloqueado no puede dar error: se usa el valor por defecto.
+- [x] Aplicar los atributos en un script corto en el `<head>` de `index.html`, para que no haya un destello al cargar. `theme.ts` los mantiene después.
+- [x] Actualizar también `color-scheme` y `<meta name="theme-color">` (hoy no existe). El color de la app instalada (`vite.config.ts`) es fijo y se queda como está.
+- [x] `AppearanceModal` sobre `Modal.tsx`: estéticas como grupo de opciones (`radiogroup`) con miniatura y nombre; paletas debajo, solo con `saas`. El cambio se ve al momento.
+- [x] Accesos: pantalla de inicio, cabecera de escritorio y menú móvil.
+- [x] Con el modal abierto solo responde `Escape`, igual que con el de Drive.
 
 **Terminado cuando:** la elección sobrevive a recargar, no marca el mapa como modificado y la app se ve igual que antes.
+
+**Para los bloques siguientes**
+- Para que una estética se pueda elegir: `available: true` en `STYLES` (`theme.ts`) y su entrada en el script de `index.html`. Una paleta nueva también va en los dos sitios. `theme.test.ts` falla si no coinciden.
+- Las estéticas sin hacer salen en el selector desactivadas, con "Próximamente".
+- `PALETTES` solo tiene `light` y `dark`. Sus colores de lienzo y los de `saas`, `aero` y `win95` son provisionales: se fijan en el bloque de cada una.
+- Las paletas del selector solo están probadas con tests: no se ven en la app hasta que `saas` esté disponible (2A).
 
 ## Bloque 1B: tokens por función
 
@@ -346,4 +352,5 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 
 | Fecha | Bloque | Qué se hizo | Commit |
 |---|---|---|---|
-| 2026-12-23 | — | Plan inicial | el que añade este archivo |
+| 2026-12-23 | — | Plan inicial | `383eabd` |
+| 2026-12-23 | 1A | Motor, persistencia en `localStorage`, script en `index.html` y selector con tres accesos. Sin cambios de aspecto, salvo los botones nuevos | el que añade esta línea |

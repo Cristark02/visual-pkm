@@ -17,7 +17,7 @@ describe('useKeyboardShortcuts', () => {
     document.body.innerHTML = '';
     useStore.getState().clearDocument();
     useStore.setState({ clipboard: null });
-    useUI.setState({ searchOpen: false, cloudModalOpen: false, studioId: null, connectFrom: null, multiSelect: false });
+    useUI.setState({ searchOpen: false, cloudModalOpen: false, appearanceOpen: false, studioId: null, connectFrom: null, multiSelect: false });
     useStore.getState().addNode('individual', { x: 40, y: 40 });
     useStore.getState().addNode('individual', { x: 240, y: 40 });
     useUI.getState().setSelectedIds(nodes().map(n => n.id));
@@ -86,16 +86,19 @@ describe('useKeyboardShortcuts', () => {
     expect(useUI.getState().selectedIds).toHaveLength(2);
   });
 
-  it('con el modal de Drive abierto solo responde Escape', () => {
+  it.each([
+    ['de Drive', 'cloudModalOpen'],
+    ['de estética', 'appearanceOpen'],
+  ] as const)('con el modal %s abierto solo responde Escape', (_name, flag) => {
     renderHook(() => useKeyboardShortcuts(true));
-    useUI.getState().setCloudModalOpen(true);
+    useUI.setState({ [flag]: true });
     const { past, future, clipboard } = useStore.getState();
     for (const k of ['c', 'v', 'd', 'z', 'y', 'k']) ctrl(k);
     expect(useStore.getState()).toMatchObject({ past, future, clipboard });
     expect(nodes()).toHaveLength(2);
     expect(useUI.getState().searchOpen).toBe(false);
     press('Escape');
-    expect(useUI.getState().cloudModalOpen).toBe(false);
+    expect(useUI.getState()[flag]).toBe(false);
     expect(useUI.getState().selectedIds).toHaveLength(2);
   });
 
