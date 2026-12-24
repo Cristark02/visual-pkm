@@ -194,8 +194,8 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 ---
 
 ## Estéticas y paletas (fuera de la cola, plan en `TEMAS.md`)
-- **Estado:** Parcial (bloques 1A a 4 hechos; el siguiente es el 5A)
-- **Lo que ya está hecho:** atributos `data-style` / `data-palette` en `<html>`, elección guardada en `localStorage` y modal "Estética" desde la pantalla de inicio, la cabecera de escritorio y el menú móvil. Se puede elegir `dorfic` (por defecto), `aero` y `saas`, esta con 10 paletas.
+- **Estado:** Parcial (bloques 1A a 5A hechos; el siguiente es el 5B)
+- **Lo que ya está hecho:** atributos `data-style` / `data-palette` en `<html>`, elección guardada en `localStorage` y modal "Estética" desde la pantalla de inicio, la cabecera de escritorio y el menú móvil. Se puede elegir `dorfic` (por defecto), `aero`, `win95` (lienzo provisional) y `saas`, esta con 10 paletas.
 - **Archivos:** nuevos `src/theme/theme.ts`, `src/theme/useTheme.ts`, `src/components/AppearanceModal.tsx` y sus tests (`theme.test.ts`, `AppearanceModal.test.tsx`); modificados `index.html`, `src/main.tsx`, `src/App.tsx`, `src/store/useUI.ts`, `src/hooks/useKeyboardShortcuts.ts` y su test.
 - **Comprobado:** Chrome a 1280, 800 y 360px (este último, móvil emulado): la elección sobrevive a recargar, `Escape` cierra y devuelve el foco, y no marca el mapa como modificado.
 - **Bloque 1B (2026-12-24):** los componentes usan tokens por función y los valores están en `src/theme/styles/dorfic.css` (nuevo). Tocados: `tokens.css`, `index.css`, `classes.ts`, `App.tsx`, `GraphCanvas.tsx`, `ParallelEdge.tsx`, `Toolbar.tsx`, `SelectionToolbar.tsx`, `FilterPanel.tsx`, los tres modales, nodos, `sidebar/` y `touch/`. `tsc` y 91 tests en verde; falta comprobar en el navegador que el aspecto y el PDF no cambian.
@@ -203,7 +203,8 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 - **Bloque 2B (2026-12-24):** 8 paletas de IDE para `saas` (Catppuccin Latte y Mocha, Dracula, Nord, Tokyo Night, Gruvbox Dark, Solarized Light, Monokai) y selector agrupado en claras y oscuras. Tocados: `palettes.css`, `theme.ts`, `index.html`, `AppearanceModal.tsx`, `contrast.ts` y sus tests. El PDF no cambia.
 - **Bloque 3 (2026-12-24):** anatomía `dorfic` completa: barras y cabeceras de plástico naranja, botones con canto que se hunden, personas con marco de 4px y nombre en píldora, grupos como bandejas y uniones en tubo blanco. Nuevo `src/theme/dorfic.test.ts`; tocados `dorfic.css`, `tokens.css`, `saas.css`, `App.tsx`, `AppearanceModal.tsx`, `FilterPanel.tsx`, `SaveStatusBadge.tsx`, `EntityHeader.tsx`, `ParallelEdge.tsx`, `ClusterNode.tsx`, `IndividualNode.tsx`, `Silhouette.tsx` y `docs/DISENO_DORFIC.md`. El PDF y `saas` no cambian. Sin probar en un móvil real.
 - **Bloque 4 (2026-12-24):** anatomía `aero` completa: cristal con reflejo en cúpula, ventanas con marco translúcido, botones de gel, personas como fichas de cristal y grupos sin guiones. Nuevos `src/theme/styles/aero.css`, `src/theme/aero.test.ts` y `docs/DISENO_AERO.md`; tocados `theme.ts`, `index.html`, `index.css` y `AppearanceModal.tsx`. El PDF, `dorfic` y `saas` no cambian. Sin probar en un móvil real.
-- **Pendiente:** bloques 5A a 6 de `TEMAS.md`.
+- **Bloque 5A (2026-12-24):** interfaz `win95`: biseles, esquinas rectas, barras de título azul marino, barra de tareas, botones que se hunden, campos y desplazamiento clásicos. Nuevos `src/theme/styles/win95.css` y `src/theme/win95.test.ts`; tocados `theme.ts`, `index.html`, `index.css`, `tokens.css`, `App.tsx`, `Toolbar.tsx`, `FilterPanel.tsx`, `SearchModal.tsx`, `EdgeProperties.tsx`, `Dock.tsx` y `PropertiesSheet.tsx`. El PDF y las otras estéticas no cambian. Sin probar en un móvil real.
+- **Pendiente:** bloques 5B y 6 de `TEMAS.md`.
 
 ---
 

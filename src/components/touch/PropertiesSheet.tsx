@@ -57,7 +57,7 @@ export default function PropertiesSheet({ children }: { children: ReactNode }) {
           onPointerCancel={() => { startY.current = null; }}
           onClick={onClick}
         >
-          <span className="w-12 h-1.5 bg-(--field-line) rounded-full" />
+          <span className="sheet-grip w-12 h-1.5 bg-(--field-line) rounded-full" />
         </button>
         <div className="flex-1 min-h-0">{open ? children : null}</div>
       </div>

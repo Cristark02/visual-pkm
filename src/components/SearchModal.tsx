@@ -95,7 +95,7 @@ export default function SearchModal() {
               key={`${r.kind}:${r.id}`}
               type="button"
               onClick={() => focusEntity(r.id, r.kind)}
-              className="w-full min-h-11 flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-(--hover-strong) text-left cursor-pointer"
+              className="list-row w-full min-h-11 flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-(--hover-strong) text-left cursor-pointer"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="w-7 h-7 rounded-lg bg-(--panel-strong) text-accent-ink flex items-center justify-center shrink-0">

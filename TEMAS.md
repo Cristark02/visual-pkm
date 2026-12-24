@@ -12,13 +12,13 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 | 2B | Las 8 paletas de IDE | 2A | Hecho |
 | 3 | Anatomía `dorfic` | 1B | Hecho |
 | 4 | Anatomía `aero` | 1B | Hecho |
-| 5A | `win95`: barras, botones, campos y modales | 1B | Pendiente |
+| 5A | `win95`: barras, botones, campos y modales | 1B | Hecho |
 | 5B | `win95`: personas, grupos, uniones y lienzo | 5A | Pendiente |
 | 6 | Repaso cruzado, rendimiento y documentación | todos | Pendiente |
 
 Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
 
-**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 5A.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
+**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 5B.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
 
 ## Punto de partida
 
@@ -338,9 +338,9 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 
 ## Bloque 5A: `win95`, la interfaz
 
-**Estado:** Pendiente
+**Estado:** Hecho (2026-12-24)
 **Objetivo:** que todo lo que rodea al lienzo parezca Windows 95.
-**Archivos:** `styles/win95.css`, `Modal.tsx` y sus tres usos, `App.tsx`, `Toolbar.tsx`, `Dock.tsx`, `Sidebar.tsx`, `FilterPanel.tsx`.
+**Archivos:** `styles/win95.css` y `win95.test.ts` (nuevos); `theme.ts`, `index.html`, `index.css`, `tokens.css` (solo `.title-close`); `App.tsx` (botón de cerrar) y clases con nombre en `Toolbar.tsx`, `Dock.tsx`, `PropertiesSheet.tsx`, `FilterPanel.tsx`, `SearchModal.tsx` y `EdgeProperties.tsx`.
 
 | Pieza | Aspecto |
 |---|---|
@@ -353,15 +353,32 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 | Campos | Hundidos, fondo blanco; casillas cuadradas y desplazamiento clásico |
 | Letra | `"MS Sans Serif", Tahoma, "Segoe UI", sans-serif` |
 
-- [ ] Esquinas a `0` con las variables `--radius-*` y `--radius-pill`.
-- [ ] Tres biseles como tokens, reutilizados en todo.
-- [ ] Botón de cerrar visible en los modales que no lo tengan, con `aria-label`.
-- [ ] Foco: el punteado clásico interior más una línea exterior. El punteado solo se ve poco.
-- [ ] Texto desactivado: `#808080` sobre gris da 2,17. Usar `#404040` (5,70) para el texto secundario y reservar el gris para lo desactivado.
-- [ ] En táctil, controles de 44px aunque el original fuera más pequeño.
-- [ ] Sin transiciones ni animación de entrada: los cambios son inmediatos.
+- [x] Esquinas a `0` con las variables `--radius-*` y `--radius-pill`.
+- [x] Tres biseles como tokens, reutilizados en todo.
+- [x] Botón de cerrar visible en los modales que no lo tengan, con `aria-label`.
+- [x] Foco: el punteado clásico interior más una línea exterior. El punteado solo se ve poco.
+- [x] Texto desactivado: `#808080` sobre gris da 2,17. Usar `#404040` (5,70) para el texto secundario y reservar el gris para lo desactivado.
+- [x] En táctil, controles de 44px aunque el original fuera más pequeño.
+- [x] Sin transiciones ni animación de entrada: los cambios son inmediatos.
 
 **Terminado cuando:** no queda ninguna esquina redonda en la interfaz, salvo los círculos de color.
+
+**Decisiones**
+- Ya se puede elegir en el selector. Personas, grupos y uniones llevan colores provisionales, legibles sobre el verde azulado, hasta el 5B.
+- Solo el modal de salida no tenía botón de cerrar. Está en el DOM con la clase `title-close`, oculto en las otras estéticas.
+- Al pulsar, el contenido baja 1px y el botón no se mueve de su sitio. Las opciones encendidas quedan hundidas y con trama de píxeles.
+- Los botones van sin negrita, salvo «Persona», como Inicio. La negrita usa Tahoma, porque MS Sans Serif no tiene propia y salía emborronada.
+- La barra de tareas ocupa todo el ancho del lienzo: con el panel de propiedades abierto, acaba donde empieza el panel. «Persona» va primero por CSS (`order`), y el tabulador sigue ese orden en los navegadores con `reading-flow`.
+- El fondo de los modales es la trama negra de «Apagar el sistema».
+- En táctil, el desplazamiento es el del sistema.
+
+**Comprobado** en Chrome sin ventana, a 1280 y 360px (móvil emulado): las capturas de `dorfic`, `saas` (clara y oscura) y `aero` son idénticas a las de antes del bloque; el SVG del PDF es el mismo en las cuatro estéticas; lo único redondo en la interfaz son los círculos de color y las miniaturas de otras estéticas; en táctil ningún botón ni campo baja de 44px. Sin probar: un móvil real, Firefox y Safari, y los editores táctiles (Studio).
+
+**Para el bloque 5B**
+- Biseles como tokens: `--bevel-raised`, `--bevel-sunken`, `--bevel-field` y `--bevel-window` (por fuera, si los hijos llegan al borde). Un control guarda el suyo en `--bevel` para que el foco lo conserve.
+- `win95.test.ts` prohíbe por ahora los selectores de personas y grupos: hay que cambiar ese caso por otro que compruebe que la forma elegida se respeta.
+- Siguen redondos los tiradores (`rz-dot`, `edge-handle`), el botón de giro y las esquinas del grupo cuadrado, que vienen de su trazado.
+- Dentro de `.react-flow` el aro de foco ya es blanco con línea negra.
 
 ## Bloque 5B: `win95`, el lienzo
 
@@ -423,3 +440,4 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 | 2026-12-24 | 2B | 8 paletas de IDE con contraste corregido y selector agrupado en claras y oscuras | el que añade esta línea |
 | 2026-12-24 | 3 | Anatomía `dorfic`: plástico opaco con marco blanco y canto, teclas que se hunden, fichas, bandejas y uniones en tubo. Test de contraste propio | el que añade esta línea |
 | 2026-12-24 | 4 | Anatomía `aero`: cristal con cúpulas de luz, fichas y bandejas sin guiones, botones de gel y cielo de fondo. Test de contraste con nodos negros detrás | el que añade esta línea |
+| 2026-12-24 | 5A | Interfaz `win95`: biseles, barras de título azul marino, barra de tareas, ventanas, campos y desplazamiento clásicos. Lienzo provisional | el que añade esta línea |

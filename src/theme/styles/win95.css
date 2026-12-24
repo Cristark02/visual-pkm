@@ -1,0 +1,672 @@
+/* WIN95: Windows 95. Gris, biseles de 1px, esquinas rectas, sombras duras y cambios inmediatos.
+   Todo se dibuja con cuatro biseles: levantado, hundido, campo y ventana. Los nombres comunes a todas
+   las estéticas están en ../tokens.css. El lienzo (personas, grupos y uniones) es provisional: bloque 5B de TEMAS.md */
+[data-style="win95"] {
+  /* Internos de esta estética: los componentes no los usan. En cada bisel, primero la línea de fuera */
+  --face: #c0c0c0;
+  --navy: #000080;
+  --bevel-raised: inset -1px -1px 0 #000000, inset 1px 1px 0 #ffffff, inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf;
+  --bevel-sunken: inset -1px -1px 0 #ffffff, inset 1px 1px 0 #000000, inset -2px -2px 0 #dfdfdf, inset 2px 2px 0 #808080;
+  --bevel-field: inset -1px -1px 0 #ffffff, inset 1px 1px 0 #808080, inset -2px -2px 0 #dfdfdf, inset 2px 2px 0 #000000;
+  /* Por fuera, para lo que tiene hijos pegados al borde que taparían un bisel interior */
+  --bevel-window: -1px -1px 0 0 #ffffff, 0 0 0 1px #808080, -1px -1px 0 1px #dfdfdf, 0 0 0 2px #000000;
+  --hard-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+  /* Trama de píxeles alternos: opción encendida y carril del desplazamiento */
+  --dither: repeating-conic-gradient(#ffffff 0 25%, var(--face) 0 50%) 0 0 / 2px 2px;
+  --title-h: 26px;
+  --focus-line: #000000;
+
+  /* Forma: ninguna esquina redonda. `rounded-full` no depende de estos nombres y queda para los colores */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+  --radius-pill: 0px;
+  --radius-bar: 0px;
+  --radius-toolbar: 0px;
+  --radius-button: 0px;
+  --radius-controls: 0px;
+  --radius-header: 0px;
+  --border-w: 0px;
+
+  /* Superficies */
+  --canvas: #008080;
+  --panel: #c0c0c0;
+  --panel-raised: #ffffff;
+  --panel-tint: #d4d4d4;
+  --panel-strong: #d4d4d4;
+  --hover: #d4d4d4;
+  --hover-strong: #dfdfdf;
+  --selected: #dfdfdf;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --toast-bg: #000080;
+  --toast-accent: #ffff00;
+  --scrollbar: #404040;
+
+  /* Texto. El gris #808080 da 2,17 sobre el panel: solo para lo desactivado */
+  --ink: #000000;
+  --muted-ink: #404040;
+  --accent-ink: #000080;
+  --danger-ink: #800000;
+
+  /* Acento */
+  --accent: #000080;
+  --on-accent: #ffffff;
+  --on-accent-shadow: none;
+
+  /* Bordes */
+  --line: #808080;
+  --field-line: #404040;
+  --frame: #ffffff;
+  --ring-color: #000080;
+  --ring-line: #000000;
+
+  /* Material */
+  --surface-bg: var(--face);
+  --surface-blur: none;
+  --surface-shadow: var(--bevel-raised), var(--hard-shadow);
+  --bar-bg: var(--navy);
+  --bar-shadow: none;
+  --modal-bg: var(--face);
+  --modal-shadow: var(--bevel-window), 6px 6px 0 2px rgba(0, 0, 0, 0.4);
+  --header-bg: var(--navy);
+  --header-ink: #ffffff;
+  --header-shadow: none;
+  --header-hover: var(--face);
+  --button-bg: var(--face);
+  --button-bg-hover: var(--face);
+  --button-shadow: var(--bevel-raised);
+  --button-shadow-pressed: var(--bevel-sunken);
+  --accent-bg: var(--face);
+  --accent-bg-hover: var(--face);
+  --accent-shadow: var(--bevel-raised);
+  --accent-shadow-pressed: var(--bevel-sunken);
+  --controls-shadow: var(--bevel-window);
+
+  /* Lienzo */
+  --canvas-bg: #008080;
+  --canvas-dot: transparent;
+  --selection-bg: rgba(255, 255, 255, 0.15);
+  --minimap-node: #000080;
+  --minimap-group: rgba(0, 0, 0, 0.2);
+  --minimap-mask: rgba(0, 0, 0, 0.3);
+  --handle-bg: #ffffff;
+
+  /* Personas (provisional, 5B) */
+  --person-line: #c0c0c0;
+  --person-line-selected: #000080;
+  --person-shadow: 0 0 0 1px #000000, 3px 3px 0 1px rgba(0, 0, 0, 0.4);
+  --person-shadow-selected: 0 0 0 4px #000000;
+  --person-relief: rgba(0, 0, 0, 0.4);
+  --person-edge: #000000;
+  --label-bg: #c0c0c0;
+  --label-shadow: none;
+
+  /* Grupos (provisional, 5B) */
+  --group-fill: rgba(192, 192, 192, 0.5);
+  --group-fill-selected: rgba(223, 223, 223, 0.6);
+  --group-line: #404040;
+  --group-line-selected: #000080;
+  --group-title-line: #000000;
+
+  /* Uniones (provisional, 5B): sobre el verde azulado, blanco bajo los tonos medios y oscuros y negro bajo los claros */
+  --edge-rim: none;
+  --edge-casing: #ffffff;
+  --contour-pale: #000000;
+  --contour-deep: #ffffff;
+  --edge-label-fill: #000000;
+  --edge-label-halo: 1px 0 #ffffff, -1px 0 #ffffff, 0 1px #ffffff, 0 -1px #ffffff, 1px 1px #ffffff, -1px -1px #ffffff, 1px -1px #ffffff, -1px 1px #ffffff;
+  --edge-guide: #000080;
+
+  --font-ui: "MS Sans Serif", Tahoma, "Segoe UI", sans-serif;
+}
+
+[data-style="win95"].touch-ui {
+  --title-h: 46px;
+}
+
+/* === Inmediato: sin transiciones ni entradas. Siguen el giro de «Guardando» y los latidos de «Conectar» === */
+
+[data-style="win95"] *,
+[data-style="win95"] *::before,
+[data-style="win95"] *::after {
+  transition: none !important;
+}
+
+[data-style="win95"] .pop-in {
+  animation: none;
+}
+
+/* === Rótulos: un solo cuerpo de letra y sin mayúsculas forzadas === */
+
+[data-style="win95"] .uppercase {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+[data-style="win95"] :is(.font-semibold, .font-medium) {
+  font-weight: 400;
+}
+
+/* Tahoma tiene negrita propia; la de MS Sans Serif la simula el navegador y sale emborronada.
+   Con :where(), para que los botones la quiten: en Windows 95 solo la lleva Inicio */
+[data-style="win95"] :where(.font-bold, .font-extrabold, .font-black) {
+  font-family: Tahoma, "MS Sans Serif", "Segoe UI", sans-serif;
+  font-weight: 700;
+}
+
+/* === Foco: punteado interior y línea exterior. El bisel del control se conserva en --bevel === */
+
+[data-style="win95"] :focus-visible:not(.tb-edit) {
+  outline: 1px dotted #000000;
+  outline-offset: -5px;
+  box-shadow: var(--bevel, 0 0 0 0 transparent), 0 0 0 2px var(--focus-line);
+}
+
+[data-style="win95"] .focus-inset:focus-visible {
+  box-shadow: var(--bevel, 0 0 0 0 transparent), inset 0 0 0 2px var(--focus-line);
+}
+
+/* Un campo no lleva punteado dentro, que se confundiría con el texto */
+[data-style="win95"] :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus-line);
+  outline-offset: 0;
+}
+
+/* Sobre las barras azules la línea exterior es blanca; dentro de una ventana vuelve a ser negra */
+[data-style="win95"] :is(.app-header, .modal-header, .panel-header) {
+  --focus-line: #ffffff;
+}
+
+[data-style="win95"] .bg-surface {
+  --focus-line: #000000;
+}
+
+/* El azul marino da 3,35 sobre el lienzo; el blanco, 4,77 */
+[data-style="win95"] .react-flow {
+  --ring-color: #ffffff;
+}
+
+/* === Botones === */
+
+[data-style="win95"] :where(
+  .console-tile, .console-tile-accent, .bar-button, .header-key, .flat-key, .title-close,
+  .modal-header button, .panel-header button, .selection-toolbar button:not(.rounded-full), button.save-badge
+) {
+  --bevel: var(--bevel-raised);
+  border: 0;
+  border-radius: 0;
+  background: var(--face);
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 400;
+  box-shadow: var(--bevel);
+
+  /* Encendido: hundido y con la trama */
+  &:is([aria-pressed="true"], .is-active, #boton-filtros.console-tile-accent, #boton-filtros[aria-expanded="true"]) {
+    --bevel: var(--bevel-sunken);
+    background: var(--dither);
+  }
+
+  &:is([aria-pressed="true"], .is-active, #boton-filtros.console-tile-accent, #boton-filtros[aria-expanded="true"]):not(:focus-visible) {
+    box-shadow: var(--bevel);
+  }
+
+  /* Pulsado: el contenido baja 1px a la derecha y el botón no se mueve de su sitio. Se desplaza entero,
+     una línea exterior tapa el hueco de arriba y el recorte quita lo que asoma por abajo */
+  &:active:not(:disabled) {
+    translate: none;
+    transform: translate(1px, 1px);
+    clip-path: inset(-1px 1px 1px -1px);
+    outline-offset: -6px;
+    box-shadow: -1px -1px 0 0 #000000, inset 1px 1px 0 #808080, inset -2px -2px 0 #ffffff;
+  }
+
+  /* Desactivado: grabado en el gris */
+  &:disabled {
+    opacity: 1;
+    color: #808080;
+    text-shadow: 1px 1px 0 #ffffff;
+  }
+
+  &:disabled svg {
+    color: #808080;
+    filter: drop-shadow(1px 1px 0 #ffffff);
+  }
+}
+
+[data-style="win95"] button.text-danger:not(:disabled, .menu-item) {
+  color: var(--danger-ink);
+}
+
+/* Botón por defecto de un cuadro de diálogo: un marco negro más */
+[data-style="win95"] :is(.start-card, .modal-window) .console-tile-accent:not(:active) {
+  --bevel: inset 0 0 0 1px #000000, inset -2px -2px 0 #000000, inset 2px 2px 0 #ffffff, inset -3px -3px 0 #808080, inset 3px 3px 0 #dfdfdf;
+}
+
+/* La trama estorba a los rótulos pequeños del dock */
+[data-style="win95"].touch-ui .bar-button.is-active {
+  background: #dfdfdf;
+}
+
+/* === Barras === */
+
+/* Barra de título de una ventana maximizada. El !important gana al margen en línea de la versión táctil */
+[data-style="win95"] .app-header {
+  margin: 0 !important;
+  padding: 4px 4px 4px 8px;
+}
+
+[data-style="win95"].touch-ui .app-header {
+  padding-top: max(2px, env(safe-area-inset-top));
+  padding-bottom: 2px;
+}
+
+[data-style="win95"] .app-header > div > .bg-accent,
+[data-style="win95"] .modal-header .bg-accent {
+  width: 20px;
+  height: 20px;
+  background: none;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+[data-style="win95"] :is(.app-title, .app-title *, span.save-badge) {
+  color: #ffffff;
+}
+
+[data-style="win95"]:not(.touch-ui) .app-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+[data-style="win95"]:not(.touch-ui) .app-header .console-tile {
+  min-height: 28px;
+  padding-inline: 10px;
+}
+
+[data-style="win95"]:not(.touch-ui) button.save-badge {
+  min-height: 28px;
+}
+
+[data-style="win95"] .app-header > div:has(> .console-tile) {
+  gap: 4px;
+}
+
+/* Barra de tareas: abajo, de lado a lado y con «Persona» en el sitio de Inicio */
+[data-style="win95"] .toolbar-root {
+  inset-inline: 0;
+  bottom: 0;
+}
+
+[data-style="win95"] .app-toolbar {
+  width: 100%;
+  background: var(--face);
+  box-shadow: inset 0 1px 0 #dfdfdf, inset 0 2px 0 #ffffff;
+}
+
+[data-style="win95"] .toolbar-root .app-toolbar {
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 5px 4px 3px;
+  /* El tabulador sigue el orden que se ve */
+  reading-flow: flex-visual;
+}
+
+[data-style="win95"] .toolbar-root .app-toolbar button {
+  height: 32px;
+}
+
+[data-style="win95"] .toolbar-root .app-toolbar > .console-tile-accent {
+  order: -1;
+  font-family: Tahoma, "MS Sans Serif", sans-serif;
+  font-weight: 700;
+}
+
+[data-style="win95"] .toolbar-root .app-toolbar > div:last-child {
+  margin-left: auto;
+}
+
+/* Los controles y el minimapa suben para no quedar debajo */
+[data-style="win95"]:not(.touch-ui) .react-flow .react-flow__panel.bottom {
+  margin-bottom: 55px;
+}
+
+[data-style="win95"].touch-ui .dock-root {
+  padding: 0 !important;
+  gap: 0;
+}
+
+[data-style="win95"].touch-ui .dock-root > .bg-surface:not(.app-toolbar) {
+  box-shadow: var(--bevel-raised);
+}
+
+[data-style="win95"].touch-ui .app-toolbar {
+  padding: 6px 4px max(4px, env(safe-area-inset-bottom));
+}
+
+[data-style="win95"] .dock-root .pop-in:not(.bg-surface) {
+  margin-bottom: 8px;
+  box-shadow: var(--bevel-window);
+}
+
+/* Zoom: botones sueltos en una paleta */
+[data-style="win95"] .react-flow .canvas-controls .react-flow__controls-button {
+  --bevel: var(--bevel-raised);
+  background: var(--face);
+  border: 0;
+  box-shadow: var(--bevel);
+}
+
+[data-style="win95"] .react-flow .canvas-controls .react-flow__controls-button:active:not(:disabled) {
+  --bevel: var(--bevel-sunken);
+}
+
+[data-style="win95"] .react-flow .canvas-controls .react-flow__controls-button:focus-visible {
+  box-shadow: var(--bevel), inset 0 0 0 3px var(--ring-line);
+}
+
+/* === Ventanas === */
+
+[data-style="win95"] .modal-window {
+  position: relative;
+  border: 2px solid var(--face);
+}
+
+/* Trama negra al fondo, como al apagar el equipo */
+[data-style="win95"] dialog.bg-scrim {
+  background: repeating-conic-gradient(#000000 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+}
+
+[data-style="win95"] :is(.modal-header, .panel-header) {
+  min-height: var(--title-h);
+  padding: 2px 2px 2px 6px;
+  border: 0;
+  background: var(--navy);
+  color: #ffffff;
+}
+
+[data-style="win95"] :is(h2.modal-header, .modal-header h2, .panel-header h2) {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 20px;
+  color: #ffffff;
+}
+
+[data-style="win95"] h2.modal-header {
+  display: flex;
+  align-items: center;
+  padding-right: calc(var(--title-h) + 4px);
+}
+
+[data-style="win95"] :is(.panel-kind, .panel-header > div > svg) {
+  color: #ffffff;
+}
+
+/* Botones de la barra de título: cuadrados. En táctil conservan sus 44px */
+[data-style="win95"]:not(.touch-ui) :is(.modal-header button, .panel-header button, .title-close) {
+  width: 24px;
+  height: 22px;
+}
+
+[data-style="win95"] .panel-header button {
+  margin: 0;
+}
+
+[data-style="win95"] .title-close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Buscador: barra de título arriba y el campo debajo, ya sobre el gris */
+[data-style="win95"] .modal-header:has(> input) {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: calc(var(--title-h) - 4px) auto;
+  gap: 0 6px;
+  background: linear-gradient(var(--navy) var(--title-h), var(--face) var(--title-h));
+}
+
+[data-style="win95"] .modal-header:has(> input)::before {
+  content: "Buscar" / "";
+  grid-area: 1 / 2;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+[data-style="win95"] .modal-header:has(> input) > svg {
+  grid-area: 1 / 1;
+  width: 16px;
+}
+
+[data-style="win95"] .modal-header:has(> input) > button {
+  grid-area: 1 / 3;
+}
+
+[data-style="win95"] .modal-header > input {
+  --focus-line: #000000;
+  grid-area: 2 / 1 / auto / -1;
+  margin: 12px 8px 4px 4px;
+  padding-inline: 8px;
+}
+
+/* Paneles: el título va a 3px del borde, por dentro del bisel */
+[data-style="win95"] .bg-surface:has(> .sidebar-panel) {
+  padding: 3px;
+  box-shadow: var(--bevel-raised);
+}
+
+[data-style="win95"] .filter-panel > .panel-header {
+  margin: -13px -13px 0;
+}
+
+/* «Persona: Ana» en una sola línea */
+[data-style="win95"] .panel-header > div:has(> .panel-kind) {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+[data-style="win95"] .panel-kind {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+[data-style="win95"] .panel-kind::after {
+  content: ":";
+}
+
+[data-style="win95"] .sheet-grip {
+  height: 4px;
+  border-radius: 0;
+  background: var(--face);
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+}
+
+/* Portada: una ventana con su barra */
+[data-style="win95"] .start-card {
+  position: relative;
+  padding-top: 52px;
+}
+
+[data-style="win95"] .start-card::before {
+  content: "Inicio" / "";
+  position: absolute;
+  inset: 3px 3px auto;
+  height: 24px;
+  padding-left: 6px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: left;
+}
+
+[data-style="win95"] .start-card > .bg-accent {
+  color: var(--navy);
+}
+
+/* === Contenido de paneles === */
+
+/* Cuadro de grupo: línea grabada */
+[data-style="win95"] :is(.sidebar-panel, .modal-window) div.border.border-soft {
+  box-shadow: 1px 1px 0 #ffffff, inset 1px 1px 0 #ffffff;
+}
+
+[data-style="win95"] :where(.sidebar-panel, .filter-panel, .modal-window) :where(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])),
+[data-style="win95"] .sidebar-panel div.border.overflow-y-auto {
+  --bevel: var(--bevel-field);
+  border-color: transparent;
+  background-color: #ffffff;
+  box-shadow: var(--bevel);
+}
+
+/* Desplegable con su botón, dibujado en el fondo */
+[data-style="win95"] :is(.sidebar-panel, .filter-panel, .modal-window) select {
+  appearance: none;
+  padding-right: 26px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Cpath d='M5 7h7v1H5zM6 8h5v1H6zM7 9h3v1H7zM8 10h1v1H8z'/%3E%3C/svg%3E"),
+    linear-gradient(#000000, #000000),
+    linear-gradient(#808080, #808080),
+    linear-gradient(#ffffff, #ffffff),
+    linear-gradient(#c0c0c0, #c0c0c0),
+    linear-gradient(#000000, #000000);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-position: right 2px center, right 2px bottom 2px, right 3px bottom 3px, right 4px top 3px, right 4px top 4px, right 2px top 2px;
+  background-size: 18px 18px, 18px 1px, 17px 1px, 15px 1px, 14px calc(100% - 8px), 1px calc(100% - 4px);
+}
+
+[data-style="win95"] input[type="checkbox"],
+[data-style="win95"] .check-box {
+  --bevel: var(--bevel-field);
+  appearance: none;
+  border: 0;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: var(--bevel);
+}
+
+[data-style="win95"] input[type="checkbox"]:checked {
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 9.5l3.5 4L15 6.5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+
+/* Listas y menús: la fila señalada o elegida, en azul marino con todo su texto en blanco */
+[data-style="win95"] :is(.list-row, .menu-item):is([aria-pressed="true"], :active, :focus-visible) {
+  background: var(--navy);
+}
+
+[data-style="win95"] :is(.list-row, .menu-item):is([aria-pressed="true"], :active, :focus-visible),
+[data-style="win95"] :is(.list-row, .menu-item):is([aria-pressed="true"], :active, :focus-visible) * {
+  color: #ffffff;
+}
+
+[data-style="win95"] :is(.list-row, .menu-item):focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  [data-style="win95"] :is(.list-row, .menu-item):hover {
+    background: var(--navy);
+  }
+
+  [data-style="win95"] :is(.list-row, .menu-item):hover,
+  [data-style="win95"] :is(.list-row, .menu-item):hover * {
+    color: #ffffff;
+  }
+}
+
+[data-style="win95"] .list-row span.bg-\(--panel-strong\) {
+  background: none;
+}
+
+/* Deslizadores y muestra de color de las barras de edición. El Studio táctil tiene los suyos */
+[data-style="win95"] .bg-surface input[type="range"] {
+  appearance: none;
+  background: linear-gradient(#808080 1px, #000000 1px 2px, #dfdfdf 2px 3px, #ffffff 3px) center / 100% 4px no-repeat;
+}
+
+[data-style="win95"] .bg-surface input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 20px;
+  border-radius: 0;
+  background: var(--face);
+  box-shadow: var(--bevel-raised);
+}
+
+[data-style="win95"] .bg-surface input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--face);
+  box-shadow: var(--bevel-raised);
+}
+
+[data-style="win95"] .bg-surface input[type="color"]::-webkit-color-swatch {
+  border: 1px solid #000000;
+  border-radius: 0;
+}
+
+/* === Desplazamiento clásico, con flechas. En táctil se queda el del sistema, que no ocupa sitio === */
+
+@supports selector(::-webkit-scrollbar) {
+  [data-style="win95"]:not(.touch-ui) :where(:not(.no-scrollbar)) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
+
+[data-style="win95"]:not(.touch-ui) ::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+[data-style="win95"]:not(.touch-ui) ::-webkit-scrollbar-track {
+  background: var(--dither);
+}
+
+[data-style="win95"]:not(.touch-ui) ::-webkit-scrollbar-thumb,
+[data-style="win95"]:not(.touch-ui) ::-webkit-scrollbar-corner {
+  background: var(--face);
+}
+
+[data-style="win95"]:not(.touch-ui) ::-webkit-scrollbar-thumb {
+  box-shadow: var(--bevel-raised);
+}
+
+[data-style="win95"]:not(.touch-ui) ::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--face) center no-repeat;
+  box-shadow: var(--bevel-raised);
+}
+
+[data-style="win95"]:not(.touch-ui) ::-webkit-scrollbar-button:single-button:active {
+  box-shadow: var(--bevel-sunken);
+}
+
+[data-style="win95"]:not(.touch-ui) ::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M7 6h1v1H7zM6 7h3v1H6zM5 8h5v1H5zM4 9h7v1H4z'/%3E%3C/svg%3E");
+}
+
+[data-style="win95"]:not(.touch-ui) ::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M4 6h7v1H4zM5 7h5v1H5zM6 8h3v1H6zM7 9h1v1H7z'/%3E%3C/svg%3E");
+}

@@ -94,6 +94,11 @@
   box-shadow: var(--accent-shadow-pressed);
 }
 
+/* Cerrar en la barra de título del modal de salida: solo lo muestra quien dibuja ventanas con esa barra */
+.title-close {
+  display: none;
+}
+
 /* Botones planos de las barras (BarButton, Dock) con la opción activa */
 .bar-button.is-active {
   background: var(--selected);

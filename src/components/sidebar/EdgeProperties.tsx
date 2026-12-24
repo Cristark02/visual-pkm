@@ -192,7 +192,7 @@ export function EdgeProperties({ edge }: EdgePropertiesProps) {
                       }
                       updateEdgeData(edge.id, { semanticRelationshipType: rel.id, data: nextData });
                     }}
-                    className={`w-full min-h-10 flex items-center px-3 text-left cursor-pointer text-sm text-ink scroll-mt-8 focus-inset ${
+                    className={`list-row w-full min-h-10 flex items-center px-3 text-left cursor-pointer text-sm text-ink scroll-mt-8 focus-inset ${
                       edge.semanticRelationshipType === rel.id
                         ? 'bg-(--selected) font-bold'
                         : 'hover:bg-(--hover)'

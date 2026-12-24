@@ -156,7 +156,7 @@ const Dock = ({ mode }: DockProps) => {
         <button type="button" onClick={deleteSelected} className={ACTION_DANGER}>
           <Trash2 size={20} aria-hidden /> Eliminar
         </button>
-        <button type="button" onClick={() => { useStore.getState().setSelectedEntity(null, null); setSheet('closed'); }} aria-label="Quitar la selección" className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-ink active:bg-(--hover-strong)">
+        <button type="button" onClick={() => { useStore.getState().setSelectedEntity(null, null); setSheet('closed'); }} aria-label="Quitar la selección" className="flat-key w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-ink active:bg-(--hover-strong)">
           <X size={20} />
         </button>
       </div>

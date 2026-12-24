@@ -11,7 +11,7 @@ import { getFriendlyErrorMessage } from './lib/errors';
 import { loadRecoverySnapshot, discardRecoverySnapshot } from './lib/recovery';
 import { useAutosaveDocument } from './hooks/useAutosave';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { FileJson, AlertCircle, Download, FileText, Plus, Info, ExternalLink, UploadCloud, Cloud, Undo2, Redo2, MoreVertical, LogOut, History, Palette } from 'lucide-react';
+import { FileJson, AlertCircle, Download, FileText, Plus, Info, ExternalLink, UploadCloud, Cloud, Undo2, Redo2, MoreVertical, LogOut, History, Palette, X } from 'lucide-react';
 import type { VisualPkmDocument } from './types/store';
 import { ReactFlowProvider } from 'reactflow';
 
@@ -29,7 +29,7 @@ import { exportToVectorPDF } from './lib/pdfExporter';
 
 const HEADER_BUTTON = 'console-tile tile-pill min-h-10 px-3.5 flex items-center gap-1.5 text-xs font-bold cursor-pointer';
 const HEADER_ICON_BUTTON = 'header-key w-11 h-11 rounded-xl flex items-center justify-center active:not-disabled:translate-y-px disabled:opacity-35';
-const MENU_ITEM = 'w-full min-h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold active:bg-(--hover-strong)';
+const MENU_ITEM = 'menu-item w-full min-h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold active:bg-(--hover-strong)';
 
 /** Al cambiar de mapa se sueltan el archivo local y el de Drive: guardar no debe caer en los del anterior. */
 const unlinkFiles = () => {
@@ -302,7 +302,7 @@ function App() {
                 type="button"
                 onClick={() => setCloudModalOpen(true)}
                 aria-haspopup="dialog"
-                className="mx-auto min-h-11 px-4 rounded-xl flex items-center justify-center gap-2 text-sm text-ink font-bold hover:bg-(--hover-strong) active:translate-y-px cursor-pointer"
+                className="flat-key mx-auto min-h-11 px-4 rounded-xl flex items-center justify-center gap-2 text-sm text-ink font-bold hover:bg-(--hover-strong) active:translate-y-px cursor-pointer"
               >
                 <Cloud size={18} className="text-accent-ink shrink-0" aria-hidden />
                 Abrir desde Google Drive
@@ -312,7 +312,7 @@ function App() {
                 type="button"
                 onClick={() => setAppearanceOpen(true)}
                 aria-haspopup="dialog"
-                className="-mt-3 mx-auto min-h-11 px-4 rounded-xl flex items-center justify-center gap-2 text-sm text-ink font-bold hover:bg-(--hover-strong) active:translate-y-px cursor-pointer"
+                className="flat-key -mt-3 mx-auto min-h-11 px-4 rounded-xl flex items-center justify-center gap-2 text-sm text-ink font-bold hover:bg-(--hover-strong) active:translate-y-px cursor-pointer"
               >
                 <Palette size={18} className="text-accent-ink shrink-0" aria-hidden />
                 Cambiar estética
@@ -333,7 +333,7 @@ function App() {
               type="button"
               onClick={() => setShowDisclaimer(!showDisclaimer)}
               aria-expanded={showDisclaimer}
-              className="flex items-center justify-center gap-2 mx-auto min-h-11 px-3 rounded-xl text-xs text-muted hover:underline cursor-pointer"
+              className="flat-key flex items-center justify-center gap-2 mx-auto min-h-11 px-3 rounded-xl text-xs text-muted hover:underline cursor-pointer"
             >
               <Info size={14} aria-hidden /> {showDisclaimer ? 'Ocultar Información del Proyecto' : 'Información y Autoría (Click para expandir)'}
             </button>
@@ -498,6 +498,9 @@ function App() {
       {showCloseModal && (
         <Modal onClose={() => setShowCloseModal(false)} labelledBy="titulo-cierre" initialFocus={cancelCloseRef} className="p-6 max-w-md">
           <h2 id="titulo-cierre" className="modal-header -mx-6 -mt-6 mb-4 px-6 py-4 text-xl font-extrabold">{hasUnsavedChanges ? '¿Cerrar sin guardar?' : '¿Cerrar el mapa?'}</h2>
+          <button type="button" onClick={() => setShowCloseModal(false)} aria-label="Cerrar" className="title-close">
+            <X size={16} aria-hidden />
+          </button>
           <p className="text-muted text-sm mb-6 leading-relaxed">
             {hasUnsavedChanges
               ? 'Si cierras el espacio de trabajo ahora, se perderán los cambios que aún no se han guardado.'
@@ -519,7 +522,7 @@ function App() {
             <button type="button" onClick={forceClose} className="console-tile tile-pill w-full min-h-12 flex items-center justify-center gap-2 text-danger font-bold cursor-pointer">
               <LogOut size={18} aria-hidden /> {hasUnsavedChanges ? 'Cerrar y descartar cambios' : 'Cerrar'}
             </button>
-            <button ref={cancelCloseRef} type="button" onClick={() => setShowCloseModal(false)} className="w-full min-h-12 font-bold rounded-(--radius-pill) hover:bg-(--hover-strong) cursor-pointer">
+            <button ref={cancelCloseRef} type="button" onClick={() => setShowCloseModal(false)} className="flat-key w-full min-h-12 font-bold rounded-(--radius-pill) hover:bg-(--hover-strong) cursor-pointer">
               Cancelar
             </button>
           </div>

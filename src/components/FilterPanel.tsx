@@ -81,7 +81,7 @@ const FilterPanel = ({ touch = false }: FilterPanelProps) => {
   const allCategoryNames = categoryStats.map(c => c.name);
 
   const tabClass = (active: boolean) =>
-    `min-h-10 rounded-xl text-xs font-extrabold text-ink flex items-center justify-center gap-1.5 cursor-pointer border ${
+    `flat-key min-h-10 rounded-xl text-xs font-extrabold text-ink flex items-center justify-center gap-1.5 cursor-pointer border ${
       active ? 'bg-(--panel) border-(--accent-ink)' : 'border-transparent hover:bg-(--hover)'
     }`;
   const rowHeight = touch ? 'min-h-12' : 'min-h-10';
@@ -159,7 +159,7 @@ const FilterPanel = ({ touch = false }: FilterPanelProps) => {
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className={`w-5 h-5 shrink-0 rounded-md flex items-center justify-center border ${
+                        className={`check-box w-5 h-5 shrink-0 rounded-md flex items-center justify-center border ${
                           isSelected ? 'bg-(--accent-ink) border-(--accent-ink) text-(--on-accent)' : 'border-(--field-line) bg-(--panel)'
                         }`}
                       >

@@ -16,7 +16,7 @@ export const STYLES = [
   { id: 'saas', name: 'SaaS', available: true, scheme: 'light', canvas: '#f8fafc' },
   { id: 'dorfic', name: 'DORFIC', available: true, scheme: 'light', canvas: '#fff8ee' },
   { id: 'aero', name: 'Aero', available: true, scheme: 'light', canvas: '#e3f4fb' },
-  { id: 'win95', name: 'Windows 95', available: false, scheme: 'light', canvas: '#008080' },
+  { id: 'win95', name: 'Windows 95', available: true, scheme: 'light', canvas: '#008080' },
 ] as const satisfies readonly (Look & { id: string; name: string; available: boolean })[];
 
 /** Solo actúan con `saas`; las demás estéticas tienen colores propios. `panel` y `accent` son la muestra del selector. */
