@@ -233,8 +233,8 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 
 ## Logo nuevo (a petición del usuario)
 - **Estado:** Hecho (2026-12-24).
-- **Lo que está hecho:** logo de cuatro nodos conectados en la pantalla inicial, las dos cabeceras, la pestaña del navegador y la app instalada. La idea de la cronología está en `README.md`, como posible función futura.
-- **Archivos:** `src/components/Logo.tsx` (nuevo), `src/App.tsx`, `public/favicon.svg`, `vite.config.ts` y `README.md`.
+- **Lo que está hecho:** logo de cuatro nodos conectados en la pantalla inicial, las dos cabeceras, la pestaña del navegador y la app instalada. La idea de la cronología está en `README.md`, como posible función futura, y `docs/IDEA_CRONOLOGIA.md` combina la idea original con la nueva. El README acredita a SVG Repo por el logo.
+- **Archivos:** `src/components/Logo.tsx` (nuevo), `src/App.tsx`, `public/favicon.svg`, `vite.config.ts`, `README.md` y `docs/IDEA_CRONOLOGIA.md`.
 
 ---
 
