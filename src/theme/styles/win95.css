@@ -4,12 +4,15 @@
 [data-style="win95"] {
   /* Internos de esta estética: los componentes no los usan. En cada bisel, primero la línea de fuera */
   --face: #c0c0c0;
+  --face-dark: #808080;
+  --face-light: #dfdfdf;
+  --field-bg: #ffffff;
   --navy: #000080;
-  --bevel-raised: inset -1px -1px 0 #000000, inset 1px 1px 0 #ffffff, inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf;
-  --bevel-sunken: inset -1px -1px 0 #ffffff, inset 1px 1px 0 #000000, inset -2px -2px 0 #dfdfdf, inset 2px 2px 0 #808080;
-  --bevel-field: inset -1px -1px 0 #ffffff, inset 1px 1px 0 #808080, inset -2px -2px 0 #dfdfdf, inset 2px 2px 0 #000000;
+  --bevel-raised: inset -1px -1px 0 #000000, inset 1px 1px 0 #ffffff, inset -2px -2px 0 var(--face-dark), inset 2px 2px 0 var(--face-light);
+  --bevel-sunken: inset -1px -1px 0 #ffffff, inset 1px 1px 0 #000000, inset -2px -2px 0 var(--face-light), inset 2px 2px 0 var(--face-dark);
+  --bevel-field: inset -1px -1px 0 #ffffff, inset 1px 1px 0 var(--face-dark), inset -2px -2px 0 var(--face-light), inset 2px 2px 0 #000000;
   /* Por fuera, para lo que tiene hijos pegados al borde que taparían un bisel interior */
-  --bevel-window: -1px -1px 0 0 #ffffff, 0 0 0 1px #808080, -1px -1px 0 1px #dfdfdf, 0 0 0 2px #000000;
+  --bevel-window: -1px -1px 0 0 #ffffff, 0 0 0 1px var(--face-dark), -1px -1px 0 1px var(--face-light), 0 0 0 2px #000000;
   --hard-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
   /* Trama de píxeles alternos: opción encendida y carril del desplazamiento */
   --dither: repeating-conic-gradient(#ffffff 0 25%, var(--face) 0 50%) 0 0 / 2px 2px;
@@ -41,8 +44,8 @@
   --panel-tint: #d4d4d4;
   --panel-strong: #d4d4d4;
   --hover: #d4d4d4;
-  --hover-strong: #dfdfdf;
-  --selected: #dfdfdf;
+  --hover-strong: var(--face-light);
+  --selected: var(--face-light);
   --scrim: rgba(0, 0, 0, 0.6);
   --toast-bg: #000080;
   --toast-accent: #ffff00;
@@ -60,7 +63,7 @@
   --on-accent-shadow: none;
 
   /* Bordes */
-  --line: #808080;
+  --line: var(--face-dark);
   --field-line: #404040;
   --frame: #ffffff;
   --ring-color: #000080;
@@ -98,8 +101,8 @@
   --handle-bg: #ffffff;
 
   /* Personas. El nombre lleva el color del escritorio detrás, como el de un icono */
-  --person-line: #808080;
-  --person-line-selected: #808080;
+  --person-line: var(--face-dark);
+  --person-line-selected: var(--face-dark);
   --person-shadow: var(--bevel-window), 4px 4px 0 2px rgba(0, 0, 0, 0.4);
   --person-shadow-selected: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
   --person-relief: rgba(0, 0, 0, 0.4);
@@ -228,18 +231,18 @@
     transform: translate(1px, 1px);
     clip-path: inset(-1px 1px 1px -1px);
     outline-offset: -6px;
-    box-shadow: -1px -1px 0 0 #000000, inset 1px 1px 0 #808080, inset -2px -2px 0 #ffffff;
+    box-shadow: -1px -1px 0 0 #000000, inset 1px 1px 0 var(--face-dark), inset -2px -2px 0 #ffffff;
   }
 
   /* Desactivado: grabado en el gris */
   &:disabled {
     opacity: 1;
-    color: #808080;
+    color: var(--face-dark);
     text-shadow: 1px 1px 0 #ffffff;
   }
 
   &:disabled svg {
-    color: #808080;
+    color: var(--face-dark);
     filter: drop-shadow(1px 1px 0 #ffffff);
   }
 }
@@ -250,12 +253,12 @@
 
 /* Botón por defecto de un cuadro de diálogo: un marco negro más */
 [data-style="win95"] :is(.start-card, .modal-window) .console-tile-accent:not(:active) {
-  --bevel: inset 0 0 0 1px #000000, inset -2px -2px 0 #000000, inset 2px 2px 0 #ffffff, inset -3px -3px 0 #808080, inset 3px 3px 0 #dfdfdf;
+  --bevel: inset 0 0 0 1px #000000, inset -2px -2px 0 #000000, inset 2px 2px 0 #ffffff, inset -3px -3px 0 var(--face-dark), inset 3px 3px 0 var(--face-light);
 }
 
 /* La trama estorba a los rótulos pequeños del dock */
 [data-style="win95"].touch-ui .bar-button.is-active {
-  background: #dfdfdf;
+  background: var(--face-light);
 }
 
 /* === Barras === */
@@ -312,7 +315,7 @@
 [data-style="win95"] .app-toolbar {
   width: 100%;
   background: var(--face);
-  box-shadow: inset 0 1px 0 #dfdfdf, inset 0 2px 0 #ffffff;
+  box-shadow: inset 0 1px 0 var(--face-light), inset 0 2px 0 #ffffff;
 }
 
 [data-style="win95"] .toolbar-root .app-toolbar {
@@ -508,7 +511,7 @@
   height: 4px;
   border-radius: 0;
   background: var(--face);
-  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 var(--face-dark);
 }
 
 /* Portada: una ventana con su barra */
@@ -546,7 +549,7 @@
 [data-style="win95"] .sidebar-panel div.border.overflow-y-auto {
   --bevel: var(--bevel-field);
   border-color: transparent;
-  background-color: #ffffff;
+  background-color: var(--field-bg);
   box-shadow: var(--bevel);
 }
 
@@ -557,9 +560,9 @@
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Cpath d='M5 7h7v1H5zM6 8h5v1H6zM7 9h3v1H7zM8 10h1v1H8z'/%3E%3C/svg%3E"),
     linear-gradient(#000000, #000000),
-    linear-gradient(#808080, #808080),
+    linear-gradient(var(--face-dark), var(--face-dark)),
     linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#c0c0c0, #c0c0c0),
+    linear-gradient(var(--face), var(--face)),
     linear-gradient(#000000, #000000);
   background-repeat: no-repeat;
   background-origin: border-box;
@@ -572,13 +575,13 @@
   --bevel: var(--bevel-field);
   appearance: none;
   border: 0;
-  background: #ffffff;
+  background: var(--field-bg);
   color: #000000;
   box-shadow: var(--bevel);
 }
 
 [data-style="win95"] input[type="checkbox"]:checked {
-  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 9.5l3.5 4L15 6.5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") center / 100% no-repeat;
+  background: var(--field-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 9.5l3.5 4L15 6.5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") center / 100% no-repeat;
 }
 
 /* Listas y menús: la fila señalada o elegida, en azul marino con todo su texto en blanco */
@@ -614,7 +617,7 @@
 /* Deslizadores y muestra de color de las barras de edición. El Studio táctil tiene los suyos */
 [data-style="win95"] .bg-surface input[type="range"] {
   appearance: none;
-  background: linear-gradient(#808080 1px, #000000 1px 2px, #dfdfdf 2px 3px, #ffffff 3px) center / 100% 4px no-repeat;
+  background: linear-gradient(var(--face-dark) 1px, #000000 1px 2px, var(--face-light) 2px 3px, #ffffff 3px) center / 100% 4px no-repeat;
 }
 
 [data-style="win95"] .bg-surface input[type="range"]::-webkit-slider-thumb {
@@ -892,11 +895,11 @@
   inset: 2%;
   padding: 0;
   border: 4px solid var(--face);
-  box-shadow: var(--bevel-window), inset 1px 1px 0 #808080, inset -1px -1px 0 #ffffff;
+  box-shadow: var(--bevel-window), inset 1px 1px 0 var(--face-dark), inset -1px -1px 0 #ffffff;
 }
 
 [data-style="win95"] [data-shape="square"] .cluster-ring ~ .group-body {
-  box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffffff, inset 1px 1px 0 #808080, inset -1px -1px 0 #ffffff;
+  box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffffff, inset 1px 1px 0 var(--face-dark), inset -1px -1px 0 #ffffff;
 }
 
 [data-style="win95"] [data-shape="square"] .group-title {
@@ -1005,7 +1008,7 @@
 [data-style="win95"] .rz-rotate-btn {
   border-radius: 0;
   background: var(--face);
-  box-shadow: 0 0 0 calc(1px / var(--rf-zoom, 1)) #000000, inset calc(1px / var(--rf-zoom, 1)) calc(1px / var(--rf-zoom, 1)) 0 #ffffff, inset calc(-1px / var(--rf-zoom, 1)) calc(-1px / var(--rf-zoom, 1)) 0 #808080;
+  box-shadow: 0 0 0 calc(1px / var(--rf-zoom, 1)) #000000, inset calc(1px / var(--rf-zoom, 1)) calc(1px / var(--rf-zoom, 1)) 0 #ffffff, inset calc(-1px / var(--rf-zoom, 1)) calc(-1px / var(--rf-zoom, 1)) 0 var(--face-dark);
 }
 
 /* === Foco y modo «Conectar» sobre el lienzo === */

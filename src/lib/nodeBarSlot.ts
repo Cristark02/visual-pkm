@@ -7,10 +7,11 @@ const BOTTOM_ZONE = 240;
 
 /**
  * Hueco que no tapa el nodo (coordenadas verticales en px dentro del lienzo).
+ * `headerOverlap`: alto que tapa la cabecera cuando flota sobre el lienzo, que baja el hueco de arriba.
  * Importa al hacer clic: una barra que apareciera bajo el puntero se quedaría con el clic o el doble clic.
  */
-export function pickNodeBarSlot(nodeTop: number, nodeBottom: number, canvasHeight: number): keyof typeof NODE_BAR_SLOTS {
-  const coversTop = nodeTop < TOP_ZONE && nodeBottom > 0;
+export function pickNodeBarSlot(nodeTop: number, nodeBottom: number, canvasHeight: number, headerOverlap = 0): keyof typeof NODE_BAR_SLOTS {
+  const coversTop = nodeTop < TOP_ZONE + headerOverlap && nodeBottom > headerOverlap;
   const coversBottom = nodeBottom > canvasHeight - BOTTOM_ZONE;
   return coversTop && !coversBottom ? 'bottom' : 'top';
 }

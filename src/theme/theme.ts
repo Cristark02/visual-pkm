@@ -1,5 +1,5 @@
 /**
- * Estéticas (`data-style`) y paletas (`data-palette`) de la app. Plan y normas: TEMAS.md
+ * Estéticas (`data-style`), sus variantes (`data-variant`) y paletas (`data-palette`) de la app. Plan y normas: TEMAS.md
  * La elección es del navegador, no del documento: nunca va en state.json ni en el historial.
  *
  * index.html repite estas listas en un script para aplicar la elección antes de pintar;
@@ -33,17 +33,52 @@ export const PALETTES = [
   { id: 'monokai', name: 'Monokai', scheme: 'dark', canvas: '#272822', panel: '#1e1f1c', accent: '#a6e22e' },
 ] as const satisfies readonly (Look & { id: string; name: string; panel: string; accent: string })[];
 
+/**
+ * Dos versiones de la misma estética. La primera es la de por defecto: el aspecto original, sin reglas propias.
+ * La otra solo añade las suyas en variants.css. `saas` no tiene: usa paletas.
+ */
+export const VARIANTS = {
+  dorfic: [
+    { id: 'solid', name: 'Sólido', scheme: 'light', canvas: '#fff8ee' },
+    { id: 'floating', name: 'Flotante', scheme: 'light', canvas: '#fff8ee' },
+  ],
+  aero: [
+    { id: 'solid', name: 'Sólido', scheme: 'light', canvas: '#e3f4fb' },
+    { id: 'glass', name: 'Transparente', scheme: 'light', canvas: '#e3f4fb' },
+  ],
+  win95: [
+    { id: 'classic', name: 'Clásico', scheme: 'light', canvas: '#008080' },
+    { id: 'slate', name: 'Pizarra', scheme: 'light', canvas: '#3d4b5c' },
+  ],
+} as const satisfies Partial<Record<(typeof STYLES)[number]['id'], readonly (Look & { id: string; name: string })[]>>;
+
 export type StyleId = (typeof STYLES)[number]['id'];
 export type PaletteId = (typeof PALETTES)[number]['id'];
+
+export type VariantStyle = keyof typeof VARIANTS;
+export type VariantId = (typeof VARIANTS)[VariantStyle][number]['id'];
+
+/** Cada estética recuerda su variante. */
+export type Variants = { [S in VariantStyle]: (typeof VARIANTS)[S][number]['id'] };
 
 export interface Theme {
   style: StyleId;
   palette: PaletteId;
+  variants: Variants;
 }
 
 export const STYLE_KEY = 'visual-pkm:style';
 export const PALETTE_KEY = 'visual-pkm:palette';
-export const DEFAULT_THEME: Theme = { style: 'dorfic', palette: 'light' };
+/** Una clave por estética: `visual-pkm:variant-dorfic`... */
+export const variantKey = (style: VariantStyle) => `visual-pkm:variant-${style}`;
+export const DEFAULT_THEME: Theme = {
+  style: 'dorfic',
+  palette: 'light',
+  variants: { dorfic: 'solid', aero: 'solid', win95: 'classic' },
+};
+
+const VARIANT_STYLES = Object.keys(VARIANTS) as VariantStyle[];
+export const hasVariants = (style: StyleId): style is VariantStyle => style in VARIANTS;
 
 // localStorage puede estar bloqueado: leerlo o escribirlo lanza un error
 function read(key: string): string | null {
@@ -58,6 +93,14 @@ function read(key: string): string | null {
 const systemPalette = (): PaletteId =>
   window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : DEFAULT_THEME.palette;
 
+function readVariants(): Variants {
+  const entries = VARIANT_STYLES.map(style => {
+    const saved = read(variantKey(style));
+    return [style, VARIANTS[style].find(v => v.id === saved)?.id ?? DEFAULT_THEME.variants[style]];
+  });
+  return Object.fromEntries(entries) as Variants;
+}
+
 /** Elección guardada. Lo desconocido o aún no disponible cae al valor por defecto. */
 export function readTheme(): Theme {
   const style = read(STYLE_KEY);
@@ -65,25 +108,30 @@ export function readTheme(): Theme {
   return {
     style: STYLES.find(s => s.id === style && s.available)?.id ?? DEFAULT_THEME.style,
     palette: PALETTES.find(p => p.id === palette)?.id ?? systemPalette(),
+    variants: readVariants(),
   };
 }
 
-export function saveTheme({ style, palette }: Theme) {
+export function saveTheme({ style, palette, variants }: Theme) {
   try {
     localStorage.setItem(STYLE_KEY, style);
     localStorage.setItem(PALETTE_KEY, palette);
+    for (const s of VARIANT_STYLES) localStorage.setItem(variantKey(s), variants[s]);
   } catch {
     // Sin almacenamiento, la elección dura hasta recargar
   }
 }
 
-export function applyTheme({ style, palette }: Theme) {
-  const look: Look = style === 'saas'
-    ? PALETTES.find(p => p.id === palette)!
-    : STYLES.find(s => s.id === style)!;
+export function applyTheme({ style, palette, variants }: Theme) {
+  const variant = hasVariants(style) ? variants[style] : undefined;
+  const look: Look = hasVariants(style)
+    ? VARIANTS[style].find(v => v.id === variant)!
+    : PALETTES.find(p => p.id === palette)!;
   const root = document.documentElement;
   root.dataset.style = style;
   root.dataset.palette = palette;
+  if (variant) root.dataset.variant = variant;
+  else delete root.dataset.variant;
   root.style.colorScheme = look.scheme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.canvas);
 }

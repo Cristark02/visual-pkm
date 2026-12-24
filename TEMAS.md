@@ -15,6 +15,7 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 | 5A | `win95`: barras, botones, campos y modales | 1B | Hecho |
 | 5B | `win95`: personas, grupos, uniones y lienzo | 5A | Hecho |
 | 6 | Repaso cruzado, rendimiento y documentación | todos | Hecho (falta probar en un móvil real) |
+| 7 | Variantes de `dorfic`, `aero` y `win95` | 6 | Hecho (falta probar en un móvil real) |
 
 Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
 
@@ -51,10 +52,12 @@ Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dep
 
 ## Arquitectura
 
-### Dos atributos en `<html>`
+### Tres atributos en `<html>`
 
 - **`data-style`** (`saas`, `dorfic`, `aero`, `win95`): la anatomía. Formas, bordes, material, sombras, tipografía y adornos.
 - **`data-palette`**: solo los colores. **Solo actúa con `saas`**: las otras tres tienen colores propios, que son parte de su identidad. La paleta elegida se recuerda al cambiar de estética y volver.
+
+- **`data-variant`**: una segunda versión de `dorfic` (`solid`, `floating`), `aero` (`solid`, `glass`) y `win95` (`classic`, `slate`). La primera es la de por defecto y no tiene reglas propias. Con `saas` el atributo no existe. Cada estética recuerda la suya.
 
 Los selectores siempre van combinados: `[data-style="saas"][data-palette="nord"]`.
 
@@ -67,6 +70,7 @@ src/theme/
   useTheme.ts       store pequeño de Zustand (estética y paleta)
   styles/           saas.css, dorfic.css, aero.css, win95.css
   palettes.css      colores de las paletas de saas
+  variants.css      segunda versión de dorfic, aero y win95
   forced-colors.css contraste alto del sistema, para todas las estéticas
 src/components/AppearanceModal.tsx   selector, sobre Modal.tsx
 ```
@@ -468,6 +472,36 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 - Una superficie nueva con degradado tiene que añadirse a la lista de `forced-colors.css`, o será transparente con contraste alto.
 - Una regla `.touch-ui` de `index.css` gana a una de estética con la misma especificidad, porque va después.
 
+## Bloque 7: variantes
+
+**Estado:** Hecho (2026-12-24), salvo la prueba en un móvil o tableta real
+**Objetivo:** dos versiones de `dorfic`, `aero` y `win95`, sin cambiar las que ya había.
+**Archivos:** `variants.css` y `variants.test.ts` (nuevos, en `src/theme/`); `theme.ts`, `index.html`, `index.css`, `styles/win95.css`, `AppearanceModal.tsx`, `Toolbar.tsx`, `touch/Dock.tsx`, `NodeBar.tsx`, `nodeBarSlot.ts` y `viewport.ts`.
+
+| Variante | Aspecto |
+|---|---|
+| `dorfic` / `floating` | Cabecera en dos islas con arcos y canto; entre ellas se ve y se toca el lienzo. Dock sin barra: fichas naranjas con marco blanco, reflejo, sombra cálida y rótulo debajo |
+| `aero` / `glass` | Barras, paneles y minimapa más transparentes, desenfoque de 20px (antes 12) y doble filo: luz blanca dentro y línea translúcida fuera |
+| `win95` / `slate` | Escritorio `#3d4b5c`, grises fríos, barras en azul acero `#34597c` y cuadros de diálogo en burdeos `#6b2737` |
+
+**Decisiones**
+- Se guarda en una clave por estética: `visual-pkm:variant-dorfic`, `-aero` y `-win95`.
+- En `floating` y `glass` la cabecera flota y el lienzo llega hasta arriba: si no, detrás no habría nada que ver. Lo que cuelga del borde superior baja `--header-space`; en JavaScript, `headerOverlap` mide ese alto y vale 0 en las demás.
+- Al ajustar la vista, un nodo puede quedar bajo la cabecera flotante, igual que ya pasaba con la barra de abajo.
+- En `glass`, el texto de las barras va siempre sobre una tecla o una placa, y las tintas son algo más oscuras. Cumple AA con un nodo negro detrás. Los modales siguen opacos y en táctil no hay desenfoque.
+- En `slate` el contorno de todas las uniones es blanco: el negro de los colores claros se perdía sobre el fondo oscuro.
+- `win95.css` usa ahora `--face-dark`, `--face-light` y `--field-bg` donde repetía `#808080`, `#dfdfdf` y `#ffffff`, con los mismos valores.
+
+**Comprobado** en Chrome sin ventana, con ratón (1280, 1000 y 820px) y táctil emulado (360 y 1024px)
+- 40 capturas de las versiones por defecto y de `saas` clara, antes y después: `win95`, idéntica. En las demás, 11 capturas varían 6 niveles de 255 como mucho, menos que dos pasadas del mismo código entre sí (hasta 45).
+- Con 200 personas y sin GPU, desplazar da los mismos fps que la versión por defecto: `aero` 17 y 16; `dorfic` 31 y 34.
+- Con transparencia reducida, `glass` es opaca. La exportación a PDF no se ha tocado; su SVG no se ha vuelto a comparar.
+- Sin probar: un móvil real, Firefox y Safari, los editores táctiles (Studio) y el contraste alto en las variantes.
+
+**Para el futuro**
+- Una variante nueva va en `VARIANTS` (`theme.ts`), `index.html`, `variants.css` y la miniatura de `AppearanceModal.tsx`. `theme.test.ts` comprueba que las dos listas coinciden.
+- `variants.test.ts` falla si una regla de `variants.css` no nombra su variante: es lo que protege las versiones por defecto.
+
 ---
 
 ## Decisiones pendientes
@@ -479,7 +513,7 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 | Estética al abrir por primera vez | 2A | **Aplicada.** Seguir en `dorfic` para no cambiar la app a quien ya la usa. La alternativa es pasar a `saas` cuando esté lista |
 | ¿`light` o `dark` según el sistema? | 2A | **Aplicada.** Mientras no haya paleta guardada; al elegir algo en el selector queda fijada |
 | ¿El PDF imita la estética? | — | No: el PDF sigue siendo único y neutro |
-| ¿Paletas para `dorfic`, `aero` y `win95`? | 6 | **Aplicada.** No en este plan |
+| ¿Paletas para `dorfic`, `aero` y `win95`? | 6 | **Resuelta en el bloque 7:** dos variantes por estética, no paletas |
 
 ## Registro
 
@@ -495,3 +529,4 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 | 2026-12-24 | 5A | Interfaz `win95`: biseles, barras de título azul marino, barra de tareas, ventanas, campos y desplazamiento clásicos. Lienzo provisional | el que añade esta línea |
 | 2026-12-24 | 5B | Lienzo `win95`: personas en placa biselada, grupos como ventanas, nombres de unión en ayuda emergente y tiradores cuadrados | el que añade esta línea |
 | 2026-12-24 | 6 | Repaso cruzado: tiradores de flecha en `win95`, modales de `dorfic` centrados, minimapa y controles fuera de la barra, contraste alto y test de tokens | el que añade esta línea |
+| 2026-12-24 | 7 | Variantes: `dorfic` flotante, `aero` transparente y `win95` pizarra, con selector propio y persistencia por estética | el que añade esta línea |

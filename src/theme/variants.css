@@ -1,0 +1,424 @@
+/* Segunda versión de `dorfic`, `aero` y `win95` (`data-variant`). La primera es la de styles/<estética>.css y aquí
+   no aparece: todas las reglas llevan el nombre de la variante, así que no pueden cambiarla. Plan: TEMAS.md */
+
+/* === Cabecera flotante (`floating` y `glass`) ===
+   Sale del flujo y el lienzo ocupa toda la pantalla. Lo que cuelga del borde superior baja --header-space;
+   en JavaScript, `headerOverlap` (lib/viewport.ts) mide lo mismo */
+[data-variant="floating"],
+[data-variant="glass"] {
+  --header-space: 84px;
+}
+
+:is([data-variant="floating"], [data-variant="glass"]).touch-ui {
+  --header-space: calc(max(8px, env(safe-area-inset-top)) + 66px);
+}
+
+:is([data-variant="floating"], [data-variant="glass"]) .app-header {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+:is([data-variant="floating"], [data-variant="glass"]) .app-title h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* El editor táctil cubre toda la pantalla y tiene su propia cabecera */
+:is([data-variant="floating"], [data-variant="glass"]).studio-open .app-header {
+  display: none;
+}
+
+:is([data-variant="floating"], [data-variant="glass"]) :is(#node-bar-top, div:has(> .selection-toolbar)) {
+  top: var(--header-space);
+}
+
+:is([data-variant="floating"], [data-variant="glass"]):not(.touch-ui) .filter-panel {
+  top: calc(var(--header-space) + 56px);
+  max-height: min(32rem, calc(100% - var(--header-space) - 72px));
+}
+
+:is([data-variant="floating"], [data-variant="glass"]).touch-ui .filter-panel {
+  max-height: min(34rem, calc(100% - var(--header-space) - 6.5rem));
+}
+
+:is([data-variant="floating"], [data-variant="glass"]) .bg-surface:has(> .sidebar-panel) {
+  height: calc(100% - var(--header-space) - 22px);
+  margin-top: var(--header-space);
+}
+
+/* ==========================================================================
+   DORFIC flotante: cabecera en dos islas y dock de iconos sueltos
+   ========================================================================== */
+[data-style="dorfic"][data-variant="floating"] {
+  /* Ficha: reflejo curvo arriba sobre el mismo plástico de las barras */
+  --icon-bg: radial-gradient(85% 60% at 50% -14%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25) 98%, transparent), var(--plastic);
+  --icon-shadow: var(--rim), 0 4px 0 2px var(--edge-orange), 0 10px 12px 2px rgba(150, 62, 0, 0.38);
+  --icon-shadow-pressed: var(--rim), 0 1px 0 2px var(--edge-orange), 0 4px 5px 1px rgba(150, 62, 0, 0.38);
+  --tag-line: #d98a4a;
+  --header-space: 98px; /* las islas llevan canto */
+}
+
+[data-style="dorfic"][data-variant="floating"].touch-ui {
+  --icon-shadow: var(--rim), 0 4px 0 2px var(--edge-orange);
+  --icon-shadow-pressed: var(--rim), 0 1px 0 2px var(--edge-orange);
+  --header-space: calc(max(8px, env(safe-area-inset-top)) + 76px);
+}
+
+/* --- Islas. Entre las dos se puede tocar el lienzo --- */
+
+[data-style="dorfic"][data-variant="floating"] .app-header {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+[data-style="dorfic"][data-variant="floating"] .app-header > * {
+  pointer-events: auto;
+}
+
+[data-style="dorfic"][data-variant="floating"] .app-header > div:has(> :is(.app-title, .console-tile, .header-key)) {
+  padding: 7px 14px 9px;
+  border: var(--border-w) solid var(--frame);
+  border-radius: var(--radius-bar);
+  background: var(--arcs-start), var(--plastic);
+  box-shadow: var(--surface-shadow);
+}
+
+[data-style="dorfic"][data-variant="floating"] .app-header > div:has(> :is(.console-tile, .header-key)) {
+  background: var(--arcs-end), var(--plastic);
+}
+
+[data-style="dorfic"][data-variant="floating"].touch-ui .app-header > div:has(> :is(.app-title, .console-tile, .header-key)) {
+  gap: 6px;
+  padding: 3px 6px 4px;
+}
+
+[data-style="dorfic"][data-variant="floating"].touch-ui .app-header > div:has(> .header-key) {
+  gap: 0;
+}
+
+/* En un móvil estrecho el sitio es para el nombre */
+@media (max-width: 430px) {
+  [data-style="dorfic"][data-variant="floating"] .app-header .bg-accent {
+    display: none;
+  }
+
+  [data-style="dorfic"][data-variant="floating"].touch-ui .app-title {
+    padding-inline: 6px;
+  }
+
+  [data-style="dorfic"][data-variant="floating"] .app-title h1 {
+    font-size: 13px;
+  }
+}
+
+/* --- Dock: sin barra --- */
+
+[data-style="dorfic"][data-variant="floating"] .app-toolbar {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+[data-style="dorfic"][data-variant="floating"] .app-toolbar button {
+  pointer-events: auto;
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root {
+  bottom: 12px;
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar {
+  padding: 0;
+  gap: 8px 18px;
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar > div {
+  gap: 18px;
+  padding: 0;
+  border: 0;
+}
+
+/* Con ratón, la ficha es el botón y el rótulo cuelga de él */
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 28px;
+  padding: 0;
+  border: 3px solid var(--frame);
+  border-radius: 18px;
+  background: var(--icon-bg);
+  background-origin: border-box;
+  color: var(--on-accent);
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:not(:focus-visible) {
+  box-shadow: var(--icon-shadow);
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button > span {
+  display: none;
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button > svg {
+  width: 26px;
+  height: 26px;
+  color: inherit;
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button::after {
+  content: attr(data-label) / "";
+  position: absolute;
+  top: calc(100% + 11px);
+  left: 50%;
+  translate: -50%;
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button::after,
+[data-style="dorfic"][data-variant="floating"] .dock-label {
+  padding: 1px 7px 2px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--tag-line);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  [data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:hover:not(:disabled, :active) {
+    transform: translateY(-2px);
+  }
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:is(:active, :disabled):not(:focus-visible) {
+  box-shadow: var(--icon-shadow-pressed);
+}
+
+/* Sin nada que deshacer: ficha apagada y hundida */
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:disabled {
+  background: #ffe9d0;
+  color: #a07f66;
+}
+
+/* Filtros abiertos o en uso: ficha en negativo */
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar #boton-filtros.console-tile-accent {
+  border-color: var(--accent-ink);
+  background: var(--orange-100);
+  color: var(--accent-ink);
+}
+
+/* En táctil, el botón es toda la columna y la ficha, su icono */
+[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar {
+  padding: 0 2px;
+}
+
+[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button {
+  flex: 1;
+  gap: 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-shadow: none;
+}
+
+[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button:not(:focus-visible) {
+  box-shadow: none;
+}
+
+[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button:is(:active, .is-active) {
+  transform: none;
+}
+
+[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button > svg {
+  box-sizing: content-box;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 9px;
+  border: 3px solid var(--frame);
+  border-radius: 16px;
+  background: var(--icon-bg);
+  background-origin: border-box;
+  box-shadow: var(--icon-shadow);
+  color: var(--on-accent);
+}
+
+[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button:is(:active, .is-active) > svg {
+  translate: 0 3px;
+  box-shadow: var(--icon-shadow-pressed);
+}
+
+[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button.is-active > svg {
+  border-color: var(--accent-ink);
+  background: var(--orange-100);
+  color: var(--accent-ink);
+}
+
+/* La fila de iconos es más ancha que la barra: los controles suben antes. Con dos filas, también el minimapa y más */
+@container lienzo (max-width: 800px) {
+  [data-style="dorfic"][data-variant="floating"]:not(.touch-ui) .react-flow .canvas-controls.bottom {
+    margin-bottom: 112px;
+  }
+}
+
+@container lienzo (max-width: 700px) {
+  [data-style="dorfic"][data-variant="floating"]:not(.touch-ui) .react-flow :is(.canvas-minimap, .canvas-controls).bottom {
+    margin-bottom: 200px;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button > svg {
+    background: none;
+  }
+}
+
+/* ==========================================================================
+   AERO transparente: menos opacidad, más desenfoque y doble filo de luz
+   ========================================================================== */
+[data-style="aero"][data-variant="glass"] {
+  /* Doble borde especular: luz blanca por dentro y filo translúcido por fuera */
+  --specular: inset 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 2px 2px 0 rgba(255, 255, 255, 0.75), 0 0 0 1px rgba(20, 92, 134, 0.5), 0 0 0 2px rgba(255, 255, 255, 0.35);
+  /* Tres opacidades: barras, cuyo texto va siempre sobre una tecla o una placa; esas teclas y placas; y paneles con texto directo.
+     variants.test.ts comprueba el contraste de las tres con un nodo negro detrás */
+  --glass-sheen: radial-gradient(78% 100% at 50% -52%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.28) 99%, transparent);
+  --glass-bar: linear-gradient(180deg, rgba(236, 249, 255, 0.36), rgba(178, 226, 245, 0.26));
+  --glass-plate: rgba(246, 252, 255, 0.76);
+  --glass-map: rgba(236, 249, 255, 0.4);
+
+  --surface-bg: var(--glass-sheen), linear-gradient(180deg, rgba(244, 252, 255, 0.76), rgba(232, 247, 253, 0.76));
+  --surface-blur: blur(20px) saturate(1.8);
+  --surface-shadow: var(--specular), 0 10px 26px 2px var(--shade);
+  --bar-bg: var(--glass-sheen), var(--glass-bar);
+  --bar-shadow: var(--specular), 0 6px 18px var(--shade);
+  --rim: inset 0 0 0 1px #ffffff, 0 0 0 6px rgba(255, 255, 255, 0.34), 0 0 0 7px rgba(20, 92, 134, 0.6), 0 0 0 8px rgba(255, 255, 255, 0.35);
+  --header-bg:
+    var(--glass-sheen),
+    radial-gradient(60% 160% at 100% 130%, rgba(150, 240, 190, 0.5), transparent),
+    linear-gradient(180deg, rgba(169, 224, 246, 0.6), rgba(116, 200, 236, 0.5) 50%, rgba(143, 216, 243, 0.55));
+  --button-bg: var(--glass-sheen), linear-gradient(180deg, rgba(244, 252, 255, 0.8), rgba(222, 243, 251, 0.78) 55%, rgba(240, 250, 254, 0.8));
+  --button-bg-hover: var(--glass-sheen), var(--glow), linear-gradient(180deg, rgba(226, 246, 254, 0.9), rgba(190, 231, 248, 0.88) 55%, rgba(222, 246, 253, 0.9));
+  --controls-shadow: var(--specular), 0 4px 12px var(--shade);
+
+  /* Tintas algo más oscuras: el fondo puede llegar a ser un gris medio */
+  --ink: #082839;
+  --muted-ink: #0f3a50;
+  --accent-ink: #003f5e;
+  --danger-ink: #7a0916;
+}
+
+/* Sin desenfoque en táctil: el cristal es solo translúcido y los paneles, menos */
+[data-style="aero"][data-variant="glass"].touch-ui {
+  --surface-bg: var(--glass-sheen), linear-gradient(180deg, rgba(240, 250, 255, 0.9), rgba(226, 244, 252, 0.88));
+  --surface-blur: none;
+  --surface-shadow: var(--specular), 0 3px 0 2px rgba(8, 72, 110, 0.2);
+  --bar-shadow: var(--surface-shadow);
+}
+
+[data-style="aero"][data-variant="glass"] .app-toolbar {
+  background: var(--bar-bg);
+}
+
+[data-style="aero"][data-variant="glass"]:not(.touch-ui) .app-header,
+[data-style="aero"][data-variant="glass"]:not(.touch-ui) .react-flow :is(.canvas-controls, .canvas-minimap) {
+  -webkit-backdrop-filter: var(--surface-blur);
+  backdrop-filter: var(--surface-blur);
+}
+
+[data-style="aero"][data-variant="glass"] .react-flow :is(.canvas-controls, .canvas-minimap) {
+  background: var(--glass-map);
+}
+
+[data-style="aero"][data-variant="glass"] .react-flow .canvas-controls .react-flow__controls-button {
+  background: var(--glass-plate);
+}
+
+/* Resplandor blanco detrás del rótulo, como en la barra de título de una ventana Aero */
+[data-style="aero"][data-variant="glass"] :is(.app-title, .save-badge) {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--glass-plate);
+  box-shadow: 0 0 8px 3px rgba(246, 252, 255, 0.5);
+}
+
+[data-style="aero"][data-variant="glass"].touch-ui :is(.app-title, .save-badge) {
+  padding: 1px 8px;
+  box-shadow: none;
+}
+
+[data-style="aero"][data-variant="glass"].touch-ui .app-toolbar .bar-button:not(.is-active) {
+  background: var(--glass-plate);
+}
+
+/* Todo opaco: los valores de la versión sólida con esta preferencia */
+@media (prefers-reduced-transparency: reduce) {
+  [data-style="aero"][data-variant="glass"],
+  [data-style="aero"][data-variant="glass"].touch-ui {
+    --specular: 0 0 0 1px var(--edge-aqua);
+    --glass-sheen: linear-gradient(#ffffff00, #ffffff00);
+    --glass-bar: linear-gradient(180deg, #d5effa, #cdeefa);
+    --glass-plate: #f3fbfe;
+    --glass-map: #fbfeff;
+    --rim: 0 0 0 6px #d3ebf5, 0 0 0 7px #5f9cb8;
+    --surface-bg: linear-gradient(180deg, #f3fbfe, #dff2fa);
+    --surface-blur: none;
+    --header-bg: linear-gradient(180deg, #a9e0f6, #8fd8f3);
+    --button-bg: linear-gradient(180deg, #e9f6fc, #cde8f4 55%, #e4f5fb);
+    --button-bg-hover: linear-gradient(180deg, #d3f0fc, #a9def4 55%, #cff2fc);
+  }
+}
+
+/* ==========================================================================
+   WIN95 pizarra: los mismos biseles con grises fríos y un escritorio oscuro
+   ========================================================================== */
+[data-style="win95"][data-variant="slate"] {
+  --face: #b4bcc5;
+  --face-dark: #75808c;
+  --face-light: #d3d9df;
+  --field-bg: #eef1f4;
+  --navy: #34597c; /* azul acero: barras de título, selección y tiradores */
+  --tip-bg: #f1efdc;
+
+  --canvas: #3d4b5c;
+  --panel: #b4bcc5;
+  --panel-raised: #eef1f4;
+  --panel-tint: #c6cdd4;
+  --panel-strong: #c6cdd4;
+  --hover: #c6cdd4;
+  --toast-bg: #24405b;
+  --scrollbar: #3a424b;
+
+  --ink: #0d1117;
+  --muted-ink: #333b45;
+  --accent-ink: #1c3c59;
+  --danger-ink: #6b1022;
+  --accent: #34597c;
+  --field-line: #3a424b;
+  --ring-color: #1c3c59;
+
+  --canvas-bg: #3d4b5c;
+  --minimap-node: #34597c;
+  --label-bg: #3d4b5c;
+  --group-fill: rgba(180, 188, 197, 0.42);
+  --group-fill-selected: rgba(211, 217, 223, 0.52);
+  --contour-pale: #ffffff; /* sobre oscuro, el contorno claro sirve para todos los colores */
+  --edge-guide: #d3e2f0;
+}
+
+/* Los cuadros de diálogo, en burdeos: se distinguen de las ventanas de trabajo */
+[data-style="win95"][data-variant="slate"] .modal-window {
+  --navy: #6b2737;
+}

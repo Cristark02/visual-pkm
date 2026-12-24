@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { useReactFlow } from 'reactflow';
 import { useStore } from '../../store/useStore';
 import { useUI } from '../../store/useUI';
-import { entityRect } from '../../lib/viewport';
+import { entityRect, headerOverlap } from '../../lib/viewport';
 import { NODE_BAR_SLOTS, pickNodeBarSlot } from '../../lib/nodeBarSlot';
 
 const stop = (e: React.SyntheticEvent) => e.stopPropagation();
@@ -34,7 +34,7 @@ export function NodeBar({ nodeId, label, children }: NodeBarProps) {
     const rect = entityRect(nodeId, 'node', useStore.getState().nodes, []);
     const { y, zoom } = flow.getViewport();
     const canvasHeight = document.querySelector('.react-flow')?.clientHeight ?? 0;
-    const side = rect ? pickNodeBarSlot(rect.y * zoom + y, (rect.y + rect.h) * zoom + y, canvasHeight) : 'top';
+    const side = rect ? pickNodeBarSlot(rect.y * zoom + y, (rect.y + rect.h) * zoom + y, canvasHeight, headerOverlap()) : 'top';
     setSlot(document.getElementById(NODE_BAR_SLOTS[side]));
   }, [onlySelected, nodeId, flow]);
 

@@ -11,6 +11,9 @@ describe('pickNodeBarSlot', () => {
     expect(pickNodeBarSlot(20, 80, 800)).toBe('bottom');
     expect(pickNodeBarSlot(20, 780, 800)).toBe('top');
     expect(pickNodeBarSlot(700, 780, 800)).toBe('top');
+    // Con la cabecera flotando sobre el lienzo, el hueco de arriba está más abajo
+    expect(pickNodeBarSlot(180, 260, 800)).toBe('top');
+    expect(pickNodeBarSlot(180, 260, 800, 80)).toBe('bottom');
   });
 });
 

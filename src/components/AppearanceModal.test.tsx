@@ -43,6 +43,27 @@ describe('AppearanceModal', () => {
     expect(readTheme().palette).toBe('dark');
   });
 
+  it('muestra las variantes de la estética activa y cada una recuerda la suya', () => {
+    render(<AppearanceModal />);
+    const names = () => within(screen.getByRole('radiogroup', { name: 'Variante' })).getAllByRole('radio').map(r => r.closest('label')!.textContent);
+    expect(names()).toEqual(['Sólido', 'Flotante']);
+    expect(screen.getByRole('radio', { name: 'Sólido' })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'Flotante' }));
+    expect(document.documentElement.dataset.variant).toBe('floating');
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Windows 95' }));
+    expect(names()).toEqual(['Clásico', 'Pizarra']);
+    expect(document.documentElement.dataset.variant).toBe('classic');
+
+    fireEvent.click(screen.getByRole('radio', { name: 'SaaS' }));
+    expect(screen.queryByRole('radiogroup', { name: 'Variante' })).toBeNull();
+    expect(document.documentElement.dataset.variant).toBeUndefined();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'DORFIC' }));
+    expect(screen.getByRole('radio', { name: 'Flotante' })).toBeChecked();
+    expect(readTheme().variants).toEqual({ dorfic: 'floating', aero: 'solid', win95: 'classic' });
+  });
+
   it('agrupa todas las paletas en claras y oscuras', () => {
     useTheme.setState({ style: 'saas' });
     render(<AppearanceModal />);

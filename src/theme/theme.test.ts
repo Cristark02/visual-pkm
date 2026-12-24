@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../../index.html?raw';
-import { DEFAULT_THEME, PALETTES, PALETTE_KEY, STYLES, STYLE_KEY, applyTheme, readTheme, type Theme } from './theme';
+import { DEFAULT_THEME, PALETTES, PALETTE_KEY, STYLES, STYLE_KEY, VARIANTS, applyTheme, readTheme, variantKey, type Theme, type VariantStyle } from './theme';
 import { useTheme } from './useTheme';
 import { useStore } from '../store/useStore';
 
@@ -10,12 +10,14 @@ const inlineScript = indexHtml.match(/<script>([\s\S]*?)<\/script>/)![1];
 const applied = () => ({
   style: root.dataset.style,
   palette: root.dataset.palette,
+  variant: root.dataset.variant,
   scheme: root.style.colorScheme,
   color: document.querySelector('meta[name="theme-color"]')!.getAttribute('content'),
 });
 const reset = () => {
   delete root.dataset.style;
   delete root.dataset.palette;
+  delete root.dataset.variant;
   root.removeAttribute('style');
   document.head.innerHTML = '<meta name="theme-color" content="">';
 };
@@ -31,6 +33,7 @@ describe('tema', () => {
     for (const bad of ['', 'nope', 'toString', '__proto__', ...STYLES.filter(s => !s.available).map(s => s.id)]) {
       localStorage.setItem(STYLE_KEY, bad);
       localStorage.setItem(PALETTE_KEY, bad);
+      for (const s of Object.keys(VARIANTS)) localStorage.setItem(variantKey(s as VariantStyle), bad);
       expect(readTheme()).toEqual(DEFAULT_THEME);
     }
   });
@@ -40,9 +43,9 @@ describe('tema', () => {
     useTheme.getState().setTheme({ palette: 'dark' });
     expect(readTheme()).toEqual({ ...DEFAULT_THEME, palette: 'dark' });
     // La paleta se recuerda, pero solo actúa con saas
-    expect(applied()).toEqual({ style: 'dorfic', palette: 'dark', scheme: 'light', color: '#fff8ee' });
+    expect(applied()).toEqual({ style: 'dorfic', palette: 'dark', variant: 'solid', scheme: 'light', color: '#fff8ee' });
     useTheme.getState().setTheme({ style: 'saas' });
-    expect(applied()).toMatchObject({ style: 'saas', palette: 'dark', scheme: 'dark' });
+    expect(applied()).toMatchObject({ style: 'saas', palette: 'dark', variant: undefined, scheme: 'dark' });
     expect(useStore.getState()).toBe(before);
     useTheme.getState().setTheme(DEFAULT_THEME);
   });
@@ -71,6 +74,20 @@ describe('tema', () => {
     }
   });
 
+  it('la variante también se aplica igual en index.html, y es propia de cada estética', () => {
+    for (const style of Object.keys(VARIANTS) as VariantStyle[]) {
+      expect(VARIANTS[style][0].id).toBe(DEFAULT_THEME.variants[style]);
+      for (const variant of [null, 'nope', 'toString', ...VARIANTS[style].map(v => v.id)]) {
+        localStorage.clear();
+        localStorage.setItem(STYLE_KEY, style);
+        if (variant !== null) localStorage.setItem(variantKey(style), variant);
+        const known = VARIANTS[style].find(v => v.id === variant) ?? VARIANTS[style][0];
+        expect(runInline(), `${style} / ${variant}`).toEqual(runModule());
+        expect(applied()).toMatchObject({ variant: known.id, color: known.canvas });
+      }
+    }
+  });
+
   it('sin paleta guardada sigue al sistema; después manda la elección', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     expect(readTheme()).toEqual({ ...DEFAULT_THEME, palette: 'dark' });
@@ -84,7 +101,7 @@ describe('tema', () => {
     for (const { id, scheme, canvas } of PALETTES) {
       expect(inlineScript).toContain(`'${id}': ['${scheme}', '${canvas}']`);
     }
-    const theme: Theme = { style: 'saas', palette: 'light' };
+    const theme: Theme = { ...DEFAULT_THEME, style: 'saas' };
     applyTheme(theme);
     expect(applied().color).toBe(PALETTES[0].canvas);
   });

@@ -1,7 +1,7 @@
 import { useId, useRef, type CSSProperties } from 'react';
 import { Check, Palette, X } from 'lucide-react';
 import { useUI } from '../store/useUI';
-import { PALETTES, STYLES, type StyleId } from '../theme/theme';
+import { PALETTES, STYLES, VARIANTS, hasVariants, type StyleId, type VariantId } from '../theme/theme';
 import { useTheme } from '../theme/useTheme';
 import Modal from './Modal';
 
@@ -25,6 +25,23 @@ const PREVIEW: Record<StyleId, { bar: CSSProperties; tile: CSSProperties }> = {
   },
 };
 
+const DORFIC = 'linear-gradient(#ffa646 40%, #ee6000 41%)';
+const SKY = 'radial-gradient(circle at 30% 60%, #1b93c6 5px, transparent 6px), radial-gradient(circle at 72% 45%, #16a34a 5px, transparent 6px), #c4e8f8';
+
+/** Miniatura de cada variante: barra de arriba, fondo y dock. `solid` son dos, según la estética. */
+const VARIANT_PREVIEW: Partial<Record<`${StyleId}-${VariantId}`, { canvas: string; bar: string; dock: string }>> = {
+  'dorfic-solid': { canvas: '#fff8ee', bar: DORFIC, dock: DORFIC },
+  'dorfic-floating': {
+    canvas: '#fff8ee',
+    bar: `${DORFIC} left / 36% no-repeat, ${DORFIC} right / 36% no-repeat`,
+    dock: `${DORFIC} left / 24% no-repeat, ${DORFIC} center / 24% no-repeat, ${DORFIC} right / 24% no-repeat`,
+  },
+  'aero-solid': { canvas: SKY, bar: 'linear-gradient(#ffffff, #a9def4)', dock: 'linear-gradient(#ffffff, #a9def4)' },
+  'aero-glass': { canvas: SKY, bar: 'linear-gradient(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.25))', dock: 'linear-gradient(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.25))' },
+  'win95-classic': { canvas: '#008080', bar: '#000080', dock: '#c0c0c0' },
+  'win95-slate': { canvas: '#3d4b5c', bar: 'linear-gradient(90deg, #34597c 60%, #6b2737 60%)', dock: '#b4bcc5' },
+};
+
 const PALETTE_GROUPS = [
   { scheme: 'light', title: 'Claras' },
   { scheme: 'dark', title: 'Oscuras' },
@@ -33,11 +50,11 @@ const PALETTE_GROUPS = [
 const OPTION =
   'relative flex border-2 border-soft has-checked:border-(--accent-ink) bg-(--panel) has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--ring-color) has-focus-visible:ring-2 has-focus-visible:ring-(--ring-line)';
 
-/** Selector de estética y, con `saas`, de paleta. El cambio se aplica al momento. */
+/** Selector de estética y, debajo, de su variante o, con `saas`, de su paleta. El cambio se aplica al momento. */
 export default function AppearanceModal() {
   const open = useUI(s => s.appearanceOpen);
   const setOpen = useUI(s => s.setAppearanceOpen);
-  const { style, palette, setTheme } = useTheme();
+  const { style, palette, variants, setTheme } = useTheme();
   const id = useId();
   const checkedRef = useRef<HTMLInputElement>(null);
 
@@ -91,6 +108,35 @@ export default function AppearanceModal() {
           </label>
         ))}
       </div>
+
+      {hasVariants(style) && (
+        <div>
+          <h3 id={`${id}-variant`} className="text-sm font-bold mb-2">Variante</h3>
+          <div role="radiogroup" aria-labelledby={`${id}-variant`} className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
+            {VARIANTS[style].map(v => {
+              const preview = VARIANT_PREVIEW[`${style}-${v.id}`];
+              const checked = v.id === variants[style];
+              return (
+                <label key={v.id} className={`${OPTION} min-h-14 px-3 items-center gap-2.5 rounded-xl text-sm font-bold cursor-pointer`}>
+                  <input
+                    type="radio"
+                    name={`${id}-variant`}
+                    checked={checked}
+                    onChange={() => setTheme({ variants: { ...variants, [style]: v.id } })}
+                    className="sr-only"
+                  />
+                  <span aria-hidden className="flex flex-col justify-between w-14 h-9 p-1 shrink-0 rounded-md border border-(--field-line)" style={{ background: preview?.canvas }}>
+                    <span className="block h-1.5 rounded-xs" style={{ background: preview?.bar }} />
+                    <span className="block h-1.5 mx-1 rounded-xs" style={{ background: preview?.dock }} />
+                  </span>
+                  <span className="flex-1 min-w-0 leading-tight">{v.name}</span>
+                  {checked && <Check size={16} className="text-accent-ink shrink-0" aria-hidden />}
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {style === 'saas' && (
         <div>

@@ -8,7 +8,13 @@
     <!-- Estética elegida, antes de pintar. Mismas listas que src/theme/theme.ts (lo comprueba theme.test.ts) -->
     <script>
       (function () {
-        var styles = { saas: null, dorfic: ['light', '#fff8ee'], aero: ['light', '#e3f4fb'], win95: ['light', '#008080'] };
+        // Variantes de cada estética, con la de por defecto delante
+        var styles = {
+          saas: null,
+          dorfic: { 'solid': ['light', '#fff8ee'], 'floating': ['light', '#fff8ee'] },
+          aero: { 'solid': ['light', '#e3f4fb'], 'glass': ['light', '#e3f4fb'] },
+          win95: { 'classic': ['light', '#008080'], 'slate': ['light', '#3d4b5c'] }
+        };
         var palettes = {
           'light': ['light', '#f8fafc'],
           'catppuccin-latte': ['light', '#eff1f5'],
@@ -32,10 +38,13 @@
         var style = pick('style', styles, 'dorfic');
         var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
         var palette = pick('palette', palettes, dark ? 'dark' : 'light');
-        var look = style === 'saas' ? palettes[palette] : styles[style];
+        var variants = styles[style];
+        var variant = variants && pick('variant-' + style, variants, Object.keys(variants)[0]);
+        var look = variants ? variants[variant] : palettes[palette];
         var root = document.documentElement;
         root.setAttribute('data-style', style);
         root.setAttribute('data-palette', palette);
+        if (variant) root.setAttribute('data-variant', variant);
         root.style.colorScheme = look[0];
         document.querySelector('meta[name="theme-color"]').setAttribute('content', look[1]);
       })();

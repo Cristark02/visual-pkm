@@ -31,6 +31,13 @@ export function entityRect(
   return { x: x1, y: y1, w: Math.max(1, x2 - x1), h: Math.max(1, y2 - y1) };
 }
 
+/** Alto del lienzo que queda debajo de la cabecera: 0 salvo en las variantes que la dejan flotar encima. */
+export function headerOverlap(): number {
+  const pane = document.querySelector('.react-flow')?.getBoundingClientRect();
+  const header = document.querySelector('.app-header')?.getBoundingClientRect();
+  return pane && header ? Math.max(0, header.bottom - pane.top) : 0;
+}
+
 /**
  * Si la entidad no cabe en la zona realmente visible (el lienzo menos barras y hojas
  * inferiores marcadas con `data-bottom-ui`), desplaza la vista con animación para
@@ -47,7 +54,7 @@ export function revealRect(flow: ReactFlowInstance, r: FlowRect) {
   });
 
   const margin = 12;
-  const region = { l: pane.left + margin, t: pane.top + margin, r: pane.right - margin, b: bottom - margin };
+  const region = { l: pane.left + margin, t: pane.top + headerOverlap() + margin, r: pane.right - margin, b: bottom - margin };
   if (region.b - region.t < 80) return;
 
   const vp = flow.getViewport();

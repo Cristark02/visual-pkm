@@ -6,6 +6,7 @@
 @import "./theme/styles/saas.css";
 @import "./theme/styles/aero.css";
 @import "./theme/styles/win95.css";
+@import "./theme/variants.css";
 @import "./theme/forced-colors.css";
 
 html, body, #root {

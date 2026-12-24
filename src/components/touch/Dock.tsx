@@ -247,7 +247,7 @@ const Dock = ({ mode }: DockProps) => {
             className="flex-[1.2] min-h-[56px] flex flex-col items-center justify-center gap-0.5 rounded-2xl console-tile-accent text-[11px] font-extrabold select-none"
           >
             <Plus size={22} strokeWidth={2.5} aria-hidden />
-            Añadir
+            <span className="dock-label">Añadir</span>
           </button>
           <button
             id={FILTER_TOGGLE_ID}
@@ -259,11 +259,11 @@ const Dock = ({ mode }: DockProps) => {
             className={dockItem(filterOpen || filterCount > 0)}
           >
             <Filter size={19} aria-hidden />
-            {filterCount > 0 ? `Filtros (${filterCount})` : 'Filtros'}
+            <span className="dock-label">{filterCount > 0 ? `Filtros (${filterCount})` : 'Filtros'}</span>
           </button>
           <button type="button" onClick={() => setSearchOpen(true)} className={dockItem(false)}>
             <Search size={19} aria-hidden />
-            Buscar
+            <span className="dock-label">Buscar</span>
           </button>
           <button
             type="button"
@@ -273,11 +273,11 @@ const Dock = ({ mode }: DockProps) => {
             aria-pressed={multiSelect}
           >
             <BoxSelect size={19} aria-hidden />
-            Varios
+            <span className="dock-label">Varios</span>
           </button>
           <button type="button" onClick={() => flow.fitView({ duration: cameraDuration(350), padding: 0.2, maxZoom: 1.5 })} className={dockItem(false)}>
             <Maximize size={19} aria-hidden />
-            Centrar
+            <span className="dock-label">Centrar</span>
           </button>
         </div>
       </div>
