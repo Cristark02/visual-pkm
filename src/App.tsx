@@ -11,7 +11,8 @@ import { getFriendlyErrorMessage } from './lib/errors';
 import { loadRecoverySnapshot, discardRecoverySnapshot } from './lib/recovery';
 import { useAutosaveDocument } from './hooks/useAutosave';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { FileJson, AlertCircle, Download, FileText, Plus, Info, ExternalLink, UploadCloud, Cloud, Undo2, Redo2, MoreVertical, LogOut, History, Palette, X } from 'lucide-react';
+import { FileJson, AlertCircle, Download, FileText, Plus, Info, UploadCloud, Cloud, Undo2, Redo2, MoreVertical, LogOut, History, Palette, X } from 'lucide-react';
+import Logo from './components/Logo';
 import type { VisualPkmDocument } from './types/store';
 import { ReactFlowProvider } from 'reactflow';
 
@@ -224,7 +225,7 @@ function App() {
         <div className="min-h-full flex flex-col items-center justify-center p-4">
           <div className="start-card bg-surface p-6 sm:p-8 rounded-3xl max-w-lg w-full text-center">
             <div className="w-16 h-16 bg-accent rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <ExternalLink size={32} aria-hidden />
+              <Logo size={44} />
             </div>
             <h1 className="text-3xl font-extrabold text-ink tracking-tight">Social-Link</h1>
             <p className="text-muted mt-2 mb-8 text-sm">Cartografía Relacional & Gestión de Memoria (Offline PWA)</p>
@@ -386,7 +387,7 @@ function App() {
           <header className="app-header rounded-3xl mx-2 mb-2 pl-3 pr-1.5 py-1 flex items-center justify-between z-50 shrink-0 gap-2 relative" style={{ marginTop: 'max(8px, env(safe-area-inset-top))' }}>
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 bg-accent rounded-xl flex items-center justify-center shrink-0">
-                <ExternalLink size={16} aria-hidden />
+                <Logo size={26} />
               </div>
               <div className="app-title min-w-0">
                 <h1 className="font-bold text-base leading-tight truncate">Social-Link</h1>
@@ -435,7 +436,7 @@ function App() {
           <header className="app-header rounded-(--radius-bar) mx-3 mt-3 mb-2 pl-4 pr-3 py-2 flex items-center justify-between z-20 shrink-0 gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 bg-accent rounded-xl flex items-center justify-center shrink-0">
-                <ExternalLink size={16} aria-hidden />
+                <Logo size={26} />
               </div>
               <div className="app-title min-w-0">
                 <h1 className="font-bold text-base leading-tight">Social-Link</h1>

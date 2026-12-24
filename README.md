@@ -85,6 +85,16 @@ Paletas de SaaS: Clara, Oscura, Catppuccin Latte, Catppuccin Mocha, Dracula, Nor
 *   Zoom y redimensionado más fluidos en mapas grandes.
 *   PDF más fiable, con elementos rotados, todas las formas de persona e imágenes locales.
 
+### 🔮 Idea para el futuro: Cronología
+
+Me gustaría añadir una cronología, pero **todavía no tengo claro cómo hacerla**. No está implementada ni tiene fecha, y la idea puede cambiar. Por ahora la imagino así:
+
+*   **Ubicación y formato:** una pestaña separada (Mapa | Cronología) con una única línea temporal vertical, sin carriles paralelos ni vista de Gantt, y sin tocar el lienzo ni el PDF del mapa.
+*   **Fechas exactas o aproximadas:** tanto un día concreto (14/05/2025) como solo un año (2022) o una etapa ("Verano 2023").
+*   **Contenido de cada evento:** título, fecha, descripción breve, emoji o icono opcional para identificarlo de un vistazo, y etiquetas de las personas o grupos vinculados.
+*   **Conexión en los dos sentidos con el mapa:** filtrar la cronología por persona o grupo, saltar desde un evento a su nodo en el mapa y ver en el panel de una persona en qué eventos aparece.
+*   **Estética y compatibilidad:** los mismos estilos actuales (DORFIC, Aero, Windows 95 y SaaS, con sus variantes). Los mapas antiguos se abrirían con la cronología vacía.
+
 ### 🌿 Ramas
 
 *   **`main`:** versión estable.

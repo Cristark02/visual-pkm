@@ -231,6 +231,13 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 
 ---
 
+## Logo nuevo (a petición del usuario)
+- **Estado:** Hecho (2026-12-24).
+- **Lo que está hecho:** logo de cuatro nodos conectados en la pantalla inicial, las dos cabeceras, la pestaña del navegador y la app instalada. La idea de la cronología está en `README.md`, como posible función futura.
+- **Archivos:** `src/components/Logo.tsx` (nuevo), `src/App.tsx`, `public/favicon.svg`, `vite.config.ts` y `README.md`.
+
+---
+
 ## Resumen de archivos modificados
 
 Cambios incluidos en el commit anterior (`75991e9` — `wip: progreso parcial de VisualPKm antes de pasar a claude code`):
