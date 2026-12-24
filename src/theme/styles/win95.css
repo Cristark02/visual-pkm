@@ -1,6 +1,6 @@
 /* WIN95: Windows 95. Gris, biseles de 1px, esquinas rectas, sombras duras y cambios inmediatos.
    Todo se dibuja con cuatro biseles: levantado, hundido, campo y ventana. Los nombres comunes a todas
-   las estéticas están en ../tokens.css. El lienzo (personas, grupos y uniones) es provisional: bloque 5B de TEMAS.md */
+   las estéticas están en ../tokens.css. Plan: TEMAS.md */
 [data-style="win95"] {
   /* Internos de esta estética: los componentes no los usan. En cada bisel, primero la línea de fuera */
   --face: #c0c0c0;
@@ -14,6 +14,7 @@
   /* Trama de píxeles alternos: opción encendida y carril del desplazamiento */
   --dither: repeating-conic-gradient(#ffffff 0 25%, var(--face) 0 50%) 0 0 / 2px 2px;
   --title-h: 26px;
+  --group-title-h: 38px;
   --focus-line: #000000;
 
   /* Forma: ninguna esquina redonda. `rounded-full` no depende de estos nombres y queda para los colores */
@@ -96,30 +97,33 @@
   --minimap-mask: rgba(0, 0, 0, 0.3);
   --handle-bg: #ffffff;
 
-  /* Personas (provisional, 5B) */
-  --person-line: #c0c0c0;
-  --person-line-selected: #000080;
-  --person-shadow: 0 0 0 1px #000000, 3px 3px 0 1px rgba(0, 0, 0, 0.4);
-  --person-shadow-selected: 0 0 0 4px #000000;
+  /* Personas. El nombre lleva el color del escritorio detrás, como el de un icono */
+  --person-line: #808080;
+  --person-line-selected: #808080;
+  --person-shadow: var(--bevel-window), 4px 4px 0 2px rgba(0, 0, 0, 0.4);
+  --person-shadow-selected: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
   --person-relief: rgba(0, 0, 0, 0.4);
   --person-edge: #000000;
-  --label-bg: #c0c0c0;
+  --label-bg: #008080;
+  --label-ink: #ffffff;
+  --label-bg-selected: var(--navy);
   --label-shadow: none;
 
-  /* Grupos (provisional, 5B) */
+  /* Grupos */
   --group-fill: rgba(192, 192, 192, 0.5);
   --group-fill-selected: rgba(223, 223, 223, 0.6);
-  --group-line: #404040;
-  --group-line-selected: #000080;
+  --group-line: var(--face);
+  --group-line-selected: var(--face);
   --group-title-line: #000000;
 
-  /* Uniones (provisional, 5B): sobre el verde azulado, blanco bajo los tonos medios y oscuros y negro bajo los claros */
+  /* Uniones: nombre en una ayuda emergente y, sobre el verde azulado, blanco bajo los tonos medios y oscuros y negro bajo los claros */
   --edge-rim: none;
   --edge-casing: #ffffff;
   --contour-pale: #000000;
   --contour-deep: #ffffff;
   --edge-label-fill: #000000;
-  --edge-label-halo: 1px 0 #ffffff, -1px 0 #ffffff, 0 1px #ffffff, 0 -1px #ffffff, 1px 1px #ffffff, -1px -1px #ffffff, 1px -1px #ffffff, -1px 1px #ffffff;
+  --edge-label-halo: none;
+  --tip-bg: #ffffe1;
   --edge-guide: #000080;
 
   --font-ui: "MS Sans Serif", Tahoma, "Segoe UI", sans-serif;
@@ -127,6 +131,7 @@
 
 [data-style="win95"].touch-ui {
   --title-h: 46px;
+  --group-title-h: 52px;
 }
 
 /* === Inmediato: sin transiciones ni entradas. Siguen el giro de «Guardando» y los latidos de «Conectar» === */
@@ -194,7 +199,7 @@
 /* === Botones === */
 
 [data-style="win95"] :where(
-  .console-tile, .console-tile-accent, .bar-button, .header-key, .flat-key, .title-close,
+  .console-tile, .console-tile-accent, .bar-button, .header-key, .flat-key, .title-close, .group-lock,
   .modal-header button, .panel-header button, .selection-toolbar button:not(.rounded-full), button.save-badge
 ) {
   --bevel: var(--bevel-raised);
@@ -669,4 +674,304 @@
 
 [data-style="win95"]:not(.touch-ui) ::-webkit-scrollbar-button:single-button:vertical:increment {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M4 6h7v1H4zM5 7h5v1H5zM6 8h3v1H6zM7 9h1v1H7z'/%3E%3C/svg%3E");
+}
+
+/* === Personas: icono de escritorio sobre una placa biselada === */
+
+/* La placa mide lo mismo que el nodo; dentro va la foto con la forma elegida */
+[data-style="win95"] .person-node {
+  scale: none;
+  background: var(--face);
+  box-shadow: var(--bevel-raised);
+}
+
+[data-style="win95"] .person-node.is-selected {
+  box-shadow: var(--bevel-raised), var(--person-shadow-selected);
+}
+
+[data-style="win95"] .person-node.is-selected::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px dotted #000000;
+  pointer-events: none;
+}
+
+[data-style="win95"] :is(.person-frame, .person-photo) {
+  inset: 7px;
+}
+
+/* Hueco hundido: sombra arriba a la izquierda y luz abajo a la derecha */
+[data-style="win95"] .person-frame.node-tile {
+  outline: 0;
+  box-shadow: -1px -1px 0 0 #404040, 1px 1px 0 0 #ffffff;
+}
+
+[data-style="win95"] .person-node[data-shape="square"] > * {
+  border-radius: 0 !important;
+}
+
+/* Lo mismo en las formas recortadas, con dos copias desplazadas de la silueta */
+[data-style="win95"] .person-node > svg {
+  inset: 7px;
+  width: 66px;
+  height: 66px;
+}
+
+[data-style="win95"] .person-node .silhouette-drop {
+  translate: 1px 1px;
+}
+
+[data-style="win95"] .person-node :is(.silhouette-relief, .silhouette-edge, .silhouette-line, .silhouette-frame) {
+  stroke-width: 1px;
+}
+
+[data-style="win95"] .person-node .silhouette-relief {
+  fill: #ffffff;
+  stroke: #ffffff;
+}
+
+[data-style="win95"] .person-node :is(.silhouette-edge, .silhouette-line) {
+  fill: #404040;
+  stroke: #404040;
+  translate: -1px -1px;
+}
+
+[data-style="win95"] .person-node .silhouette-ring {
+  fill: #ffffff;
+  stroke: #ffffff;
+  stroke-width: 1px;
+  translate: 1px 1px;
+}
+
+[data-style="win95"] .person-node .silhouette-frame {
+  display: none;
+}
+
+/* Nombre: el color elegido va en el filete de la foto, no aquí */
+[data-style="win95"] .node-label {
+  margin-top: 6px;
+  padding: 0 4px 1px;
+  border: 1px dotted transparent !important;
+}
+
+[data-style="win95"] .node-label,
+[data-style="win95"] .node-label span {
+  color: var(--label-ink);
+}
+
+[data-style="win95"] .person-node.is-selected ~ .node-label {
+  background: var(--label-bg-selected);
+  border-color: #ffffff !important;
+}
+
+[data-style="win95"] .node-label input {
+  background: #ffffff;
+  color: #000000;
+}
+
+[data-style="win95"] .connect-hint {
+  border-radius: 0;
+}
+
+/* Imágenes sueltas: marco de ventana y, seleccionadas, el recuadro punteado por fuera */
+[data-style="win95"] .node-tile.is-selected:not(.person-frame) {
+  outline: 1px dotted #ffffff;
+  outline-offset: 6px;
+}
+
+/* === Grupos === */
+
+/* El interior es gris translúcido también con color propio, que va en la barra de título.
+   Sin guiones: el arrastre en cadena lo dice el botón, levantado o hundido */
+[data-style="win95"] .group-shape {
+  fill: var(--group-fill);
+  stroke: var(--group-line);
+  stroke-width: 4px;
+  stroke-dasharray: none;
+}
+
+[data-style="win95"] .group-shape.is-selected {
+  fill: var(--group-fill-selected);
+}
+
+/* Borde de dos tonos: la luz asoma arriba a la izquierda y la sombra, abajo a la derecha */
+[data-style="win95"] .cluster-side {
+  display: block;
+  translate: 1.5px 1.5px;
+  fill: none;
+  stroke: #000000;
+  stroke-width: 6px;
+}
+
+[data-style="win95"] .cluster-relief {
+  translate: -1px -1px;
+}
+
+[data-style="win95"] .cluster-relief > :last-child {
+  stroke: #ffffff;
+  stroke-width: 5px;
+}
+
+/* Selección: línea blanca exterior sobre negra y el recuadro punteado en la caja del grupo */
+[data-style="win95"] .cluster-ring {
+  outline: 1px dotted #ffffff;
+  stroke-linejoin: miter;
+}
+
+[data-style="win95"] .cluster-ring > :first-child {
+  stroke: #ffffff;
+  stroke-width: 12px;
+}
+
+[data-style="win95"] .cluster-ring > :last-child {
+  stroke: #000000;
+  stroke-width: 8px;
+}
+
+/* La zona que recibe clics sigue siendo la forma, no sus bordes añadidos */
+[data-style="win95"] .cluster-side > *,
+[data-style="win95"] .cluster-ring > :not(:last-child) {
+  pointer-events: none !important;
+}
+
+[data-style="win95"] .group-lock {
+  opacity: 1;
+}
+
+/* Está sobre una barra de cualquier color: aro de dos tonos */
+[data-style="win95"] .group-lock:focus-visible {
+  box-shadow: var(--bevel), 0 0 0 2px #ffffff, 0 0 0 4px #000000;
+}
+
+/* Barra de título suelta, por debajo del tirador central */
+[data-style="win95"] .group-body {
+  justify-content: flex-start;
+  padding: 14px 0 0;
+}
+
+[data-style="win95"] .group-title {
+  max-width: max(100% - 116px, 60%);
+  padding: 3px 12px 4px;
+  border: 0;
+  background: var(--piece, var(--navy));
+  color: var(--piece-ink, #ffffff);
+  box-shadow: 0 0 0 2px var(--face), 0 0 0 3px #000000;
+  /* Desde 18,66px en negrita basta 3:1, que `readableInk` da sobre cualquier color */
+  font-size: 19px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+[data-style="win95"] .group-body p {
+  padding: 1px 6px 2px;
+  background: var(--face);
+}
+
+/* Grupo cuadrado: una ventana. La forma del SVG ocupa del 2% al 98% y el marco va justo encima */
+[data-style="win95"] [data-shape="square"] rect {
+  rx: 0;
+}
+
+[data-style="win95"] [data-shape="square"] :is(.cluster-side, .cluster-relief > *, .cluster-ring > *, .group-shape) {
+  stroke: transparent;
+}
+
+[data-style="win95"] [data-shape="square"] .group-body {
+  inset: 2%;
+  padding: 0;
+  border: 4px solid var(--face);
+  box-shadow: var(--bevel-window), inset 1px 1px 0 #808080, inset -1px -1px 0 #ffffff;
+}
+
+[data-style="win95"] [data-shape="square"] .cluster-ring ~ .group-body {
+  box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffffff, inset 1px 1px 0 #808080, inset -1px -1px 0 #ffffff;
+}
+
+[data-style="win95"] [data-shape="square"] .group-title {
+  width: 100%;
+  max-width: none;
+  min-height: var(--group-title-h);
+  padding: 7px calc(var(--group-title-h) + 4px) 7px 10px;
+  box-shadow: none;
+  text-align: left;
+  align-content: center;
+}
+
+[data-style="win95"] [data-shape="square"] .group-lock {
+  top: calc(2% + 8px);
+  right: calc(2% + 8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--group-title-h) - 8px);
+  height: calc(var(--group-title-h) - 8px);
+  padding: 0;
+}
+
+[data-style="win95"]:not(.touch-ui) [data-shape="square"] .group-lock svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* === Uniones === */
+
+/* La punta de flecha no tiene trazo de contraste propio y hay colores casi iguales al lienzo */
+[data-style="win95"] .react-flow__arrowhead polyline {
+  stroke: #ffffff !important;
+  paint-order: stroke;
+}
+
+[data-style="win95"] .edge-label {
+  padding: 0 5px 1px;
+  background: var(--tip-bg);
+  border: 1px solid #000000;
+  font-size: 11px;
+}
+
+[data-style="win95"] .edge-guide {
+  stroke-opacity: 1;
+}
+
+/* === Tiradores: cuadrados, con la misma zona de agarre === */
+
+[data-style="win95"] .edge-handle {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #ffffff;
+  border-radius: 0;
+  background: var(--navy);
+  box-shadow: 0 0 0 1px #000000;
+}
+
+[data-style="win95"] .rz-dot {
+  width: calc(11px / var(--rf-zoom, 1));
+  height: calc(11px / var(--rf-zoom, 1));
+  border: calc(1px / var(--rf-zoom, 1)) solid #ffffff;
+  border-radius: 0;
+  background: var(--navy);
+  box-shadow: 0 0 0 calc(1px / var(--rf-zoom, 1)) #000000;
+}
+
+[data-style="win95"].touch-ui .edge-handle {
+  width: 18px;
+  height: 18px;
+}
+
+[data-style="win95"].touch-ui .rz-dot {
+  width: calc(18px / var(--rf-zoom, 1));
+  height: calc(18px / var(--rf-zoom, 1));
+}
+
+[data-style="win95"] .rz-rotate-btn {
+  border-radius: 0;
+  background: var(--face);
+  box-shadow: 0 0 0 calc(1px / var(--rf-zoom, 1)) #000000, inset calc(1px / var(--rf-zoom, 1)) calc(1px / var(--rf-zoom, 1)) 0 #ffffff, inset calc(-1px / var(--rf-zoom, 1)) calc(-1px / var(--rf-zoom, 1)) 0 #808080;
+}
+
+/* === Foco y modo «Conectar» sobre el lienzo === */
+
+[data-style="win95"] .react-flow .react-flow__node.selectable:focus-visible,
+[data-style="win95"] .react-flow__node:is(.connect-candidate, .connect-source)::after {
+  border-radius: 0;
 }

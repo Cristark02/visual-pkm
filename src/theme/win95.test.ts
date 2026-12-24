@@ -38,7 +38,7 @@ describe('estética win95', () => {
   it('no deja esquinas redondas, desenfoques ni sombras difuminadas', () => {
     const radii = [...css.matchAll(/(?:--radius-[\w-]+|border-radius):\s*([^;]+);/g)].map(m => m[1]);
     expect(radii.length).toBeGreaterThan(14);
-    for (const radius of radii) expect(radius).toMatch(/^0(px)?$/);
+    for (const radius of radii) expect(radius).toMatch(/^0(px)?( !important)?$/);
     expect(raw['--surface-blur']).toBe('none');
     expect(css).not.toMatch(/blur\(/);
     // En cada sombra, el tercer valor es el difuminado: siempre 0
@@ -48,7 +48,20 @@ describe('estética win95', () => {
     for (const l of lengths) expect(parseFloat(l[2]), l.join(' ')).toBe(0);
   });
 
-  it('no toca la forma de personas ni de grupos', () => {
-    for (const [, selector] of css.matchAll(/([^{}]+)\{/g)) expect(selector).not.toMatch(/person-|node-tile|group-|cluster-|silhouette-/);
+  it('se leen los nombres y se ven los tiradores sobre el lienzo', () => {
+    expect(raw['--label-bg']).toBe(raw['--canvas']);
+    check('--label-ink', ['--label-bg', '--label-bg-selected'], 4.5);
+    check('--edge-label-fill', ['--tip-bg'], 4.5);
+    check('--navy', ['--canvas'], 3);
+  });
+
+  it('respeta la forma elegida: solo endereza las esquinas del cuadrado', () => {
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    const shaped = rules.filter(([, selector, body]) =>
+      /person-|node-tile|group-shape|cluster-|silhouette-|data-shape/.test(selector) && /(^|[\s;])(clip-path|border-radius|rx|d|points):/.test(body));
+    expect(shaped).toHaveLength(2);
+    for (const [, selector] of shaped) expect(selector).toContain('[data-shape="square"]');
+    // La forma del grupo es su zona de clic
+    for (const [, selector, body] of rules) if (selector.includes('.group-shape')) expect(body).not.toMatch(/pointer-events|display/);
   });
 });

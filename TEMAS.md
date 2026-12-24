@@ -13,12 +13,12 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 | 3 | Anatomía `dorfic` | 1B | Hecho |
 | 4 | Anatomía `aero` | 1B | Hecho |
 | 5A | `win95`: barras, botones, campos y modales | 1B | Hecho |
-| 5B | `win95`: personas, grupos, uniones y lienzo | 5A | Pendiente |
+| 5B | `win95`: personas, grupos, uniones y lienzo | 5A | Hecho |
 | 6 | Repaso cruzado, rendimiento y documentación | todos | Pendiente |
 
 Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
 
-**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 5B.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
+**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 6.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
 
 ## Punto de partida
 
@@ -382,9 +382,9 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 
 ## Bloque 5B: `win95`, el lienzo
 
-**Estado:** Pendiente
+**Estado:** Hecho (2026-12-24)
 **Objetivo:** personas, grupos y uniones con anatomía de escritorio clásico.
-**Archivos:** `styles/win95.css`, `IndividualNode.tsx`, `ClusterNode.tsx`, `ParallelEdge.tsx`, `NodeBar.tsx`, `ResizeHandles.tsx` (solo estilos).
+**Archivos:** `styles/win95.css`, `win95.test.ts`; en `IndividualNode.tsx` y `ClusterNode.tsx`, solo el atributo `data-shape` y, en el grupo, `--piece-ink`. Los tiradores y las uniones se han resuelto solo con CSS.
 
 | Pieza | Aspecto |
 |---|---|
@@ -396,14 +396,31 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 | Tiradores | Cuadrados pequeños azul marino, con la misma zona de agarre |
 | Lienzo | Verde azulado `#008080`, sin puntos |
 
-- [ ] Barra de título del grupo reutilizando el `h3` y el botón de arrastre en cadena existentes. Solo se colorea: no añade botones falsos de minimizar o maximizar.
-- [ ] Color elegido por el usuario: en el grupo, tiñe la barra de título con texto de `readableInk`; en la persona, un filete interior.
-- [ ] Interior del grupo translúcido, para ver los nodos y las uniones de debajo. La zona que recibe clics no cambia.
-- [ ] Uniones sobre `#008080`: varios colores de la taxonomía son verdes o azulados. Usar el trazo de contraste claro del bloque 1B.
-- [ ] Aro de foco visible sobre `#008080`: el azul marino da 3,35 y el blanco 4,77.
-- [ ] Comprobar que redimensionar sigue sin parpadeo.
+- [x] Barra de título del grupo reutilizando el `h3` y el botón de arrastre en cadena existentes. Solo se colorea: no añade botones falsos de minimizar o maximizar.
+- [x] Color elegido por el usuario: en el grupo, tiñe la barra de título con texto de `readableInk`; en la persona, un filete interior.
+- [x] Interior del grupo translúcido, para ver los nodos y las uniones de debajo. La zona que recibe clics no cambia.
+- [x] Uniones sobre `#008080`: varios colores de la taxonomía son verdes o azulados. Usar el trazo de contraste claro del bloque 1B.
+- [x] Aro de foco visible sobre `#008080`: el azul marino da 3,35 y el blanco 4,77.
+- [x] Comprobar que redimensionar sigue sin parpadeo.
 
 **Terminado cuando:** todas las formas de persona y de grupo se reconocen y el PDF sigue igual.
+
+**Decisiones**
+- La placa ocupa los 80px del nodo y la foto, 66px dentro, en un hueco hundido que sigue la forma elegida. El filete lleva el color del usuario; sin color, es gris.
+- El nombre de la persona va en blanco sobre el verde del escritorio, también encima de un grupo. El color elegido ya no tiñe su borde.
+- El interior del grupo es siempre gris translúcido: el color elegido solo está en la barra de título.
+- Sin guiones en el borde del grupo: el arrastre en cadena lo dice el botón, levantado o hundido. Como en `aero`.
+- El grupo cuadrado tiene las esquinas rectas, así que ahí la zona de clic gana el pico que antes era redondo. En las otras formas no cambia.
+- Un título largo ocupa varias líneas en vez de cortarse.
+- El nombre de la relación va en negro: el color de la relación queda en la línea.
+- La punta de flecha lleva borde blanco; en verdes como el de «Alumno» no se distinguía del lienzo.
+
+**Comprobado** en Chrome sin ventana, a 1280 y 360px (móvil emulado): las capturas de `dorfic`, `saas` (clara y oscura) y `aero` son idénticas a las de antes del bloque y el SVG del PDF es el mismo en todas; se distinguen las 10 formas de persona y las 10 de grupo; se ven las 53 relaciones; al redimensionar, el marco y la forma coinciden en todos los fotogramas (0,03px como mucho). Sin probar: un móvil real, Firefox y Safari, y el rendimiento con 200 personas, que se mide en el bloque 6.
+
+**Para el bloque 6**
+- Los tiradores de las flechas sueltas (`ArrowAnnotationNode.tsx`) siguen redondos: son círculos SVG y necesitan cambiar el componente.
+- Las imágenes redondeadas y los textos con fondo conservan sus esquinas, que son elección del usuario y salen en el PDF.
+- La punta de flecha de una unión entre personas queda tapada por la ficha en todas las estéticas; solo se ve si apunta a un grupo.
 
 ## Bloque 6: repaso final
 
@@ -441,3 +458,4 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 | 2026-12-24 | 3 | Anatomía `dorfic`: plástico opaco con marco blanco y canto, teclas que se hunden, fichas, bandejas y uniones en tubo. Test de contraste propio | el que añade esta línea |
 | 2026-12-24 | 4 | Anatomía `aero`: cristal con cúpulas de luz, fichas y bandejas sin guiones, botones de gel y cielo de fondo. Test de contraste con nodos negros detrás | el que añade esta línea |
 | 2026-12-24 | 5A | Interfaz `win95`: biseles, barras de título azul marino, barra de tareas, ventanas, campos y desplazamiento clásicos. Lienzo provisional | el que añade esta línea |
+| 2026-12-24 | 5B | Lienzo `win95`: personas en placa biselada, grupos como ventanas, nombres de unión en ayuda emergente y tiradores cuadrados | el que añade esta línea |

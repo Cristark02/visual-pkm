@@ -138,7 +138,7 @@ const IndividualNode = ({ id, data, selected }: NodeProps<NodeData>) => {
         <span className="text-[12px] font-bold">+</span>
       </div>
 
-      <div className={`person-node ${selected ? 'is-selected' : ''} w-20 h-20 relative z-10 transition-transform duration-150 active:translate-y-px ${selected ? 'scale-105' : 'hover:scale-105'}`}>
+      <div data-shape={computedShape} className={`person-node ${selected ? 'is-selected' : ''} w-20 h-20 relative z-10 transition-transform duration-150 active:translate-y-px ${selected ? 'scale-105' : 'hover:scale-105'}`}>
         {clipPath && <Silhouette points={SHAPE_POINTS[computedShape]} selected={selected} />}
         {/* Borde de color */}
         <div

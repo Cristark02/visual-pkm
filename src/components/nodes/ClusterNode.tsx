@@ -6,6 +6,7 @@ import { Link2, Unlink } from 'lucide-react';
 import type { NodeData } from '../../types/store';
 import { useStore } from '../../store/useStore';
 import { useInteraction } from '../../store/useInteraction';
+import { readableInk } from '../../lib/contrast';
 
 const SVG_PATHS: Record<string, string> = {
   circle: '<ellipse cx="50" cy="50" rx="48" ry="48" vector-effect="non-scaling-stroke" style="pointer-events: all;" />',
@@ -61,6 +62,7 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
   const pos = preview?.visualPosition;
   const pieceStyle = {
     '--piece': data.color,
+    '--piece-ink': data.color && readableInk(data.color),
     ...(preview && {
         ...(size ? { width: size.width, height: size.height } : {}),
         ...(pos ? { transform: `translate(${pos.x - xPos}px, ${pos.y - yPos}px)` } : {}),
@@ -69,6 +71,7 @@ const ClusterNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeData>) =>
 
   return (
     <div 
+      data-shape={SVG_PATHS[shape] ? shape : 'square'}
       className="piece w-full h-full relative group pointer-events-none"
       style={pieceStyle}
       onMouseEnter={handleMouseEnter}
