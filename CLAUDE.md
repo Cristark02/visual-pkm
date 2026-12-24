@@ -1,6 +1,6 @@
 # Reglas de VisualPKm (piloto automático)
 
-- Rama local: `feature/issue-1-improvements`. NUNCA ejecutes `git push` sin mi permiso explícito.
+- Rama local de trabajo: `experimental` (antes `feature/issue-1-improvements`). NUNCA ejecutes `git push` sin mi permiso explícito.
 - Al empezar cada sesión, lee `CLAUDE.md`, `PROGRESO.md` y `docs/ISSUES_GITHUB.md` y coge únicamente el siguiente bloque pendiente de la cola de prioridad.
 - Al terminar CADA bloque o cambio importante:
   1. Ejecuta `npx tsc -b` y `npx vitest run`. Si algo falla, arréglalo antes de seguir.

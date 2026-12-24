@@ -20,6 +20,78 @@ Social-Link es un proyecto estrictamente personal concebido como un "mapa mental
 
 ---
 
+## ✨ Novedades de la V2
+
+La V2 mantiene todo lo descrito arriba y añade lo siguiente:
+
+### 🎨 Estéticas y paletas
+
+El botón **Estética** cambia el aspecto completo de la aplicación, no solo los colores. La elección se recuerda en el navegador y no modifica el mapa ni el PDF.
+
+| Estética | Aspecto | Opciones |
+|---|---|---|
+| **DORFIC** (por defecto) | Plástico naranja y marcos blancos | Sólido o Flotante |
+| **Aero** | Cristal con reflejos y botones de gel | Sólido o Transparente |
+| **Windows 95** | Biseles, barras de título y barra de tareas | Clásico o Pizarra |
+| **SaaS** | Plano y sobrio | 10 paletas |
+
+Paletas de SaaS: Clara, Oscura, Catppuccin Latte, Catppuccin Mocha, Dracula, Nord, Tokyo Night, Gruvbox Dark, Solarized Light y Monokai.
+
+### 🖍️ Textos, imágenes y flechas en el lienzo
+
+*   **Textos** al estilo de las historias de Instagram, con cinco tipos de letra y efectos de sombra, contorno y brillo.
+*   **Imágenes** flotantes con encuadre ajustable, que se comprimen al añadirlas.
+*   **Flechas libres** curvables, con varios tipos de punta y grosor distinto en la cola y en la cabeza.
+*   **Relaciones con curva libre:** la curvatura de cada vínculo se ajusta arrastrando sus tiradores.
+
+### 🔎 Búsqueda, filtros y vigencia
+
+*   **Búsqueda global** de personas, grupos, textos y relaciones.
+*   **Filtros combinables:** tipo de relación, grupo, género, personas sin foto, sin relaciones o con fecha de nacimiento.
+*   **Vigencia de las relaciones:** el mapa se puede ver en una fecha concreta, según el inicio y el fin de cada vínculo.
+
+### ⚡ Edición más rápida
+
+*   **Selección múltiple** para alinear, distribuir, colorear, agrupar, duplicar, eliminar o exportar a PDF solo lo seleccionado.
+*   **Deshacer y rehacer**, con hasta 40 pasos.
+*   **Atajos de teclado** (en Mac, `⌘` en lugar de `Ctrl`):
+
+| Atajo | Acción |
+|---|---|
+| `Ctrl+K` o `/` | Buscar |
+| `Ctrl+A` | Seleccionar todo |
+| `Ctrl+C` / `Ctrl+V` / `Ctrl+D` | Copiar / Pegar / Duplicar |
+| `Ctrl+Z` / `Ctrl+Y` | Deshacer / Rehacer |
+| `Intro` | Editar en el panel |
+| `Supr` o `Retroceso` | Eliminar |
+| `Esc` | Cerrar o quitar la selección |
+| `?` | Ver todos los atajos |
+
+### 📱 Interfaz táctil propia
+
+*   Barra inferior y editor a pantalla completa para textos, imágenes y flechas en móvil y tableta.
+*   Botón para centrar el mapa, zoom más amplio y tiradores de tamaño pensados para el dedo.
+
+### 💾 Datos más seguros
+
+*   **Autoguardado** en el archivo o la carpeta abiertos, con el estado del guardado siempre visible.
+*   **Copia de recuperación** en el navegador, que se puede restaurar si la aplicación se cierra con cambios sin guardar. No se crea en mapas muy grandes.
+*   **Compatibilidad con mapas anteriores:** los archivos de la V1 se adaptan al abrirlos.
+*   **Google Drive (opcional y experimental):** abre y guarda el ZIP en tu propio Drive. Es manual, requiere credenciales de Google Cloud y aún no se ha probado con una cuenta real. Si no lo usas, tus mapas no salen de tu dispositivo.
+
+### ♿ Accesibilidad y rendimiento
+
+*   Foco visible, ventanas manejables con teclado y respeto por el movimiento reducido y el contraste alto del sistema.
+*   Zoom y redimensionado más fluidos en mapas grandes.
+*   PDF más fiable, con elementos rotados, todas las formas de persona e imágenes locales.
+
+### 🌿 Ramas
+
+*   **`main`:** versión estable.
+*   **`experimental`:** donde se prueban las novedades antes de pasarlas a `main`.
+
+---
+
 ## Aviso Legal de No-Autoría y Responsabilidad (Disclaimer)
 
 **Por favor, lee esto detenidamente antes de evaluar o interactuar con este repositorio:**
