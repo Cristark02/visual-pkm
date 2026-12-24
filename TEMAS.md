@@ -480,7 +480,7 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 
 | Variante | Aspecto |
 |---|---|
-| `dorfic` / `floating` | Cabecera en dos islas con arcos y canto; entre ellas se ve y se toca el lienzo. Dock sin barra: fichas naranjas con marco blanco, reflejo, sombra cálida y rótulo debajo |
+| `dorfic` / `floating` | Cabecera en dos islas con arcos y canto; entre ellas se ve y se toca el lienzo. Dock sin barra: iconos naranjas sueltos sobre el lienzo, con canto inferior y el rótulo debajo, sin cajas |
 | `aero` / `glass` | Barras, paneles y minimapa más transparentes, desenfoque de 20px (antes 12) y doble filo: luz blanca dentro y línea translúcida fuera |
 | `win95` / `slate` | Escritorio `#3d4b5c`, grises fríos, barras en azul acero `#34597c` y cuadros de diálogo en burdeos `#6b2737` |
 

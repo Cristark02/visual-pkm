@@ -51,17 +51,15 @@
    DORFIC flotante: cabecera en dos islas y dock de iconos sueltos
    ========================================================================== */
 [data-style="dorfic"][data-variant="floating"] {
-  /* Ficha: reflejo curvo arriba sobre el mismo plástico de las barras */
-  --icon-bg: radial-gradient(85% 60% at 50% -14%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25) 98%, transparent), var(--plastic);
-  --icon-shadow: var(--rim), 0 4px 0 2px var(--edge-orange), 0 10px 12px 2px rgba(150, 62, 0, 0.38);
-  --icon-shadow-pressed: var(--rim), 0 1px 0 2px var(--edge-orange), 0 4px 5px 1px rgba(150, 62, 0, 0.38);
-  --tag-line: #d98a4a;
+  /* Dock: el icono es el botón, sin caja. El relieve sale del propio trazo */
+  --icon-ink: #e85d04;
+  --icon-ink-hover: #ff7a00;
+  --icon-relief: drop-shadow(0 2px 0 #c2410c) drop-shadow(0 4px 6px rgba(232, 93, 4, 0.28));
   --header-space: 98px; /* las islas llevan canto */
 }
 
 [data-style="dorfic"][data-variant="floating"].touch-ui {
-  --icon-shadow: var(--rim), 0 4px 0 2px var(--edge-orange);
-  --icon-shadow-pressed: var(--rim), 0 1px 0 2px var(--edge-orange);
+  --icon-relief: drop-shadow(0 2px 0 #c2410c); /* sin difuminado: abarata el desplazamiento */
   --header-space: calc(max(8px, env(safe-area-inset-top)) + 76px);
 }
 
@@ -143,128 +141,104 @@
   border: 0;
 }
 
-/* Con ratón, la ficha es el botón y el rótulo cuelga de él */
+/* Con ratón, el rótulo cuelga del botón */
 [data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button {
   position: relative;
   width: 56px;
-  height: 56px;
-  margin-bottom: 28px;
+  height: 44px;
+  margin-bottom: 20px;
   padding: 0;
-  border: 3px solid var(--frame);
-  border-radius: 18px;
-  background: var(--icon-bg);
-  background-origin: border-box;
-  color: var(--on-accent);
-}
-
-[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:not(:focus-visible) {
-  box-shadow: var(--icon-shadow);
+  border: 0;
+  border-radius: 14px; /* solo se ve en el aro de foco */
+  background: none;
 }
 
 [data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button > span {
   display: none;
 }
 
-[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button > svg {
-  width: 26px;
-  height: 26px;
-  color: inherit;
-}
-
 [data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button::after {
   content: attr(data-label) / "";
   position: absolute;
-  top: calc(100% + 11px);
+  top: 100%;
   left: 50%;
   translate: -50%;
 }
 
-[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button::after,
-[data-style="dorfic"][data-variant="floating"] .dock-label {
-  padding: 1px 7px 2px;
-  border-radius: 9999px;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px var(--tag-line);
-  color: var(--ink);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 14px;
-  text-shadow: none;
-  white-space: nowrap;
-}
-
-@media (hover: hover) {
-  [data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:hover:not(:disabled, :active) {
-    transform: translateY(-2px);
-  }
-}
-
-[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:active:not(:disabled) {
-  transform: translateY(3px);
-}
-
-[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:is(:active, :disabled):not(:focus-visible) {
-  box-shadow: var(--icon-shadow-pressed);
-}
-
-/* Sin nada que deshacer: ficha apagada y hundida */
-[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:disabled {
-  background: #ffe9d0;
-  color: #a07f66;
-}
-
-/* Filtros abiertos o en uso: ficha en negativo */
-[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar #boton-filtros.console-tile-accent {
-  border-color: var(--accent-ink);
-  background: var(--orange-100);
-  color: var(--accent-ink);
-}
-
-/* En táctil, el botón es toda la columna y la ficha, su icono */
+/* En táctil, el rótulo va dentro */
 [data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar {
   padding: 0 2px;
 }
 
 [data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button {
   flex: 1;
-  gap: 8px;
+  gap: 4px;
   border: 0;
   background: none;
-  color: var(--ink);
-  text-shadow: none;
 }
 
-[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button:not(:focus-visible) {
+/* Común a los dos */
+[data-style="dorfic"][data-variant="floating"] :is(.toolbar-root, .dock-root) .app-toolbar button:not(:focus-visible) {
   box-shadow: none;
 }
 
-[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button:is(:active, .is-active) {
+/* Se mueve el icono, no el botón: la zona de pulsación queda quieta */
+[data-style="dorfic"][data-variant="floating"] :is(.toolbar-root, .dock-root) .app-toolbar button:is(:active, .is-active, :disabled) {
   transform: none;
 }
 
-[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button > svg {
-  box-sizing: content-box;
+[data-style="dorfic"][data-variant="floating"] :is(.toolbar-root, .dock-root) .app-toolbar button > svg {
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  padding: 9px;
-  border: 3px solid var(--frame);
-  border-radius: 16px;
-  background: var(--icon-bg);
-  background-origin: border-box;
-  box-shadow: var(--icon-shadow);
-  color: var(--on-accent);
+  overflow: visible;
+  width: 32px;
+  height: 32px;
+  color: var(--icon-ink);
+  stroke-width: 2.5;
+  filter: var(--icon-relief);
+  transition: translate 0.1s ease-out;
 }
 
-[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button:is(:active, .is-active) > svg {
-  translate: 0 3px;
-  box-shadow: var(--icon-shadow-pressed);
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button::after,
+[data-style="dorfic"][data-variant="floating"] .dock-label {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  text-shadow: 0 1px 0 #ffffff, 0 0 3px #ffffff, 0 0 3px #ffffff;
+  white-space: nowrap;
 }
 
+@media (hover: hover) {
+  [data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:hover:not(:disabled, :active) > svg {
+    translate: 0 -2px;
+    color: var(--icon-ink-hover);
+  }
+}
+
+/* Al pulsar baja lo que mide su canto */
+[data-style="dorfic"][data-variant="floating"] :is(.toolbar-root, .dock-root) .app-toolbar button:active:not(:disabled) > svg {
+  translate: 0 2px;
+  filter: none;
+}
+
+/* Sin nada que deshacer: apagado y plano */
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button:disabled > svg {
+  filter: none;
+  opacity: 0.4;
+}
+
+/* Encendido (filtros en uso, selección múltiple): icono oscuro y hundido, y rótulo subrayado */
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar #boton-filtros.console-tile-accent > svg,
 [data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button.is-active > svg {
-  border-color: var(--accent-ink);
-  background: var(--orange-100);
+  translate: 0 2px;
   color: var(--accent-ink);
+  filter: none;
+}
+
+[data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar #boton-filtros.console-tile-accent::after,
+[data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button.is-active .dock-label {
+  text-decoration: underline 2px var(--accent-ink);
+  text-underline-offset: 3px;
 }
 
 /* La fila de iconos es más ancha que la barra: los controles suben antes. Con dos filas, también el minimapa y más */
@@ -281,8 +255,12 @@
 }
 
 @media (forced-colors: active) {
-  [data-style="dorfic"][data-variant="floating"].touch-ui .dock-root .app-toolbar button > svg {
-    background: none;
+  [data-style="dorfic"][data-variant="floating"] :is(.toolbar-root, .dock-root) .app-toolbar button > svg {
+    filter: none;
+  }
+
+  [data-style="dorfic"][data-variant="floating"] .toolbar-root .app-toolbar button::after {
+    background: Canvas;
   }
 }
 

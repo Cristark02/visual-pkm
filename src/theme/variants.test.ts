@@ -64,12 +64,11 @@ describe('variantes', () => {
   describe('dorfic flotante', () => {
     const raw = tokens('dorfic', '[data-style="dorfic"][data-variant="floating"]');
 
-    it('el icono blanco se ve en la zona lisa de la ficha y el rótulo, en su etiqueta', () => {
-      expect(raw['--icon-bg']).toContain('var(--plastic)');
-      for (const stop of raw['--plastic'].match(/#[0-9a-f]{6}/g)!.slice(2)) expect(contrastRatio('#ffffff', stop)).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(raw['--ink'], '#ffffff')).toBeGreaterThanOrEqual(4.5);
-      // Encendido, en negativo
-      expect(contrastRatio(color(raw, '--accent-ink'), color(raw, '--orange-100'))).toBeGreaterThanOrEqual(4.5);
+    it('el icono y el rótulo del dock se ven sueltos sobre el lienzo', () => {
+      expect(contrastRatio(raw['--icon-ink'], raw['--canvas'])).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(raw['--ink'], raw['--canvas'])).toBeGreaterThanOrEqual(4.5);
+      // Encendido
+      expect(contrastRatio(color(raw, '--accent-ink'), raw['--canvas'])).toBeGreaterThanOrEqual(4.5);
     });
   });
 
