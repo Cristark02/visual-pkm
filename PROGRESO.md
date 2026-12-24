@@ -224,10 +224,10 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 ---
 
 ## V2 en `main` y rama `experimental` (a petición del usuario)
-- **Estado:** Parcial (2026-12-24): hecho en local, sin publicar en GitHub.
+- **Estado:** Hecho (2026-12-24): publicado en GitHub y desplegado desde `main`.
 - **Lo que está hecho:** `main` avanza hasta la rama de trabajo, que pasa a llamarse `experimental`. `README.md` conserva todo su texto y añade la sección "Novedades de la V2". `deploy.yml` y `CLAUDE.md` usan el nombre nuevo.
 - **Archivos:** `README.md`, `CLAUDE.md`, `PROGRESO.md` y `.github/workflows/deploy.yml`.
-- **Lo que falta:** `git push` de las dos ramas y borrar `feature/issue-1-improvements` en GitHub. `experimental` sigue desplegando en el mismo sitio que `main`: queda publicado el último push de cualquiera de las dos.
+- **Ramas en GitHub:** subidas `main` y `experimental`, y borrada `feature/issue-1-improvements`. `experimental` sigue desplegando en el mismo sitio que `main`: queda publicado el último push de cualquiera de las dos.
 
 ---
 
