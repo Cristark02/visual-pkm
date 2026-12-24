@@ -23,6 +23,7 @@ import SaveStatusBadge from './components/SaveStatusBadge';
 import Modal from './components/Modal';
 import GoogleDriveModal from './components/GoogleDriveModal';
 import AppearanceModal from './components/AppearanceModal';
+import ShortcutsModal from './components/ShortcutsModal';
 import SearchModal from './components/SearchModal';
 import SelectionToolbar from './components/SelectionToolbar';
 import { exportToVectorPDF } from './lib/pdfExporter';
@@ -493,6 +494,7 @@ function App() {
       </div>
 
       {sharedModals}
+      <ShortcutsModal />
 
       {/* Modal de Cierre de Sesión */}
       {showCloseModal && (

@@ -87,7 +87,7 @@ const SelectionToolbar = () => {
           <ToolButton label="Duplicar selección (Ctrl+D)" icon={Copy} onClick={() => duplicateNodes(selectedIds)} />
           <ToolButton label="Exportar solo la selección a PDF" icon={FileDown} onClick={() => exportToVectorPDF({ onlySelected: true })} />
           <ToolButton
-            label="Eliminar selección"
+            label="Eliminar selección (Supr)"
             icon={Trash2}
             danger
             onClick={() => {

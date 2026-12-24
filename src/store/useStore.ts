@@ -156,8 +156,8 @@ interface PKMState {
   updateEdgeNotes: (id: string, notes: string) => void;
 
   removeNode: (id: string) => void;
-  /** Borra varios nodos en un único paso de historial. */
-  removeNodes: (ids: string[]) => void;
+  /** Borra varios nodos, y las uniones indicadas, en un único paso de historial. */
+  removeNodes: (ids: string[], edgeIds?: string[]) => void;
   removeEdge: (id: string) => void;
 
   // Operaciones de selección múltiple & agrupación manual
@@ -476,18 +476,18 @@ export const useStore = create<PKMState>((set, get) => ({
     });
   },
 
-  removeNodes: (ids) => {
-    if (ids.length === 0) return;
+  removeNodes: (ids, edgeIds = []) => {
+    if (ids.length === 0 && edgeIds.length === 0) return;
     get().pushSnapshot();
     useUI.getState().removeSelectedIds(ids);
-    const gone = new Set(ids);
+    const gone = new Set([...ids, ...edgeIds]);
     set((state) => ({
       nodes: state.nodes
         .filter(n => !gone.has(n.id))
         .map(n => (n.data.clusterIds?.some(c => gone.has(c))
           ? { ...n, data: { ...n.data, clusterIds: n.data.clusterIds!.filter(c => !gone.has(c)) } }
           : n)),
-      edges: state.edges.filter(e => !gone.has(e.sourceNodeId) && !gone.has(e.targetNodeId)),
+      edges: state.edges.filter(e => !gone.has(e.id) && !gone.has(e.sourceNodeId) && !gone.has(e.targetNodeId)),
       selectedEntityId: state.selectedEntityId && gone.has(state.selectedEntityId) ? null : state.selectedEntityId,
       selectedEntityType: state.selectedEntityId && gone.has(state.selectedEntityId) ? null : state.selectedEntityType,
       hasUnsavedChanges: true,

@@ -82,6 +82,10 @@ interface UIState {
   appearanceOpen: boolean;
   setAppearanceOpen: (v: boolean) => void;
 
+  /** Chuleta de atajos de teclado (?) */
+  shortcutsOpen: boolean;
+  setShortcutsOpen: (v: boolean) => void;
+
   /** Estado del autoguardado local */
   saveStatus: SaveStatus;
   saveError: string | null;
@@ -143,6 +147,9 @@ export const useUI = create<UIState>((set) => ({
 
   appearanceOpen: false,
   setAppearanceOpen: (v) => set({ appearanceOpen: v }),
+
+  shortcutsOpen: false,
+  setShortcutsOpen: (v) => set({ shortcutsOpen: v }),
 
   saveStatus: 'idle',
   saveError: null,

@@ -541,19 +541,6 @@ export default function GraphCanvas() {
     setEdges((eds) => applyEdgeChanges(valid, eds));
   }, []);
 
-  const onNodesDelete = useCallback((deleted: RFNode[]) => {
-    deleted.forEach(n => {
-      if (useStore.getState().nodes.some(x => x.id === n.id)) useStore.getState().removeNode(n.id);
-    });
-  }, []);
-
-  const onEdgesDelete = useCallback((deleted: RFEdge[]) => {
-    // Si el borrado de un nodo ya arrastró sus aristas en el store, no duplicamos pasos de historial.
-    deleted.forEach(e => {
-      if (useStore.getState().edges.some(x => x.id === e.id)) useStore.getState().removeEdge(e.id);
-    });
-  }, []);
-
   const onConnect = useCallback((params: Connection) => {
     if (params.source && params.target && params.source !== params.target) {
       addStoreEdge(params.source, params.target);
@@ -664,12 +651,12 @@ export default function GraphCanvas() {
         onPaneClick={onPaneClick}
         onConnect={onConnect}
         onNodeDragStop={onNodeDragStop}
-        onNodesDelete={onNodesDelete}
-        onEdgesDelete={onEdgesDelete}
         onInit={registerFlowInstance}
         onSelectionStart={() => { boxSelecting.current = true; }}
         onSelectionEnd={onSelectionEnd}
         multiSelectionKeyCode={['Control', 'Meta']}
+        // Suprimir y Retroceso los atiende useKeyboardShortcuts, en un solo paso de historial
+        deleteKeyCode={null}
         connectionMode={ConnectionMode.Loose}
         selectionMode={SelectionMode.Partial}
         // Ratón: arrastre izquierdo = caja de selección. Táctil: un dedo = mover el lienzo;

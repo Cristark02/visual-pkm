@@ -1,10 +1,12 @@
-import { Lock, Maximize, Minus, Plus, Unlock } from 'lucide-react';
+import { Keyboard, Lock, Maximize, Minus, Plus, Unlock } from 'lucide-react';
 import { ControlButton, Controls, useReactFlow, useStore, useStoreApi } from 'reactflow';
+import { useUI } from '../store/useUI';
 
 /** Controles de zoom del lienzo. Los de React Flow traen los nombres en inglés y no admiten cambiarlos. */
 export default function CanvasControls({ className }: { className?: string }) {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
   const store = useStoreApi();
+  const setShortcutsOpen = useUI(s => s.setShortcutsOpen);
   const interactive = useStore(s => s.nodesDraggable || s.nodesConnectable || s.elementsSelectable);
   const atMin = useStore(s => s.transform[2] <= s.minZoom);
   const atMax = useStore(s => s.transform[2] >= s.maxZoom);
@@ -26,6 +28,10 @@ export default function CanvasControls({ className }: { className?: string }) {
       </ControlButton>
       <ControlButton onClick={toggleInteractive} title={lockLabel} aria-label={lockLabel}>
         {interactive ? <Unlock strokeWidth={3} /> : <Lock strokeWidth={3} />}
+      </ControlButton>
+      {/* En táctil index.css oculta estos controles, así que la pista solo sale con ratón */}
+      <ControlButton onClick={() => setShortcutsOpen(true)} title="Atajos (?)" aria-label="Atajos (?)" aria-haspopup="dialog">
+        <Keyboard strokeWidth={2.5} />
       </ControlButton>
     </Controls>
   );

@@ -213,6 +213,16 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 
 ---
 
+## Atajos de teclado y pistas (fuera de la cola, a petición del usuario)
+- **Estado:** Hecho (2026-12-24)
+- **Atajos nuevos** en `src/hooks/useKeyboardShortcuts.ts`: `Supr` / `Retroceso`, `Intro`, `Ctrl/Cmd+A`, `/` y `?`. No actúan en `input`, `textarea`, `select` ni `contenteditable`. Los de antes no cambian, salvo que ahora también se ignoran dentro de un `select`.
+- **Borrado:** lo hacía React Flow, solo con `Retroceso` y con un paso de deshacer por elemento. Ahora `GraphCanvas.tsx` lleva `deleteKeyCode={null}` y el hook borra todo en un paso (`removeNodes` admite uniones). No pide confirmación.
+- **Pistas:** `src/components/ShortcutsModal.tsx` (nuevo), con teclas `.key-cap` hechas con tokens; botón `Atajos (?)` en los controles del lienzo, que en táctil están ocultos; atajo en `title` y `aria-label` de los botones.
+- **Archivos:** además, `CanvasControls.tsx`, `Toolbar.tsx`, `SelectionToolbar.tsx`, `DeleteEntityButton.tsx`, `App.tsx`, `placeNode.ts`, `useStore.ts`, `useUI.ts`, `tokens.css`, `win95.css` y `useKeyboardShortcuts.test.ts`.
+- **Comprobado:** `tsc`, 162 tests y Chrome sin ventana a 1280px (atajos y chuleta). Sin probar en Mac ni en tableta con teclado.
+
+---
+
 ## Resumen de archivos modificados
 
 Cambios incluidos en el commit anterior (`75991e9` — `wip: progreso parcial de VisualPKm antes de pasar a claude code`):

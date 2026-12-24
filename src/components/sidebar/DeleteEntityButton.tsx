@@ -22,6 +22,7 @@ export function DeleteEntityButton({ entityId, isEdge, isCluster, isIndividual }
             else useStore.getState().removeNode(entityId);
           }
         }}
+        title={`Eliminar ${label} (Supr)`}
         className="console-tile w-full min-h-11 flex items-center justify-center gap-2 px-4 text-sm font-bold text-danger cursor-pointer"
       >
         <Trash2 size={16} aria-hidden /> Eliminar {label}

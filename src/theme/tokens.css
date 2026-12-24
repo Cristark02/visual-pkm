@@ -94,6 +94,22 @@
   box-shadow: var(--accent-shadow-pressed);
 }
 
+/* Teclas de la chuleta de atajos (ShortcutsModal) */
+.key-cap {
+  min-width: 26px;
+  padding: 2px 7px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--field-line);
+  border-bottom-width: 3px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+
 /* Cerrar en la barra de título del modal de salida: solo lo muestra quien dibuja ventanas con esa barra */
 .title-close {
   display: none;

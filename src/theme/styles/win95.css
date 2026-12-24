@@ -201,6 +201,14 @@
 
 /* === Botones === */
 
+[data-style="win95"] .key-cap {
+  border: 0;
+  padding: 4px 8px;
+  background: var(--face);
+  font-weight: 400;
+  box-shadow: var(--bevel-raised);
+}
+
 [data-style="win95"] :where(
   .console-tile, .console-tile-accent, .bar-button, .header-key, .flat-key, .title-close, .group-lock,
   .modal-header button, .panel-header button, .selection-toolbar button:not(.rounded-full), button.save-badge

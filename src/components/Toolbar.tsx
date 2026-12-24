@@ -35,10 +35,10 @@ const Toolbar = () => {
       <div id={NODE_BAR_SLOTS.bottom} className="flex justify-center max-w-full empty:hidden" />
       <div role="toolbar" aria-label="Herramientas del mapa" className="pointer-events-auto app-toolbar bg-surface rounded-(--radius-toolbar) px-2.5 py-2 flex flex-wrap items-center justify-center gap-1.5 max-w-full">
         <div className="flex items-center gap-1 pr-1.5 border-r border-soft">
-          <button type="button" onClick={undo} disabled={!canUndo} title="Deshacer (Ctrl+Z)" aria-label="Deshacer" data-label="Deshacer" className={ICON_TILE}>
+          <button type="button" onClick={undo} disabled={!canUndo} title="Deshacer (Ctrl+Z)" aria-label="Deshacer (Ctrl+Z)" data-label="Deshacer" className={ICON_TILE}>
             <Undo2 size={18} />
           </button>
-          <button type="button" onClick={redo} disabled={!canRedo} title="Rehacer (Ctrl+Y)" aria-label="Rehacer" data-label="Rehacer" className={ICON_TILE}>
+          <button type="button" onClick={redo} disabled={!canRedo} title="Rehacer (Ctrl+Y)" aria-label="Rehacer (Ctrl+Y)" data-label="Rehacer" className={ICON_TILE}>
             <Redo2 size={18} />
           </button>
         </div>
@@ -56,7 +56,7 @@ const Toolbar = () => {
         ))}
 
         <div className="flex items-center gap-1 pl-1.5 border-l border-soft">
-          <button type="button" onClick={() => setSearchOpen(true)} title="Buscar (Ctrl+K)" aria-label="Buscar en el mapa" data-label="Buscar" className={ICON_TILE}>
+          <button type="button" onClick={() => setSearchOpen(true)} title="Buscar (Ctrl+K)" aria-label="Buscar (Ctrl+K)" data-label="Buscar" className={ICON_TILE}>
             <Search size={18} />
           </button>
           <button

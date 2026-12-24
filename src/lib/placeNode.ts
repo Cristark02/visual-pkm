@@ -11,6 +11,11 @@ export function registerFlowInstance(instance: ReactFlowInstance | null) {
   flow = instance;
 }
 
+/** Uniones seleccionadas en el lienzo (con Ctrl+clic puede haber varias). */
+export function selectedFlowEdgeIds(): string[] {
+  return flow?.getEdges().filter(e => e.selected).map(e => e.id) ?? [];
+}
+
 /** Centro del viewport visible (el panel del lienzo, no la ventana entera) en coordenadas de flujo. */
 export function getViewportCenter(): { x: number; y: number } {
   if (!flow) return { x: 0, y: 0 };
