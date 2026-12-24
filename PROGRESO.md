@@ -208,6 +208,7 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 - **Bloque 6 (2026-12-24):** repaso cruzado de las 4 estéticas y las 10 paletas. Tiradores cuadrados en las flechas sueltas de `win95`, modales de `dorfic` centrados, minimapa y controles que ya no pisan la barra de herramientas, y contraste alto de Windows. Nuevos `src/theme/forced-colors.css` y `src/theme/contract.test.ts`; tocados `src/index.css`, `src/theme/styles/dorfic.css`, `src/theme/styles/win95.css`, `src/theme/win95.test.ts`, `ArrowAnnotationNode.tsx` y `GraphCanvas.tsx`. Mediciones en `TEMAS.md`.
 - **Bloque 7 (2026-12-24):** Hecho. Variantes con `data-variant`: `dorfic` flotante, `aero` transparente y `win95` pizarra, elegibles en `src/components/AppearanceModal.tsx`; las versiones por defecto no cambian. Nuevos `src/theme/variants.css` y `variants.test.ts`; tocados `theme.ts`, `index.html`, `index.css`, `styles/win95.css`, `Toolbar.tsx`, `touch/Dock.tsx`, `NodeBar.tsx`, `nodeBarSlot.ts` y `viewport.ts`. Falta probar en un móvil real.
 - **Ajuste del dock `dorfic` flotante (2026-12-24):** Hecho. Iconos sueltos con canto inferior y rótulo sin cápsula, en lugar de fichas. Tocados `src/theme/variants.css`, `src/theme/variants.test.ts` y `TEMAS.md`. Sin probar en un móvil real.
+- **Media luna del dock `dorfic` flotante (2026-12-24):** Hecho. Degradado naranja tenue tras los iconos, bajo los nodos. Tocados `src/theme/variants.css`, `src/theme/variants.test.ts` y `TEMAS.md`.
 - **Pendiente:** probar en un móvil o tableta real.
 
 ---

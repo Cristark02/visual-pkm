@@ -67,6 +67,10 @@ describe('variantes', () => {
     it('el icono y el rótulo del dock se ven sueltos sobre el lienzo', () => {
       expect(contrastRatio(raw['--icon-ink'], raw['--canvas'])).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(raw['--ink'], raw['--canvas'])).toBeGreaterThanOrEqual(4.5);
+      // Canto del icono y rótulo sobre lo más intenso de la media luna: rgba(255, 140, 26, 0.34) en #fff8ee
+      expect(css).toContain('100%, rgba(255, 140, 26, 0.34)');
+      expect(contrastRatio('#c2410c', '#ffd3a6')).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(raw['--ink'], '#ffd3a6')).toBeGreaterThanOrEqual(4.5);
       // Encendido
       expect(contrastRatio(color(raw, '--accent-ink'), raw['--canvas'])).toBeGreaterThanOrEqual(4.5);
     });

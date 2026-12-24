@@ -115,6 +115,12 @@
 
 /* --- Dock: sin barra --- */
 
+/* Media luna naranja tras los iconos. Va en la capa interior del lienzo: queda bajo los nodos y se centra con el dock
+   aunque se abra el panel lateral */
+[data-style="dorfic"][data-variant="floating"] .graph-canvas .graph-canvas {
+  background: radial-gradient(50% 100% at 50% 100%, rgba(255, 140, 26, 0.34), rgba(255, 140, 26, 0.2) 60%, rgba(255, 140, 26, 0.1) 88%, transparent) 50% 100% / min(1040px, 136%) 210px no-repeat;
+}
+
 [data-style="dorfic"][data-variant="floating"] .app-toolbar {
   border: 0;
   background: none;
