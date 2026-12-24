@@ -1,10 +1,12 @@
-@import "tailwindcss";
+/* Solo se buscan clases en src: si no, Tailwind también genera las que se nombran en los .md */
+@import "tailwindcss" source("./");
 @import "./theme/tokens.css";
 @import "./theme/styles/dorfic.css";
 @import "./theme/palettes.css";
 @import "./theme/styles/saas.css";
 @import "./theme/styles/aero.css";
 @import "./theme/styles/win95.css";
+@import "./theme/forced-colors.css";
 
 html, body, #root {
   width: 100%;
@@ -55,6 +57,20 @@ html, body { overscroll-behavior: none; }
 
 .touch-ui .react-flow__node-individual .react-flow__handle { pointer-events: none !important; }
 .touch-ui .connect-hint { display: none; }
+
+/* La barra de herramientas va centrada abajo: con el lienzo estrecho, el minimapa y luego los controles suben por encima.
+   Los anchos son los de la barra más larga (dorfic) */
+.graph-canvas > .react-flow { container: lienzo / inline-size; }
+@container lienzo (max-width: 1360px) {
+  .react-flow .canvas-minimap.bottom { margin-bottom: 112px; }
+}
+@container lienzo (max-width: 720px) {
+  .react-flow .canvas-controls.bottom { margin-bottom: 112px; }
+}
+/* La barra ya ocupa dos filas */
+@container lienzo (max-width: 640px) {
+  .react-flow :is(.canvas-minimap, .canvas-controls).bottom { margin-bottom: 160px; }
+}
 
 /* React Flow carga su hoja después de esta: .react-flow delante para ganarle en especificidad */
 .react-flow .canvas-controls,
@@ -110,7 +126,11 @@ html, body { overscroll-behavior: none; }
 /* Objetivos táctiles */
 .touch-ui .react-flow__node .nodrag button,
 .touch-ui .react-flow__node button { min-width: 44px; min-height: 44px; }
-.touch-ui .arrow-handle { r: calc(13px / var(--rf-zoom, 1)); stroke-width: calc(2.5px / var(--rf-zoom, 1)); }
+.touch-ui .arrow-grip { r: calc(14.25px / var(--rf-zoom, 1)); }
+.touch-ui .arrow-dot {
+  x: calc(-13px / var(--rf-zoom, 1)); y: calc(-13px / var(--rf-zoom, 1)); rx: calc(13px / var(--rf-zoom, 1));
+  width: calc(26px / var(--rf-zoom, 1)); height: calc(26px / var(--rf-zoom, 1)); stroke-width: calc(2.5px / var(--rf-zoom, 1));
+}
 .touch-ui .react-flow__edge-interaction { stroke-width: 40px; }
 .touch-ui :is(.sidebar-panel, .touch-area) button { min-height: 44px; }
 .touch-ui :is(.sidebar-panel, .touch-area) button.rounded-full,
@@ -133,6 +153,12 @@ html, body { overscroll-behavior: none; }
 .studio-open .react-flow__background { opacity: 0.18 !important; transition: opacity 0.2s ease; pointer-events: none !important; }
 .studio-open .react-flow { background: #140f0c; }
 .studio-open .react-flow__minimap, .studio-open .react-flow__controls { display: none; }
+
+/* Tiradores de las flechas sueltas */
+.arrow-handle { pointer-events: all; touch-action: none; }
+.arrow-grip { fill: transparent; }
+.arrow-dot { fill: var(--ring-color); stroke: var(--ring-line); stroke-width: 2.5px; }
+.arrow-handle[data-handle="bend"] .arrow-dot { fill: var(--panel); }
 
 /* Tiradores de tamaño propios (ResizeHandles) */
 .rz-handle {

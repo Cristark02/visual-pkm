@@ -1,0 +1,69 @@
+/* Contraste alto del sistema (en Windows, «Temas de contraste»). El navegador cambia los colores y quita las sombras,
+   pero deja los degradados: sin estas reglas las ventanas quedan transparentes. Vale para todas las estéticas.
+   Los !important ganan a las reglas de cada estética, más específicas. */
+@media (forced-colors: active) {
+  /* El mapa conserva sus colores: son los que ha elegido el usuario o los de cada relación */
+  html:not(.studio-open) .graph-canvas > .react-flow {
+    forced-color-adjust: none;
+    background: var(--canvas-bg);
+    color: var(--ink);
+  }
+
+  :is(
+    .bg-surface, .app-header, .app-title, .app-toolbar, .modal-window, .modal-header, .panel-header, .panel-kind, .start-card, .save-badge,
+    .bg-accent, .console-tile, .console-tile-accent, .bar-button, .header-key, .flat-key, .title-close,
+    .modal-header button, .panel-header button
+  ):not(.react-flow *) {
+    background: Canvas !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* `win95` dibuja los bordes con sombras */
+  [data-style="win95"] :is(
+    .bg-surface, .modal-window, .console-tile, .console-tile-accent, .bar-button, .header-key, .flat-key, .title-close,
+    .modal-header button, .panel-header button
+  ):not(.react-flow *) {
+    border: 1px solid !important;
+  }
+
+  /* `aero` deja un borde transparente ancho, que aquí se vería */
+  :is(.header-key, .modal-header button, .panel-header button):not(.react-flow *) {
+    border-width: 1px !important;
+  }
+
+  /* Opción elegida: se distinguía solo por el fondo. Los círculos de color ya llevan borde y marca */
+  :is([aria-pressed="true"]:not(.rounded-full), .bar-button.is-active, .toolbar-root .console-tile-accent[aria-expanded]):not(.react-flow *) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+  }
+
+  :is([aria-pressed="true"]:not(.rounded-full), .bar-button.is-active, .toolbar-root .console-tile-accent[aria-expanded]):not(.react-flow *),
+  :is([aria-pressed="true"]:not(.rounded-full), .bar-button.is-active):not(.react-flow *) * {
+    color: HighlightText !important;
+  }
+
+  /* Un color puesto en línea es información: muestras, tipos de relación y miniaturas del selector */
+  [style*="background"]:not(.react-flow *) {
+    forced-color-adjust: none;
+  }
+
+  /* Los SVG no se adaptan solos: el icono toma el color, ya adaptado, de su botón */
+  .lucide:not(.react-flow *) {
+    color: inherit !important;
+  }
+
+  /* Controles que `win95` dibuja con imágenes de fondo: vuelven los del sistema */
+  [data-style="win95"] :is(select, input[type="checkbox"]):not(.react-flow *) {
+    appearance: auto !important;
+    background: Canvas !important;
+  }
+
+  [data-style="win95"] .bg-surface input[type="range"] {
+    forced-color-adjust: none;
+  }
+
+  [data-style="win95"] :not(.no-scrollbar) {
+    scrollbar-width: thin !important;
+  }
+}

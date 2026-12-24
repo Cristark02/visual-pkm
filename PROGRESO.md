@@ -194,7 +194,7 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 ---
 
 ## Estéticas y paletas (fuera de la cola, plan en `TEMAS.md`)
-- **Estado:** Parcial (bloques 1A a 5A hechos; el siguiente es el 5B)
+- **Estado:** Hecho (los 6 bloques), salvo la prueba en un móvil o tableta real
 - **Lo que ya está hecho:** atributos `data-style` / `data-palette` en `<html>`, elección guardada en `localStorage` y modal "Estética" desde la pantalla de inicio, la cabecera de escritorio y el menú móvil. Se puede elegir `dorfic` (por defecto), `aero`, `win95` y `saas`, esta con 10 paletas.
 - **Archivos:** nuevos `src/theme/theme.ts`, `src/theme/useTheme.ts`, `src/components/AppearanceModal.tsx` y sus tests (`theme.test.ts`, `AppearanceModal.test.tsx`); modificados `index.html`, `src/main.tsx`, `src/App.tsx`, `src/store/useUI.ts`, `src/hooks/useKeyboardShortcuts.ts` y su test.
 - **Comprobado:** Chrome a 1280, 800 y 360px (este último, móvil emulado): la elección sobrevive a recargar, `Escape` cierra y devuelve el foco, y no marca el mapa como modificado.
@@ -205,7 +205,8 @@ Estado real verificado en local sobre el commit `75991e9` (`wip: progreso parcia
 - **Bloque 4 (2026-12-24):** anatomía `aero` completa: cristal con reflejo en cúpula, ventanas con marco translúcido, botones de gel, personas como fichas de cristal y grupos sin guiones. Nuevos `src/theme/styles/aero.css`, `src/theme/aero.test.ts` y `docs/DISENO_AERO.md`; tocados `theme.ts`, `index.html`, `index.css` y `AppearanceModal.tsx`. El PDF, `dorfic` y `saas` no cambian. Sin probar en un móvil real.
 - **Bloque 5A (2026-12-24):** interfaz `win95`: biseles, esquinas rectas, barras de título azul marino, barra de tareas, botones que se hunden, campos y desplazamiento clásicos. Nuevos `src/theme/styles/win95.css` y `src/theme/win95.test.ts`; tocados `theme.ts`, `index.html`, `index.css`, `tokens.css`, `App.tsx`, `Toolbar.tsx`, `FilterPanel.tsx`, `SearchModal.tsx`, `EdgeProperties.tsx`, `Dock.tsx` y `PropertiesSheet.tsx`. El PDF y las otras estéticas no cambian. Sin probar en un móvil real.
 - **Bloque 5B (2026-12-24):** lienzo `win95`: personas en placa biselada con la foto en su forma, grupos cuadrados como ventanas, el resto con borde de dos tonos y título suelto, nombres de unión en recuadro amarillo y tiradores cuadrados. Tocados `src/theme/styles/win95.css`, `src/theme/win95.test.ts`, `IndividualNode.tsx` y `ClusterNode.tsx`. El PDF y las otras estéticas no cambian. Sin probar en un móvil real.
-- **Pendiente:** bloque 6 de `TEMAS.md`.
+- **Bloque 6 (2026-12-24):** repaso cruzado de las 4 estéticas y las 10 paletas. Tiradores cuadrados en las flechas sueltas de `win95`, modales de `dorfic` centrados, minimapa y controles que ya no pisan la barra de herramientas, y contraste alto de Windows. Nuevos `src/theme/forced-colors.css` y `src/theme/contract.test.ts`; tocados `src/index.css`, `src/theme/styles/dorfic.css`, `src/theme/styles/win95.css`, `src/theme/win95.test.ts`, `ArrowAnnotationNode.tsx` y `GraphCanvas.tsx`. Mediciones en `TEMAS.md`.
+- **Pendiente:** probar en un móvil o tableta real.
 
 ---
 

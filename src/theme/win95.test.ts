@@ -55,6 +55,12 @@ describe('estética win95', () => {
     check('--navy', ['--canvas'], 3);
   });
 
+  it('los tiradores de las flechas son cuadrados con ratón y en táctil', () => {
+    const dots = [...css.matchAll(/([^{}]+\.arrow-dot) \{([^{}]*width:[^{}]*)\}/g)];
+    expect(dots.map(([, selector]) => selector.includes('.touch-ui'))).toEqual([false, true]);
+    for (const [, , body] of dots) expect(body).toMatch(/\brx: 0;/);
+  });
+
   it('respeta la forma elegida: solo endereza las esquinas del cuadrado', () => {
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
     const shaped = rules.filter(([, selector, body]) =>

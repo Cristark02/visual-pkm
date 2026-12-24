@@ -688,7 +688,7 @@ export default function GraphCanvas() {
         proOptions={{ hideAttribution: true }}
       >
         <Background className="canvas-dot-grid" gap={20} size={2} />
-        <CanvasControls className="canvas-controls mb-16 sm:mb-0" />
+        <CanvasControls className="canvas-controls" />
         <MiniMap zoomable pannable className="canvas-minimap hidden sm:block" nodeClassName={miniMapNodeClass} ariaLabel="Minimapa" />
       </ReactFlow>
       <div id={NODE_BAR_SLOTS.top} className="absolute inset-x-2 top-2 z-30 flex justify-center pointer-events-none" />

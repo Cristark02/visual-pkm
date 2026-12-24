@@ -15,6 +15,20 @@ import { NodeBar, BarButton, BarColor, BarGroup, BarRange } from './NodeBar';
 const ARROW_BOX_H = 24;
 const MIN_LEN = 30;
 
+interface ArrowHandleProps extends React.SVGProps<SVGGElement> {
+  name: 'tip' | 'bend' | 'tail';
+  x: number;
+  y: number;
+}
+
+/** Tirador: zona de agarre transparente y el dibujo encima, cuya forma y tamaño pone cada estética en su CSS. */
+const ArrowHandle = ({ name, x, y, ...events }: ArrowHandleProps) => (
+  <g data-handle={name} className="nodrag nopan arrow-handle" transform={`translate(${x} ${y})`} {...events}>
+    <circle r={10.25} className="arrow-grip" />
+    <rect x={-9} y={-9} width={18} height={18} rx={9} className="arrow-dot" />
+  </g>
+);
+
 /**
  * Flecha libre (sticker): no se conecta a ningún nodo. Es 100 % personalizable:
  * longitud y orientación (arrastrando sus extremos), curvatura (arrastrando el punto medio),
@@ -51,7 +65,7 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
   };
 
   // --- Arrastre de extremos (transaccional: preview a 60fps, commit al soltar) ---
-  const down = (end: 'tip' | 'tail') => (e: React.PointerEvent<SVGCircleElement>) => {
+  const down = (end: 'tip' | 'tail') => (e: React.PointerEvent<SVGGElement>) => {
     e.stopPropagation();
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -67,7 +81,7 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
     useInteraction.getState().beginInteraction(id);
   };
 
-  const move = (e: React.PointerEvent<SVGCircleElement>) => {
+  const move = (e: React.PointerEvent<SVGGElement>) => {
     const d = dragging.current;
     if (!d) return;
     e.stopPropagation();
@@ -96,7 +110,7 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
     useInteraction.getState().previewInteraction(id, update);
   };
 
-  const up = (e: React.PointerEvent<SVGCircleElement>) => {
+  const up = (e: React.PointerEvent<SVGGElement>) => {
     const d = dragging.current;
     dragging.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
@@ -109,14 +123,14 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
   };
 
   // --- Arrastre del punto medio (curvatura, transaccional) ---
-  const bendDown = (e: React.PointerEvent<SVGCircleElement>) => {
+  const bendDown = (e: React.PointerEvent<SVGGElement>) => {
     e.stopPropagation();
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     bending.current = { active: true, lastUpdate: null };
     useInteraction.getState().beginInteraction(id);
   };
-  const bendMove = (e: React.PointerEvent<SVGCircleElement>) => {
+  const bendMove = (e: React.PointerEvent<SVGGElement>) => {
     if (!bending.current.active) return;
     e.stopPropagation();
     const p = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
@@ -128,7 +142,7 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
     bending.current.lastUpdate = update;
     useInteraction.getState().previewInteraction(id, update);
   };
-  const bendUp = (e: React.PointerEvent<SVGCircleElement>) => {
+  const bendUp = (e: React.PointerEvent<SVGGElement>) => {
     const upd = bending.current.lastUpdate;
     bending.current = { active: false, lastUpdate: null };
     e.currentTarget.releasePointerCapture?.(e.pointerId);
@@ -218,27 +232,9 @@ const ArrowAnnotationNode = ({ id, data, selected, xPos, yPos }: NodeProps<NodeD
 
         {selected && (
           <>
-            <circle
-              cx={length} cy={cy} r={9}
-              fill="var(--ring-color)" stroke="var(--ring-line)" strokeWidth={2.5}
-              className="nodrag nopan arrow-handle"
-              style={{ pointerEvents: 'all', touchAction: 'none' }}
-              onPointerDown={down('tip')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-            />
-            <circle
-              cx={geo.mid[0]} cy={geo.mid[1]} r={9}
-              fill="var(--panel)" stroke="var(--ring-line)" strokeWidth={2.5}
-              className="nodrag nopan arrow-handle"
-              style={{ pointerEvents: 'all', touchAction: 'none' }}
-              onPointerDown={bendDown} onPointerMove={bendMove} onPointerUp={bendUp} onPointerCancel={bendUp}
-            />
-            <circle
-              cx={0} cy={cy} r={9}
-              fill="var(--ring-color)" stroke="var(--ring-line)" strokeWidth={2.5}
-              className="nodrag nopan arrow-handle"
-              style={{ pointerEvents: 'all', touchAction: 'none' }}
-              onPointerDown={down('tail')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-            />
+            <ArrowHandle name="tip" x={length} y={cy} onPointerDown={down('tip')} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+            <ArrowHandle name="bend" x={geo.mid[0]} y={geo.mid[1]} onPointerDown={bendDown} onPointerMove={bendMove} onPointerUp={bendUp} onPointerCancel={bendUp} />
+            <ArrowHandle name="tail" x={0} y={cy} onPointerDown={down('tail')} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
           </>
         )}
       </svg>

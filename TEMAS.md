@@ -14,11 +14,11 @@ Plan para que la app tenga **estéticas completas**, no "skins" de color. Escrit
 | 4 | Anatomía `aero` | 1B | Hecho |
 | 5A | `win95`: barras, botones, campos y modales | 1B | Hecho |
 | 5B | `win95`: personas, grupos, uniones y lienzo | 5A | Hecho |
-| 6 | Repaso cruzado, rendimiento y documentación | todos | Pendiente |
+| 6 | Repaso cruzado, rendimiento y documentación | todos | Hecho (falta probar en un móvil real) |
 
 Un bloque por sesión y `/clear` entre bloques. Los bloques 2A, 3, 4 y 5A no dependen entre sí: se pueden reordenar.
 
-**Para empezar una sesión:** `Lee CLAUDE.md y TEMAS.md y haz solo el bloque 6.` Hay que nombrar el bloque: la cola de `CLAUDE.md` no incluye este plan y su siguiente punto es la Cronología.
+**Plan terminado.** Solo queda la prueba en un móvil o tableta real. El siguiente trabajo es el de la cola de `CLAUDE.md`.
 
 ## Punto de partida
 
@@ -67,6 +67,7 @@ src/theme/
   useTheme.ts       store pequeño de Zustand (estética y paleta)
   styles/           saas.css, dorfic.css, aero.css, win95.css
   palettes.css      colores de las paletas de saas
+  forced-colors.css contraste alto del sistema, para todas las estéticas
 src/components/AppearanceModal.tsx   selector, sobre Modal.tsx
 ```
 
@@ -424,14 +425,48 @@ El texto principal cumple AA en todas. **Estos colores no llegan a 4,5 como text
 
 ## Bloque 6: repaso final
 
-**Estado:** Pendiente
+**Estado:** Hecho (2026-12-24), salvo la prueba en un móvil o tableta real
+**Archivos:** `forced-colors.css` y `contract.test.ts` (nuevos, en `src/theme/`); `index.css`, `styles/dorfic.css`, `styles/win95.css`, `win95.test.ts`, `ArrowAnnotationNode.tsx` y `GraphCanvas.tsx`.
 
-- [ ] Recorrer las 4 estéticas y las 10 paletas a 1280, 820 y 360px, en modo ratón y táctil.
-- [ ] Cambiar de estética con un mapa grande abierto, con un nodo en edición y con cada modal abierto.
-- [ ] Medir desplazamiento y zoom en las 4 estéticas con el mismo mapa de 200 personas.
-- [ ] Tamaño del CSS final y retirada de tokens y clases sin uso.
-- [ ] `prefers-reduced-motion`, `prefers-reduced-transparency` y modo de contraste alto de Windows (`forced-colors`).
-- [ ] Prueba en un móvil o tableta real.
+- [x] Recorrer las 4 estéticas y las 10 paletas a 1280, 820 y 360px, en modo ratón y táctil.
+- [x] Cambiar de estética con un mapa grande abierto, con un nodo en edición y con cada modal abierto.
+- [x] Medir desplazamiento y zoom en las 4 estéticas con el mismo mapa de 200 personas.
+- [x] Tamaño del CSS final y retirada de tokens y clases sin uso.
+- [x] `prefers-reduced-motion`, `prefers-reduced-transparency` y modo de contraste alto de Windows (`forced-colors`).
+- [x] Notas pendientes del 5B: tiradores de las flechas sueltas. Las otras dos (esquinas de imágenes y textos, y punta de flecha tapada) son comportamientos aceptados.
+- [ ] Prueba en un móvil o tableta real. **Sin hacer:** hace falta el aparato.
+
+**Corregido**
+- **Flechas sueltas en `win95`:** tiradores cuadrados. Cada uno es ahora una zona de agarre transparente (`.arrow-grip`) y un dibujo (`.arrow-dot`) cuya forma pone el CSS. La zona de agarre mide lo mismo que antes en todas las estéticas.
+- **Modales de `dorfic`:** los centrados salían pegados abajo, porque el `margin-bottom` del canto anulaba el centrado. El hueco va ahora en el velo.
+- **Barra de herramientas:** el minimapa la pisaba en `saas`, `dorfic` y `aero` a 1280px, y los controles de zoom también a 820px con el panel abierto. Ahora suben según el ancho del lienzo, con consultas de contenedor sobre `.react-flow`.
+- **Contraste alto:** las ventanas quedaban transparentes sobre el mapa y se perdían las muestras de color, los iconos y la opción elegida. `forced-colors.css` lo resuelve para todas las estéticas; el mapa conserva sus colores.
+- **Cerrar en el modal de salida de `win95`:** medía 44 × 42 en táctil; ahora, 44 × 44.
+- **CSS:** Tailwind solo busca clases en `src`; antes también generaba las que se nombran en los `.md`. Retirado `--orange-600`, el único token sin uso.
+
+**Comprobado** en Chrome sin ventana, con ratón y táctil emulados
+- Sin contar los arreglos de arriba, la portada y el mapa se ven igual que antes. El SVG del PDF es el mismo en todas las estéticas, también con una flecha suelta.
+- Cambiar de estética no cambia el tamaño ni la posición de ningún nodo, no marca el mapa como modificado y no interrumpe un nombre a medio escribir ni cierra el modal abierto.
+- Los tres tiradores de la flecha se arrastran y se deshacen con ratón en las 4 estéticas. En táctil solo se ha comprobado la zona de agarre.
+- Con movimiento reducido no queda ninguna animación ni transición; con transparencia reducida, ningún desenfoque.
+- CSS final: 114 KB, 22 KB comprimido. Casi igual que antes del bloque: lo retirado compensa en parte las reglas nuevas.
+
+**Rendimiento:** compilación final, 200 personas, 8 grupos, 250 uniones, CPU ×4 y sin GPU, en fps:
+
+| Estética | Desplazar | Zoom |
+|---|---|---|
+| `saas` | 12 | 39 |
+| `dorfic` | 12 | 29 |
+| `aero` | 10 | 25 |
+| `win95` | 12 | 32 |
+
+- Una medición por estética, y la media de cuatro en `aero`, que varía entre 20 y 34 al hacer zoom. Este bloque no ha cambiado el rendimiento: antes y después dan lo mismo, dentro de esa variación.
+- Las cuatro son parecidas al desplazar, así que ahí no manda la estética. No llega a los 18-20 fps de referencia de `PROGRESO.md`, pero aquella medición es de otra sesión y no se puede comparar directamente.
+
+**Para el futuro**
+- `contract.test.ts` falla si queda un token sin uso o se usa uno sin valor.
+- Una superficie nueva con degradado tiene que añadirse a la lista de `forced-colors.css`, o será transparente con contraste alto.
+- Una regla `.touch-ui` de `index.css` gana a una de estética con la misma especificidad, porque va después.
 
 ---
 
@@ -444,7 +479,7 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 | Estética al abrir por primera vez | 2A | **Aplicada.** Seguir en `dorfic` para no cambiar la app a quien ya la usa. La alternativa es pasar a `saas` cuando esté lista |
 | ¿`light` o `dark` según el sistema? | 2A | **Aplicada.** Mientras no haya paleta guardada; al elegir algo en el selector queda fijada |
 | ¿El PDF imita la estética? | — | No: el PDF sigue siendo único y neutro |
-| ¿Paletas para `dorfic`, `aero` y `win95`? | 6 | No en este plan |
+| ¿Paletas para `dorfic`, `aero` y `win95`? | 6 | **Aplicada.** No en este plan |
 
 ## Registro
 
@@ -459,3 +494,4 @@ Cada una tiene una propuesta, que se aplicará si no se dice otra cosa.
 | 2026-12-24 | 4 | Anatomía `aero`: cristal con cúpulas de luz, fichas y bandejas sin guiones, botones de gel y cielo de fondo. Test de contraste con nodos negros detrás | el que añade esta línea |
 | 2026-12-24 | 5A | Interfaz `win95`: biseles, barras de título azul marino, barra de tareas, ventanas, campos y desplazamiento clásicos. Lienzo provisional | el que añade esta línea |
 | 2026-12-24 | 5B | Lienzo `win95`: personas en placa biselada, grupos como ventanas, nombres de unión en ayuda emergente y tiradores cuadrados | el que añade esta línea |
+| 2026-12-24 | 6 | Repaso cruzado: tiradores de flecha en `win95`, modales de `dorfic` centrados, minimapa y controles fuera de la barra, contraste alto y test de tokens | el que añade esta línea |

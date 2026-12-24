@@ -34,6 +34,7 @@ Naranja vitamina, plástico brillante y gráfica de los 2000: la app parece un j
 - **Foco visible y teclado:** estados `:focus-visible` claros y nítidos en naranja/azul oscuro en todos los botones, inputs y modales (sin `outline: none` sin alternativa). Permitir cerrar modales/paneles con `Escape`.
 - **Áreas táctiles cómodas:** mínimo `44x44px` en controles móviles y de tablet (en especial los botones de `SelectionToolbar.tsx`, que en el bloque 2 quedaron anotados como pequeños para el dedo).
 - **Semántica y lectores de pantalla:** `aria-label` claro en todos los botones de solo icono, `role` adecuado en modales/alertas y respeto total a `@media (prefers-reduced-motion: reduce)`.
+- **Contraste alto de Windows (`forced-colors`):** se resuelve en `src/theme/forced-colors.css` para todas las estéticas. Una superficie nueva con degradado se añade a su lista.
 - **No depender solo del color** para indicar estado (guardar, error, selección o filtros activos deben acompañarse de icono, texto o borde distintivo).
 
 # Precisiones para aplicar las normas

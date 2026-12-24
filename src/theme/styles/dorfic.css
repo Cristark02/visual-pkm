@@ -8,7 +8,6 @@
   --orange-300: #ffb14d;
   --orange-400: #ff951f;
   --orange-500: #ff6b00;
-  --orange-600: #e85d04;
   --edge-orange: #c84a00; /* contorno y canto de barras, botones y ventanas */
   --slot: #a83a00; /* hueco hundido en lo naranja: el blanco encima da 6,42 */
   --bark: #3d2212;
@@ -288,8 +287,9 @@
 
 /* === Ventanas y paneles === */
 
-[data-style="dorfic"] .modal-window {
-  margin-bottom: 20px;
+/* Sitio para el canto. En el velo y no como margen de la ventana, que dejaría de estar centrada */
+[data-style="dorfic"] dialog.bg-scrim {
+  padding-bottom: 36px;
 }
 
 [data-style="dorfic"] .modal-header {

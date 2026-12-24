@@ -342,6 +342,12 @@
   margin-bottom: 55px;
 }
 
+@container lienzo (max-width: 640px) {
+  [data-style="win95"]:not(.touch-ui) .react-flow .react-flow__panel.bottom {
+    margin-bottom: 92px;
+  }
+}
+
 [data-style="win95"].touch-ui .dock-root {
   padding: 0 !important;
   gap: 0;
@@ -419,16 +425,21 @@
   height: 22px;
 }
 
+[data-style="win95"]:not(.touch-ui) .title-close {
+  top: 2px;
+  right: 2px;
+}
+
 [data-style="win95"] .panel-header button {
   margin: 0;
 }
 
 [data-style="win95"] .title-close {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 1px;
+  right: 1px;
   width: 44px;
-  height: 42px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -951,6 +962,34 @@
   border-radius: 0;
   background: var(--navy);
   box-shadow: 0 0 0 calc(1px / var(--rf-zoom, 1)) #000000;
+}
+
+/* Flechas sueltas: mismo cuadrado, girado con la flecha. El punto medio, que la curva, va en blanco */
+[data-style="win95"] .arrow-dot {
+  x: -6px;
+  y: -6px;
+  width: 12px;
+  height: 12px;
+  rx: 0;
+  fill: var(--navy);
+  stroke: #ffffff;
+  stroke-width: 1.5px;
+  outline: 1px solid #000000;
+}
+
+[data-style="win95"] .arrow-handle[data-handle="bend"] .arrow-dot {
+  fill: #ffffff;
+  stroke: var(--navy);
+}
+
+[data-style="win95"].touch-ui .arrow-dot {
+  x: calc(-9px / var(--rf-zoom, 1));
+  y: calc(-9px / var(--rf-zoom, 1));
+  width: calc(18px / var(--rf-zoom, 1));
+  height: calc(18px / var(--rf-zoom, 1));
+  rx: 0;
+  stroke-width: calc(1.5px / var(--rf-zoom, 1));
+  outline-width: calc(1px / var(--rf-zoom, 1));
 }
 
 [data-style="win95"].touch-ui .edge-handle {
